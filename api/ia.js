@@ -37,7 +37,7 @@ const LIMITS = {
   maxMessageChars: 60000,
   maxTotalChars: 120000,
   maxSystemChars: 12000,
-  maxOutputTokens: 8000,
+  maxOutputTokens: 16000,  /* materiais aprofundados: o gpt-oss também gasta tokens raciocinando antes de escrever */
   perIp10Min: +process.env.IA_LIMIT_10MIN || 40,
   perIpDay: +process.env.IA_LIMIT_DAY || 400,
   globalDay: +process.env.IA_LIMIT_GLOBAL_DAY || 0, // 0 = sem limite global
