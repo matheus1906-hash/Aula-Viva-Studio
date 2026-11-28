@@ -91,6 +91,57 @@ const axeRun = (p, exclude) => p.evaluate(async (ex) => (await axe.run({ exclude
   ok(/^2 \/ 8$/.test(await p.locator(".sl-pcount").innerText()), "modo apresentação navega com as setas");
   await p.keyboard.press("Escape"); await p.waitForTimeout(150); ok(await p.locator(".sl-present").count() === 0, "Esc sai da apresentação");
 
+  // 8b. animações: entrada, duração, passo no clique, apresentar, mágica e transição
+  ok(await p.evaluate(() => AV.slides.ANIM_IN.length >= 16 && AV.slides.PAGE_PRESETS.length >= 8 && AV.slides.TRANSITIONS.length >= 9), "16+ estilos de entrada, 8+ presets e 8+ transições");
+  ok(await p.evaluate(() => { const d = AV.slides.cleanDeck({ slides: [{ transition: "explodir", els: [{ type: "text", text: "a", anim: { in: "foguete", out: "x", loop: "pulse" } }, { type: "sticker", emoji: "⭐", anim: { in: "type", dur: 99, loop: "spin" } }] }] }); const [t, st] = d.slides[0].els; return d.slides[0].transition === "none" && !t.anim && st.anim.in === "fade" && st.anim.dur === 8 && st.anim.loop === "spin"; }), "sanitizador aceita só valores conhecidos de animação");
+  await p.click("#sl-tab-animar"); await p.waitForTimeout(150);
+  const sl0 = (await deck()).slides[0], ttl0 = sl0.els.find((e) => e.role === "title"), sub0 = sl0.els.find((e) => e.role === "subtitle");
+  await p.keyboard.press("Escape"); await p.locator(".sl-live .sl-el[data-id='" + ttl0.id + "']").click({ position: { x: 20, y: 20 } }); await p.waitForTimeout(150);
+  await p.locator(".sl-acard[aria-label='Entrada: Pular (pop)']").hover(); await p.waitForTimeout(200);
+  await p.click(".sl-acard[aria-label='Entrada: Pular (pop)']"); await p.waitForTimeout(700);
+  ok((await els()).find((e) => e.id === ttl0.id).anim.in === "pop", "animação de entrada aplicada ao elemento");
+  await p.fill("#sl-an-dur", "2"); await p.dispatchEvent("#sl-an-dur", "change"); await p.waitForTimeout(700);
+  ok((await els()).find((e) => e.id === ttl0.id).anim.dur === 2, "duração alterada");
+  await p.selectOption("#sl-an-speed", "0.45"); await p.waitForTimeout(700);
+  ok((await els()).find((e) => e.id === ttl0.id).anim.dur === 0.45, "velocidade rápida");
+  await p.keyboard.press("Escape"); await p.locator(".sl-live .sl-el[data-id='" + sub0.id + "']").click({ position: { x: 20, y: 10 } }); await p.waitForTimeout(150);
+  await p.click(".sl-acard[aria-label='Entrada: Digitar']"); await p.waitForTimeout(200);
+  await p.selectOption("#sl-an-start", "click"); await p.waitForTimeout(700);
+  const sl0b = (await deck()).slides[0];
+  ok(sl0b.els.find((e) => e.id === sub0.id).anim.start === "click" && await p.locator(".sl-order li").count() >= 2 && /Clique 1/.test(await p.locator(".sl-order").innerText()), "ordem das animações mostra o passo no clique");
+  // reordenar: subtítulo antes do título
+  await p.locator(".sl-order li").nth(1).locator("button[aria-label='Animar antes']").click(); await p.waitForTimeout(700);
+  ok((await deck()).slides[0].order[0] === sub0.id, "reordenar animações");
+  await p.locator(".sl-order li").nth(0).locator("button[aria-label='Animar depois']").click(); await p.waitForTimeout(700);
+  // apresentar: o clique mostra o passo antes de trocar de slide; voltar desfaz
+  await p.click(".sl-top button:has-text('Apresentar')"); await p.waitForSelector(".sl-present"); await p.waitForTimeout(400);
+  const subOp = () => p.evaluate((id) => { const n = [...document.querySelectorAll(".sl-present .sl-pslot")].pop().querySelector("[data-id='" + id + "']"); return n ? n.style.opacity : "?"; }, sub0.id);
+  ok(await subOp() === "0" && /^1 \//.test(await p.locator(".sl-pcount").innerText()), "elemento no clique começa escondido");
+  await p.keyboard.press("ArrowRight"); await p.waitForTimeout(1500);
+  ok(/^1 \//.test(await p.locator(".sl-pcount").innerText()) && await subOp() !== "0", "1º clique anima o elemento sem trocar de slide");
+  await p.keyboard.press("ArrowRight"); await p.waitForTimeout(1200);
+  ok(/^2 \//.test(await p.locator(".sl-pcount").innerText()), "2º clique vai para o próximo slide (com transição)");
+  await p.keyboard.press("ArrowLeft"); await p.waitForTimeout(1200);
+  ok(/^1 \//.test(await p.locator(".sl-pcount").innerText()) && await subOp() !== "0", "voltar mostra o slide anterior completo");
+  await p.keyboard.press("ArrowLeft"); await p.waitForTimeout(200);
+  ok(/^1 \//.test(await p.locator(".sl-pcount").innerText()) && await subOp() === "0", "voltar de novo desfaz o passo do clique");
+  await p.click(".sl-pbar button:has-text('Reduzir movimento')"); await p.waitForTimeout(100);
+  ok(await p.locator(".sl-pbar button:has-text('Reduzir movimento')").getAttribute("aria-pressed") === "true", "opção de reduzir movimento ao apresentar");
+  await p.keyboard.press("Escape"); await p.waitForTimeout(150);
+  // prévia no editor
+  await p.click("button[aria-label='Pré-visualizar animações']"); await p.waitForTimeout(300);
+  ok(await p.locator(".sl-pv").count() === 1, "prévia das animações no palco"); await p.locator(".sl-pv").click(); await p.waitForTimeout(100);
+  // animação mágica em todos os slides
+  await p.click("#sl-magic"); await p.waitForTimeout(800);
+  ok((await deck()).slides.every((s) => s.els.some((e) => e.anim && e.anim.in)) && (await deck()).slides[0].els.find((e) => e.role === "title").anim.delay === 0, "animação mágica aplicada em todos os slides");
+  // slide inteiro e transição salva/recarregada
+  await p.click(".sl-acard[aria-label='Animar o slide: Pop em cascata']"); await p.waitForTimeout(800);
+  ok((await deck()).slides[0].els.filter((e) => e.anim).every((e) => e.anim.in === "pop"), "preset anima o slide inteiro");
+  await p.locator(".sl-pv").click().catch(() => {});
+  await p.selectOption(".sl-under select[aria-label='Transição do slide']", "flip"); await p.selectOption(".sl-under select[aria-label='Duração da transição']", "1.2"); await p.waitForTimeout(800);
+  await p.reload(); await p.waitForSelector(".sl-ed .sl-live");
+  const tr0 = (await deck()).slides[0]; ok(tr0.transition === "flip" && tr0.tdur === 1.2 && await p.inputValue(".sl-under select[aria-label='Transição do slide']") === "flip", "transição salva e recarregada");
+
   // 9. exportar (PPTX, PDF, PNG)
   await p.evaluate(() => { window.__saved = []; AV.saveFile = async (name, blob) => { const u8 = new Uint8Array(await blob.arrayBuffer()); let s = ""; for (let i = 0; i < u8.length; i += 32768) s += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); window.__saved.push({ name, size: blob.size, b64: btoa(s) }); return true; }; });
   for (const kind of ["pptx", "pdf", "png"]) { await p.click(".sl-top button:has-text('Exportar')"); await p.click("[data-export=" + kind + "]"); await p.waitForFunction((n) => window.__saved.length >= n, ["pptx", "pdf", "png"].indexOf(kind) + 1, { timeout: 60000 }); }
@@ -107,6 +158,11 @@ const axeRun = (p, exclude) => p.evaluate(async (ex) => (await axe.run({ exclude
   }
   ok(pdf && pdf.size > 20000 && Buffer.from(pdf.b64, "base64").slice(0, 5).toString() === "%PDF-", "PDF gerado (" + (pdf && pdf.size) + " bytes)");
   ok(png && Buffer.from(png.b64, "base64").slice(1, 4).toString() === "PNG", "PNG do slide atual gerado");
+  await p.click(".sl-top button:has-text('Exportar')"); ok(await p.locator(".sl-anote").count() === 1, "exportar avisa que animações não vão para PPTX/PDF/PNG");
+  if (await p.locator("[data-export=webm1]").count()) {
+    await p.click("[data-export=webm1]"); await p.waitForFunction(() => window.__saved.length >= 4, null, { timeout: 60000 });
+    const wb = (await p.evaluate(() => window.__saved))[3]; ok(wb.name.endsWith(".webm") && Buffer.from(wb.b64, "base64").readUInt32BE(0) === 0x1A45DFA3, "vídeo WebM do slide com animações (" + wb.size + " bytes)");
+  } else { ok(true, "WebM indisponível neste navegador (opção escondida)"); await p.keyboard.press("Escape"); }
 
   // 10. axe no editor (o conteúdo do palco é do professor e fica de fora)
   await p.evaluate(axe); const ae = await axeRun(p, [[".sl-viewport"]]); ok(!ae.length, "axe sem violações no editor " + JSON.stringify(ae));

@@ -1,5 +1,17 @@
 # Histórico de versões
 
+## 5.5.0
+
+**Animações no estúdio de slides**
+- Aba "Animar": 18 estilos de entrada por elemento (surgir, deslizar, esmaecer, pular, revelar, crescer, girar, quicar, balançar, digitar, linha por linha, desfocar, flutuar, zoom suave, carimbo, neon, cair e virar), com prévia, velocidade, atraso, direção, "ao entrar" ou "no clique" e animação de saída.
+- Ordem das animações do slide, com os passos de cada clique.
+- 10 animações de slide inteiro e "Animar tudo automaticamente" (regras: título primeiro, texto linha por linha, imagens com zoom, adesivos com pop).
+- Ênfase contínua para formas, adesivos, figuras e imagens (pulsar, balançar, girar, flutuar, piscar).
+- 9 transições entre slides, com duração.
+- As animações tocam no modo Apresentar (passos no clique), com opção de reduzir movimento.
+- Exportação de vídeo (WebM) do slide ou da apresentação com animações; PowerPoint, PDF e imagem saem no estado final, com aviso.
+- 8 modelos prontos já vêm animados.
+
 ## 5.4.0
 
 **Estúdio de slides (nova página "Slides")**

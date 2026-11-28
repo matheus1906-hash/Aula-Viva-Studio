@@ -268,6 +268,10 @@
     ])
   ];
 
+  /* animações de exemplo em alguns modelos: [estilo do slide inteiro ("magica" = regras automáticas), transição] */
+  const ANIMADOS = { "aula-ciclo-agua": ["elegante", "dissolve"], "quiz-sistema-solar": ["popcascata", "zoom"], "boas-vindas": ["divertido", "cover"], "rotina-turma": ["popcascata", "push"], "hora-historia": ["magica", "fade"], "feira-ciencias": ["dinamico", "slide"], "seminario-energia": ["cinema", "curtain"], "regras-convivencia": ["carimbo", "flip"] };
+  TEMPLATES.forEach((t) => { const a = ANIMADOS[t.id]; if (a) { t.anim = a[0]; t.trans = a[1]; } });
+
   AV.SLIDE_DATA = { FIGURES, STICKERS, FONTS, FONT_PAIRS, BG_SOLIDS, BG_GRADS, PATTERNS, THEMES };
   AV.SLIDE_MODELOS = TEMPLATES;
 })(globalThis.AV = globalThis.AV || {});

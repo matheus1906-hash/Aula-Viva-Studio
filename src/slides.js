@@ -20,7 +20,7 @@
     at: "M3 4h18M7 8h4v10H7zM14 8h4v6h-4z", am: "M3 12h18M7 6h4v12H7zM14 8h4v8h-4z", ab: "M3 20h18M7 6h4v10H7zM14 10h4v6h-4z",
     tl: "M4 6h16M4 10h10M4 14h16M4 18h10", tc: "M4 6h16M7 10h10M4 14h16M7 18h10", tr: "M4 6h16M10 10h10M4 14h16M10 18h10", tj: "M4 6h16M4 10h16M4 14h16M4 18h16",
     crop: "M6 2v16h16M2 6h16v16", shadow: "M4 4h11v11H4zM19 8v11H8", layers: "M12 3l9 5-9 5-9-5zM3 13l9 5 9-5", bg: "M3 3h18v18H3zM3 15l5-5 4 4 3-3 6 6",
-    shapes: "M4 14h7v7H4zM17.5 3l4 7h-8zM17.5 14a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7z", table: "M3 4h18v16H3zM3 10h18M3 15h18M9 4v16M15 4v16", chart: "M4 20V10M10 20V4M16 20v-7M2 20h20"
+    shapes: "M4 14h7v7H4zM17.5 3l4 7h-8zM17.5 14a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7z", table: "M3 4h18v16H3zM3 10h18M3 15h18M9 4v16M15 4v16", chart: "M4 20V10M10 20V4M16 20v-7M2 20h20", anim: "M3 12h3l2.5-6 4 12 2.5-6H21", magic: "M5 19 15 9M14 4l1 2 2 1-2 1-1 2-1-2-2-1 2-1zM19 11l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z"
   };
 
   /* ---------------- modelo de dados ---------------- */
@@ -48,6 +48,7 @@
     }
     o.id = typeof e.id === "string" && /^[\w-]{1,40}$/.test(e.id) ? e.id : AV.uid();
     if (typeof e.role === "string" && /^\w{1,12}$/.test(e.role)) o.role = e.role;
+    const an = cleanAnim(e.anim, o.type); if (an) o.anim = an;
     COLOR_KEYS.forEach((k) => { if (k in o && o[k] && !isHex(o[k])) o[k] = k === "fill" || k === "stroke" ? "" : DEF[o.type][k] || "#000000"; });
     o.x = clamp(o.x, -2000, 3000); o.y = clamp(o.y, -2000, 3000); o.w = clamp(o.w, 4, 4000); o.h = clamp(o.h, 2, 4000);
     o.rot = clamp(o.rot, -360, 360); o.opacity = clamp(o.opacity, 0.05, 1); o.link = /^https?:/i.test(o.link) ? AV.safeUrl(o.link) : "";
@@ -79,7 +80,7 @@
   }
   function cleanSlide(s) {
     s = s || {};
-    return { id: typeof s.id === "string" && /^[\w-]{1,40}$/.test(s.id) ? s.id : AV.uid(), layout: str(s.layout, 20), bg: cleanBg(s.bg), els: (Array.isArray(s.els) ? s.els : []).slice(0, 120).map(cleanEl).filter(Boolean), notes: str(s.notes, 6000), transition: ["fade", "slide"].includes(s.transition) ? s.transition : "none" };
+    return { id: typeof s.id === "string" && /^[\w-]{1,40}$/.test(s.id) ? s.id : AV.uid(), layout: str(s.layout, 20), bg: cleanBg(s.bg), els: (Array.isArray(s.els) ? s.els : []).slice(0, 120).map(cleanEl).filter(Boolean), notes: str(s.notes, 6000), transition: inList(TRANSITIONS, s.transition) ? s.transition : "none", tdur: clamp(num(+s.tdur, 0.7), 0.2, 3), order: (Array.isArray(s.order) ? s.order : []).filter((x) => typeof x === "string" && /^[\w-]{1,40}$/.test(x)).slice(0, 120) };
   }
   function cleanDeck(d) {
     d = d || {};
@@ -288,22 +289,35 @@
     } else ctx.fillStyle = b.color;
     ctx.fillRect(0, 0, W, H);
   }
-  function drawEl(ctx, e, imgs, k) {
+  function drawEl(ctx, e, imgs, k, st) {
+    if (st && st.a <= 0.001) return;
     ctx.save();
-    ctx.globalAlpha = e.opacity;
-    ctx.translate(e.x + e.w / 2, e.y + e.h / 2); if (e.rot) ctx.rotate(e.rot * Math.PI / 180); ctx.translate(-e.w / 2, -e.h / 2);
+    ctx.globalAlpha = e.opacity * (st ? st.a : 1);
+    ctx.translate(e.x + e.w / 2 + (st ? st.x : 0), e.y + e.h / 2 + (st ? st.y : 0)); const rr = e.rot + (st ? st.r : 0); if (rr) ctx.rotate(rr * Math.PI / 180);
+    if (st && (st.s !== 1 || st.sx !== 1)) ctx.scale(Math.max(0.001, st.s * st.sx), Math.max(0.001, st.s));
+    ctx.translate(-e.w / 2, -e.h / 2);
+    if (st && st.blur > 0.2) ctx.filter = "blur(" + (st.blur * k).toFixed(1) + "px)";
+    if (st && st.clip) { const f = clamp(st.clip.f, 0, 1), d = st.clip.from; ctx.beginPath(); if (d === "right") ctx.rect(e.w * (1 - f) - 2, -4000, e.w * f + 4004, 8000 + e.h); else if (d === "top") ctx.rect(-4000, -4000, 8000 + e.w, 4000 + e.h * f); else if (d === "bottom") ctx.rect(-4000, e.h * (1 - f), 8000 + e.w, 4000 + e.h * f); else ctx.rect(-4000, -4000, 4000 + e.w * f, 8000 + e.h); ctx.clip(); }
     setShadow(ctx, e, k);
+    if (st && st.glow > 0.5) { ctx.shadowColor = e.color || e.fill || "#FFFFFF"; ctx.shadowBlur = st.glow * k; ctx.shadowOffsetY = 0; }
     if (e.type === "text") {
       if (e.fill) { ctx.fillStyle = e.fill; ctx.fill(new Path2D(rrect(0, 0, e.w, e.h, e.radius))); noShadow(ctx); }
       const font = (e.italic ? "italic " : "") + (e.bold ? 700 : 400) + " " + e.size + "px " + fontCss(e.font);
       ctx.font = font; try { ctx.letterSpacing = e.ls + "px"; } catch (x) {}
       ctx.fillStyle = e.color; ctx.textBaseline = "middle";
-      const maxW = Math.max(4, e.w - e.pad * 2), lines = wrapLines(ctx, e.text, maxW), LH = e.size * e.lh;
+      const maxW = Math.max(4, e.w - e.pad * 2), LH = e.size * e.lh, paras = String(e.text).split("\n"), lines = [], pidx = [];
+      paras.forEach((pa, pi) => wrapLines(ctx, pa, maxW).forEach((ln) => { lines.push(ln); pidx.push(pi); }));
       const align = e.align === "justify" ? "left" : e.align; ctx.textAlign = align;
       const x = align === "center" ? e.w / 2 : align === "right" ? e.w - e.pad : e.pad;
-      lines.forEach((ln, i) => {
-        const y = e.pad + i * LH + LH / 2; ctx.fillText(ln, x, y);
+      let budget = st && st.chars < 1 ? Math.floor(st.chars * lines.reduce((a, l) => a + Array.from(l).length, 0)) : Infinity;
+      const a0 = ctx.globalAlpha;
+      lines.forEach((ln0, i) => {
+        let ln = ln0, dy = 0;
+        if (budget !== Infinity) { const ch = Array.from(ln0); ln = ch.slice(0, Math.max(0, budget)).join(""); budget -= ch.length; if (!ln) return; }
+        if (st && st.lines < 1) { const lp = clamp(st.lines * paras.length - pidx[i], 0, 1); if (lp <= 0) return; ctx.globalAlpha = a0 * lp; dy = 24 * (1 - lp); }
+        const y = e.pad + i * LH + LH / 2 + dy; ctx.fillText(ln, x, y);
         if (e.underline && ln) { const tw = ctx.measureText(ln).width, x0 = align === "center" ? x - tw / 2 : align === "right" ? x - tw : x; ctx.fillRect(x0, y + e.size * 0.36, tw, Math.max(1, e.size / 16)); }
+        ctx.globalAlpha = a0;
       });
       try { ctx.letterSpacing = "0px"; } catch (x) {}
     } else if (e.type === "shape") {
@@ -353,17 +367,17 @@
     }
     ctx.restore();
   }
-  async function prepare(s) {
+  async function prepare(s, imgs) {
     const fonts = new Set(["Figtree"]); s.els.forEach((e) => e.font && fonts.add(e.font));
     try { if (document.fonts) await Promise.all([...fonts].flatMap((f) => [document.fonts.load('700 20px "' + f + '"'), document.fonts.load('400 20px "' + f + '"')])); } catch (x) {}
-    const imgs = {}, srcs = s.els.filter((e) => e.type === "image" && e.src).map((e) => e.src).concat(s.bg.type === "image" ? [s.bg.src] : []);
+    imgs = imgs || {}; const srcs = s.els.filter((e) => e.type === "image" && e.src).map((e) => e.src).concat(s.bg.type === "image" ? [s.bg.src] : []);
     for (const src of srcs) imgs[src] = await loadImg(src);
     return imgs;
   }
-  async function drawSlide(ctx, s, k) {
-    const imgs = await prepare(s);
-    ctx.save(); ctx.scale(k, k); drawBg(ctx, s.bg, imgs); s.els.forEach((e) => drawEl(ctx, e, imgs, k)); ctx.restore();
+  function paint(ctx, s, k, imgs, stFn) {
+    ctx.save(); ctx.scale(k, k); drawBg(ctx, s.bg, imgs); s.els.forEach((e) => drawEl(ctx, e, imgs, k, stFn ? stFn(e) : null)); ctx.restore();
   }
+  async function drawSlide(ctx, s, k) { paint(ctx, s, k, await prepare(s)); }
   async function slideCanvas(s, width) { const c = document.createElement("canvas"); c.width = width; c.height = Math.round(width * H / W); await drawSlide(c.getContext("2d"), s, width / W); return c; }
   async function elCanvas(e, f) {
     const c = document.createElement("canvas"); c.width = Math.max(8, Math.round(e.w * f)); c.height = Math.max(8, Math.round(e.h * f));
@@ -371,6 +385,263 @@
     ctx.scale(f, f); drawEl(ctx, Object.assign({}, e, { x: 0, y: 0, rot: 0, opacity: 1, shadow: false }), imgs, f); return c;
   }
   async function bgCanvas(b) { const c = document.createElement("canvas"); c.width = W; c.height = H; const ctx = c.getContext("2d"), imgs = {}; if (b.src) imgs[b.src] = await loadImg(b.src); drawBg(ctx, b, imgs); return c; }
+
+  /* ---------------- animações (um só motor para o palco, a apresentação e o vídeo) ---------------- */
+  const ANIM_IN = [["rise", "Surgir"], ["slide", "Deslizar"], ["fade", "Esmaecer"], ["pop", "Pular (pop)"], ["reveal", "Revelar"], ["grow", "Crescer"], ["spin", "Girar entrando"], ["bounce", "Quicar"], ["wobble", "Balançar"], ["type", "Digitar"], ["lines", "Linha por linha"], ["blur", "Desfocar para nítido"], ["float", "Flutuar"], ["zoom", "Zoom suave"], ["stamp", "Carimbo"], ["neon", "Brilho neon"], ["drop", "Cair"], ["flip", "Virar"]];
+  const DIR_STYLES = ["slide", "reveal"], TEXT_ONLY = ["type", "lines"];
+  const ANIM_OUT = [["", "Sem saída"], ["fade", "Esmaecer"], ["slide", "Deslizar para baixo"], ["shrink", "Encolher"]];
+  const ANIM_LOOP = [["", "Sem ênfase contínua"], ["pulse", "Pulsar"], ["wobble", "Balançar"], ["spin", "Girar devagar"], ["float", "Flutuar"], ["blink", "Piscar"]];
+  const DIRS = [["left", "Da esquerda"], ["right", "Da direita"], ["top", "De cima"], ["bottom", "De baixo"]];
+  const SPEEDS = [[1.4, "Lento"], [0.8, "Normal"], [0.45, "Rápido"]];
+  const TRANSITIONS = [["none", "Sem transição"], ["fade", "Esmaecer"], ["dissolve", "Dissolver"], ["slide", "Deslizar"], ["push", "Empurrar"], ["cover", "Cobrir"], ["reveal", "Revelar"], ["zoom", "Ampliar"], ["flip", "Virar"], ["curtain", "Cortina"]];
+  const EXIT_DUR = 0.5;
+  const inList = (list, v) => list.some((x) => x[0] === v);
+  function cleanAnim(a, type) {
+    if (!a || typeof a !== "object") return undefined;
+    const o = { in: inList(ANIM_IN, a.in) ? a.in : "", dur: clamp(num(+a.dur, 0.8), 0.2, 8), delay: clamp(num(+a.delay, 0), 0, 30), dir: inList(DIRS, a.dir) ? a.dir : "left", start: a.start === "click" ? "click" : "enter", out: inList(ANIM_OUT, a.out) ? a.out : "", loop: inList(ANIM_LOOP, a.loop) ? a.loop : "" };
+    if (type !== "text" && TEXT_ONLY.includes(o.in)) o.in = "fade";
+    if (type === "text") o.loop = "";
+    return o.in || o.out || o.loop ? o : undefined;
+  }
+  const reduceMotion = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } };
+  const eOut = (p) => 1 - Math.pow(1 - p, 3), eInOut = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+  const backOut = (p) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); };
+  const bounceOut = (p) => { const n = 7.5625, d = 2.75; if (p < 1 / d) return n * p * p; if (p < 2 / d) return n * (p -= 1.5 / d) * p + 0.75; if (p < 2.5 / d) return n * (p -= 2.25 / d) * p + 0.9375; return n * (p -= 2.625 / d) * p + 0.984375; };
+  const FROM = { left: [-1, 0], right: [1, 0], top: [0, -1], bottom: [0, 1] };
+  const ST0 = () => ({ a: 1, x: 0, y: 0, s: 1, sx: 1, r: 0, blur: 0, clip: null, chars: 1, lines: 1, glow: 0 });
+  const HIDDEN = Object.freeze({ a: 0 });
+  function inState(style, p, dir) {
+    const S = ST0(); p = clamp(p, 0, 1); if (p >= 1) return S;
+    const e = eOut(p), f = FROM[dir] || FROM.left;
+    switch (style) {
+      case "rise": S.y = 70 * (1 - e); S.a = Math.min(1, p * 1.8); break;
+      case "slide": S.x = f[0] * 340 * (1 - e); S.y = f[1] * 240 * (1 - e); S.a = Math.min(1, p * 2); break;
+      case "fade": S.a = eInOut(p); break;
+      case "pop": S.s = Math.max(0.01, backOut(p)); S.a = Math.min(1, p * 3); break;
+      case "reveal": S.clip = { from: dir || "left", f: eInOut(p) }; break;
+      case "grow": S.s = 0.3 + 0.7 * e; S.a = e; break;
+      case "spin": S.r = -200 * (1 - e); S.s = 0.3 + 0.7 * e; S.a = Math.min(1, p * 2); break;
+      case "bounce": S.y = -260 * (1 - bounceOut(p)); S.a = Math.min(1, p * 4); break;
+      case "wobble": S.r = 14 * Math.sin(p * Math.PI * 5) * (1 - p); S.s = 0.85 + 0.15 * e; S.a = Math.min(1, p * 4); break;
+      case "type": S.chars = p; break;
+      case "lines": S.lines = p; break;
+      case "blur": S.blur = 24 * (1 - e); S.a = e; S.s = 1.06 - 0.06 * e; break;
+      case "float": S.y = 44 * (1 - eInOut(p)); S.a = eInOut(p); break;
+      case "zoom": S.s = 1.4 - 0.4 * e; S.a = e; break;
+      case "stamp": S.s = p < 0.65 ? 2.4 - 1.5 * Math.pow(p / 0.65, 2) : 0.9 + 0.1 * eOut((p - 0.65) / 0.35); S.r = -10 * (1 - p); S.a = Math.min(1, p * 3); break;
+      case "neon": S.a = p < 0.55 ? (Math.sin(p * 70) > -0.2 ? 0.25 + p : 0.08) : 1; S.glow = 34 * (1 - p); break;
+      case "drop": S.y = -220 * (1 - e); S.a = Math.min(1, p * 2.5); break;
+      case "flip": S.sx = Math.max(0.02, e); S.a = Math.min(1, p * 3); break;
+    }
+    return S;
+  }
+  function outState(S, style, q) { q = clamp(q, 0, 1); const e = eInOut(q); if (style === "fade") S.a *= 1 - e; else if (style === "slide") { S.y += 140 * e; S.a *= 1 - e; } else if (style === "shrink") { S.s *= Math.max(0.01, 1 - e); S.a *= 1 - e * 0.6; } return S; }
+  function loopState(S, loop, t) {
+    const T = Math.PI * 2;
+    if (loop === "pulse") S.s *= 1 + 0.07 * Math.sin((T * t) / 1.4); else if (loop === "wobble") S.r += 7 * Math.sin((T * t) / 1.2);
+    else if (loop === "spin") S.r += (t * 40) % 360; else if (loop === "float") S.y += 10 * Math.sin((T * t) / 3);
+    else if (loop === "blink") S.a *= 0.45 + 0.55 * (0.5 + 0.5 * Math.cos((T * t) / 1.4));
+    return S;
+  }
+  function animOrder(s) {
+    const animated = s.els.filter((e) => e.anim && e.anim.in), ids = (s.order || []).filter((id) => animated.some((e) => e.id === id));
+    animated.forEach((e) => { if (!ids.includes(e.id)) ids.push(e.id); });
+    return ids;
+  }
+  /* passos: 0 = ao entrar no slide; cada animação "no clique" abre um passo, e as "ao entrar" seguintes vão junto com ela */
+  function schedule(s, reduced) {
+    const ids = animOrder(s), items = {}, durs = [0]; let step = 0;
+    ids.forEach((id) => {
+      const e = s.els.find((x) => x.id === id), a = e.anim;
+      if (a.start === "click") { step++; durs.push(0); }
+      const dur = reduced ? Math.min(0.3, a.dur) : a.dur, delay = reduced ? 0 : a.delay;
+      items[id] = { step, dur, delay, style: reduced ? "fade" : a.in, dir: a.dir };
+      durs[step] = Math.max(durs[step], delay + dur);
+    });
+    return { ids, items, durs, count: durs.length };
+  }
+  function stateAt(e, sch, starts, t, o) {
+    o = o || {};
+    const it = sch.items[e.id]; let S;
+    if (it) { const t0 = starts[it.step]; if (t0 == null) return HIDDEN; const p = (t - t0 - it.delay) / it.dur; if (p <= 0) return HIDDEN; S = p >= 1 ? ST0() : inState(it.style, p, it.dir); }
+    else S = ST0();
+    if (e.anim && e.anim.loop && !o.reduced) loopState(S, e.anim.loop, t);
+    if (o.exitAt != null && e.anim && e.anim.out) outState(S, e.anim.out, (t - o.exitAt) / EXIT_DUR);
+    return S;
+  }
+  const hasAnim = (s) => s.els.some((e) => e.anim);
+  /* aplica um estado de animação a um nó do DOM */
+  function prepText(node, e, style) {
+    const t = node.querySelector(".sl-txt"); if (!t || t.__anim) return; t.__anim = style;
+    if (style === "type") { const a = h("span"), b = h("span", { style: { visibility: "hidden" } }); t.replaceChildren(a, b); t.__parts = [a, b, Array.from(e.text), -1]; }
+    else if (style === "lines") { t.__lines = String(e.text).split("\n").map((ln) => h("div", { class: "sl-ln" }, ln || "​")); t.replaceChildren(...t.__lines); }
+  }
+  function applyDom(node, e, S) {
+    const st = node.style;
+    if (S.a <= 0.001) { st.opacity = "0"; return; }
+    st.opacity = e.opacity * S.a < 1 ? String(e.opacity * S.a) : "";
+    const tr = []; if (S.x || S.y) tr.push("translate(" + S.x.toFixed(1) + "px," + S.y.toFixed(1) + "px)");
+    const r = e.rot + S.r; if (r) tr.push("rotate(" + r.toFixed(2) + "deg)");
+    if (S.s !== 1 || S.sx !== 1) tr.push("scale(" + Math.max(0.001, S.s * S.sx).toFixed(4) + "," + Math.max(0.001, S.s).toFixed(4) + ")");
+    st.transform = tr.join(" ");
+    const fl = []; if (S.blur > 0.2) fl.push("blur(" + S.blur.toFixed(1) + "px)"); if (e.shadow) fl.push("drop-shadow(0 10px 14px rgba(0,0,0,.28))"); if (S.glow > 0.5) fl.push("drop-shadow(0 0 " + S.glow.toFixed(1) + "px " + (e.color || e.fill || "#FFFFFF") + ")");
+    st.filter = fl.join(" ");
+    if (S.clip) { const q = ((1 - clamp(S.clip.f, 0, 1)) * 100).toFixed(2) + "%"; st.clipPath = { right: "inset(0 0 0 " + q + ")", top: "inset(0 0 " + q + " 0)", bottom: "inset(" + q + " 0 0 0)" }[S.clip.from] || "inset(0 " + q + " 0 0)"; } else st.clipPath = "";
+    const t = e.type === "text" && node.querySelector(".sl-txt");
+    if (t && t.__parts) { const P = t.__parts, n = Math.floor(clamp(S.chars, 0, 1) * P[2].length); if (n !== P[3]) { P[3] = n; P[0].textContent = P[2].slice(0, n).join(""); P[1].textContent = P[2].slice(n).join(""); } }
+    if (t && t.__lines) { const L = t.__lines; L.forEach((d, i) => { const lp = S.lines >= 1 ? 1 : clamp(S.lines * L.length - i, 0, 1); d.style.opacity = lp < 1 ? String(lp) : ""; d.style.transform = lp < 1 ? "translateY(" + (24 * (1 - lp)).toFixed(1) + "px)" : ""; }); }
+  }
+  /* toca as animações de um slide renderizado no DOM */
+  function SlidePlayer(box, s, opts) {
+    opts = opts || {};
+    const sch = schedule(s, opts.reduced), nodes = {}, clock = () => performance.now() / 1000, t0 = clock();
+    s.els.forEach((e) => { const n = box.querySelector('[data-id="' + (window.CSS && CSS.escape ? CSS.escape(e.id) : e.id) + '"]'); if (!n) return; nodes[e.id] = n; const it = sch.items[e.id]; if (it && e.type === "text" && TEXT_ONLY.includes(it.style)) prepText(n, e, it.style); });
+    let starts = opts.done ? sch.durs.map(() => -1e6) : [], exitAt = null, raf = 0, alive = true;
+    const now = () => clock() - t0;
+    function frame() {
+      if (!alive) return;
+      const t = now(); s.els.forEach((e) => { const n = nodes[e.id]; if (n) applyDom(n, e, stateAt(e, sch, starts, t, { reduced: opts.reduced, exitAt })); });
+      raf = requestAnimationFrame(frame);
+    }
+    frame();
+    return {
+      count: sch.count, get step() { return starts.length - 1; },
+      start() { if (!starts.length) starts = [now()]; },
+      next() { if (starts.length && starts.length < sch.count) { starts.push(now()); return true; } return false; },
+      prev() { if (starts.length > 1) { starts.pop(); return true; } return false; },
+      endsAt() { const k = starts.length - 1; return k < 0 ? Infinity : starts[k] + sch.durs[k]; },
+      now,
+      exit(cb) { if (opts.reduced || !s.els.some((e) => e.anim && e.anim.out)) { cb(); return; } exitAt = now(); setTimeout(cb, EXIT_DUR * 1000); },
+      finish() { starts = sch.durs.map(() => -1e6); },
+      destroy() { alive = false; cancelAnimationFrame(raf); }
+    };
+  }
+  /* transições entre slides: estado do slide que sai (O) e do que entra (N) */
+  function transFrame(name, p, dir) {
+    const O = { x: 0, s: 1, ry: 0, a: 1, clip: 0, hide: false }, N = { x: 0, s: 1, ry: 0, a: 1, clip: 0, hide: false }, e = eInOut(clamp(p, 0, 1));
+    switch (name) {
+      case "fade": N.a = e; break;
+      case "dissolve": O.a = 1 - e; N.a = e; break;
+      case "slide": N.x = dir * 0.3 * (1 - e); N.a = e; break;
+      case "push": O.x = -dir * e; N.x = dir * (1 - e); break;
+      case "cover": N.x = dir * (1 - e); break;
+      case "reveal": O.x = -dir * e; break;
+      case "zoom": N.s = 0.6 + 0.4 * e; N.a = e; break;
+      case "flip": if (p < 0.5) { O.ry = dir * 180 * p; N.hide = true; } else { O.hide = true; N.ry = -dir * 180 * (1 - p); } break;
+      case "curtain": N.clip = 1 - e; break;
+    }
+    return { O, N };
+  }
+  function applySlot(el, T, wpx) {
+    const st = el.style; st.visibility = T.hide ? "hidden" : ""; st.opacity = T.a < 1 ? String(T.a) : "";
+    st.transform = (T.x ? "translateX(" + (T.x * wpx).toFixed(1) + "px) " : "") + (T.ry ? "perspective(1400px) rotateY(" + T.ry.toFixed(1) + "deg) " : "") + (T.s !== 1 ? "scale(" + T.s.toFixed(4) + ")" : "");
+    st.clipPath = T.clip ? "inset(0 " + (T.clip * 50).toFixed(2) + "% 0 " + (T.clip * 50).toFixed(2) + "%)" : "";
+  }
+  function runTransition(oldEl, newEl, name, dur, dir, done) {
+    const t0 = performance.now(), wpx = () => newEl.parentElement ? newEl.parentElement.clientWidth : 1000;
+    if (name === "reveal" && oldEl.parentElement) oldEl.parentElement.appendChild(oldEl);
+    const step = () => {
+      const p = clamp((performance.now() - t0) / (dur * 1000), 0, 1), f = transFrame(name, p, dir);
+      applySlot(oldEl, f.O, wpx()); applySlot(newEl, f.N, wpx());
+      if (p < 1) requestAnimationFrame(step); else { applySlot(newEl, transFrame("none", 1, dir).N, 1); done(); }
+    };
+    step();
+  }
+  function drawSlot(ctx, img, T) {
+    if (T.hide || T.a <= 0) return;
+    ctx.save(); ctx.globalAlpha = T.a; ctx.translate(W / 2 + T.x * W, H / 2); ctx.scale(T.s * (T.ry ? Math.max(0.01, Math.cos(T.ry * Math.PI / 180)) : 1), T.s); ctx.translate(-W / 2, -H / 2);
+    if (T.clip) { ctx.beginPath(); ctx.rect((W * T.clip) / 2, 0, W * (1 - T.clip), H); ctx.clip(); }
+    ctx.drawImage(img, 0, 0, W, H); ctx.restore();
+  }
+  /* presets para o slide inteiro, animação mágica e aplicação */
+  const PAGE_PRESETS = [
+    ["suave", "Suave", 0.18, () => ({ in: "fade", dur: 0.9 })],
+    ["dinamico", "Dinâmico", 0.12, (e, i) => ({ in: "slide", dir: i % 2 ? "right" : "left", dur: 0.6 })],
+    ["cinema", "Cinematográfico", 0.35, (e) => ({ in: e.role === "title" ? "zoom" : "blur", dur: 1.3 })],
+    ["divertido", "Divertido", 0.15, (e) => ({ in: e.type === "text" ? "bounce" : "pop", dur: 0.9, loop: e.type === "sticker" ? "wobble" : "" })],
+    ["elegante", "Elegante", 0.28, () => ({ in: "rise", dur: 1.1 })],
+    ["digitacao", "Digitação", -1, (e) => (e.type === "text" ? (e.text.split("\n").length > 1 ? { in: "lines", dur: clamp(0.45 * e.text.split("\n").length, 0.8, 3) } : { in: "type", dur: clamp(Array.from(e.text).length * 0.04, 0.5, 3) }) : { in: "fade", dur: 0.5 })],
+    ["cascata", "Deslizar em cascata", 0.1, () => ({ in: "slide", dir: "right", dur: 0.55 })],
+    ["popcascata", "Pop em cascata", 0.12, () => ({ in: "pop", dur: 0.5 })],
+    ["neon", "Neon", 0.25, (e) => (e.role === "title" ? { in: "neon", dur: 1.4 } : { in: "fade", dur: 0.7 })],
+    ["carimbo", "Carimbo", 0.2, (e) => (e.type !== "text" || e.role === "title" ? { in: "stamp", dur: 0.6 } : { in: "fade", dur: 0.6 })]
+  ];
+  const animTargets = (s) => { const els = s.els.filter((e) => e.role !== "deco"), t = els.filter((e) => e.role === "title"); return t.concat(els.filter((e) => e.role !== "title")); };
+  function applyAnims(s, fn, gap) {
+    let acc = 0; const order = [];
+    s.els.forEach((e) => { delete e.anim; });
+    animTargets(s).forEach((e, i) => {
+      const a = fn(e, i); if (!a) return;
+      e.anim = cleanAnim(Object.assign({ delay: Math.round(acc * 100) / 100, start: "enter" }, a), e.type);
+      if (e.anim) { order.push(e.id); acc += gap < 0 ? e.anim.dur : gap == null ? Math.min(0.5, e.anim.dur * 0.6) : gap; }
+    });
+    s.order = order;
+  }
+  function applyPreset(s, id) { const P = PAGE_PRESETS.find((p) => p[0] === id); if (P) applyAnims(s, P[3], P[2]); }
+  function magicFor(e, cov) {
+    if (e.type === "text") {
+      if (e.role === "title") return { in: cov ? "zoom" : "rise", dur: 0.8 };
+      if (e.role === "subtitle") return { in: "fade", dur: 0.8 };
+      const n = e.text.split("\n").filter((x) => x.trim()).length;
+      if (n >= 2) return { in: "lines", dur: clamp(0.45 * n, 0.8, 3) };
+      return { in: e.text.length < 30 ? "fade" : "rise", dur: 0.7 };
+    }
+    if (e.type === "image") return { in: "zoom", dur: 1.2 };
+    if (e.type === "sticker" || e.type === "figure") return { in: "pop", dur: 0.6 };
+    if (e.type === "chart" || e.type === "table") return { in: "reveal", dir: "left", dur: 1 };
+    return { in: "fade", dur: 0.5 };
+  }
+  function magic(deck) {
+    deck.slides.forEach((s, i) => { const cov = COVERISH.includes(s.layout); applyAnims(s, (e) => magicFor(e, cov)); if (i) { s.transition = cov ? "zoom" : "push"; s.tdur = 0.7; } });
+  }
+  /* vídeo WebM: canvas + MediaRecorder com o mesmo renderizador e as animações */
+  async function toWebM(deck, idxs, onProgress, signal) {
+    if (typeof MediaRecorder === "undefined") throw new Error("Seu navegador não permite gravar vídeo (MediaRecorder). Use uma versão recente do Chrome, Edge ou Firefox.");
+    const slides = idxs.map((i) => deck.slides[i]), imgs = {};
+    for (const s of slides) await prepare(s, imgs);
+    const plan = []; let T = 0;
+    slides.forEach((s, j) => {
+      const sch = schedule(s), starts = [0]; for (let k = 1; k < sch.count; k++) starts.push(starts[k - 1] + sch.durs[k - 1] + 0.7);
+      const end = starts[sch.count - 1] + sch.durs[sch.count - 1], hold = Math.max(3, end + 2), exit = s.els.some((e) => e.anim && e.anim.out) ? EXIT_DUR : 0;
+      const trans = j && s.transition !== "none" ? s.tdur || 0.7 : 0;
+      plan.push({ s, sch, starts, t0: T + trans, trans, hold, exit, name: s.transition }); T += trans + hold + exit;
+    });
+    const total = T, mk2 = () => { const c = document.createElement("canvas"); c.width = W; c.height = H; return c; };
+    const cv = mk2(), A = mk2(), B = mk2(), ctx = cv.getContext("2d"), actx = A.getContext("2d"), bctx = B.getContext("2d");
+    if (!cv.captureStream) throw new Error("Seu navegador não permite capturar o quadro para gravação. Tente o Chrome ou o Edge.");
+    const body = (c, P, tl) => paint(c, P.s, 1, imgs, (e) => stateAt(e, P.sch, P.starts, tl, { exitAt: P.exit ? P.hold : null }));
+    const frameAt = (t) => {
+      let j = plan.findIndex((P) => t < P.t0 + P.hold + P.exit); if (j < 0) j = plan.length - 1;
+      const P = plan[j];
+      if (t < P.t0 && j > 0) {
+        const Q = plan[j - 1]; body(actx, Q, Q.hold + Q.exit + 1); body(bctx, P, 0);
+        const f = transFrame(P.name, 1 - (P.t0 - t) / P.trans, 1); ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
+        if (P.name === "reveal") { drawSlot(ctx, B, f.N); drawSlot(ctx, A, f.O); } else { drawSlot(ctx, A, f.O); drawSlot(ctx, B, f.N); }
+      } else body(ctx, P, Math.max(0, t - P.t0));
+    };
+    return new Promise((resolve, reject) => {
+      let finished = false, timer = 0;
+      const stream = cv.captureStream(30), stop = () => { try { stream.getTracks().forEach((tr) => tr.stop()); } catch (e) {} };
+      const fail = (msg) => { if (finished) return; finished = true; clearTimeout(timer); stop(); reject(Object.assign(new Error(msg), msg === "Exportação cancelada." ? { name: "AbortError" } : {})); };
+      let mime = ""; for (const ty of ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"]) { try { if (!MediaRecorder.isTypeSupported || MediaRecorder.isTypeSupported(ty)) { mime = ty; break; } } catch (e) {} }
+      const rec = new MediaRecorder(stream, Object.assign({ videoBitsPerSecond: 6000000 }, mime ? { mimeType: mime } : {})), chunks = [];
+      rec.ondataavailable = (ev) => { if (ev.data && ev.data.size) chunks.push(ev.data); };
+      rec.onerror = () => fail("Não foi possível gravar o vídeo. Tente novamente.");
+      rec.onstop = () => { if (finished) return; finished = true; stop(); const blob = new Blob(chunks, { type: "video/webm" }); if (!blob.size) reject(new Error("O vídeo ficou vazio. Mantenha esta aba visível durante a exportação.")); else resolve(blob); };
+      if (signal) signal.addEventListener("abort", () => { try { if (rec.state !== "inactive") rec.stop(); } catch (e) {} fail("Exportação cancelada."); });
+      frameAt(0); rec.start(250);
+      const t0 = performance.now();
+      const step = () => {
+        if (finished) return;
+        try {
+          const el = (performance.now() - t0) / 1000; frameAt(Math.min(el, total)); onProgress && onProgress(Math.min(1, el / total));
+          if (el >= total + 0.3) { if (rec.state !== "inactive") rec.stop(); return; }
+          timer = setTimeout(step, 1000 / 30);
+        } catch (e) { fail("Falha ao renderizar o vídeo."); }
+      };
+      step();
+    });
+  }
 
   /* ---------------- exportação ---------------- */
   const hx = (c) => String(c || "#000000").replace("#", "").toUpperCase();
@@ -583,6 +854,9 @@
   function fromTemplate(t) {
     const d = newDeck(t.theme, t.title); d.tpl = t.id;
     d.slides = t.slides.map((sp) => build(sp[0], sp[1], theme(t.theme), sp[2] || ""));
+    if (t.anim === "magica") magic(d);
+    else if (t.anim) d.slides.forEach((s) => applyPreset(s, t.anim));
+    if (t.trans) d.slides.forEach((s, i) => { if (i) { s.transition = t.trans; s.tdur = 0.7; } });
     return d;
   }
   function tplCover(t) { if (!tplCache.has(t.id)) { const sp = t.slides[0]; tplCache.set(t.id, build(sp[0], sp[1], theme(t.theme), "")); } return tplCache.get(t.id); }
@@ -682,54 +956,64 @@
 
   /* ---------------- modo apresentação ---------------- */
   function present(deck, start, host) {
-    let i = clamp(start || 0, 0, deck.slides.length - 1), showNotes = false;
+    let i = clamp(start || 0, 0, deck.slides.length - 1), showNotes = false, reduced = reduceMotion(), cur = null, busy = false, k = 1;
     const prev = document.activeElement;
     const stage = h("div", { class: "sl-pstage", "data-notr": "" });
     const notes = h("div", { class: "sl-pnotes", hidden: true, "aria-live": "polite" });
     const counter = h("span", { class: "sl-pcount", "aria-live": "polite" });
     const nb = h("button", { class: "btn sm", "aria-pressed": "false", onclick: () => { showNotes = !showNotes; nb.setAttribute("aria-pressed", String(showNotes)); notes.hidden = !showNotes; fit(); } }, "Notas");
+    const rb = h("button", { class: "btn sm", "aria-pressed": String(reduced), title: "Troca as animações por um esmaecer curto", onclick: () => { reduced = !reduced; rb.setAttribute("aria-pressed", String(reduced)); show(i, 0, true); } }, "Reduzir movimento");
     const ov = h("div", { class: "sl-present", role: "dialog", "aria-modal": "true", "aria-label": "Apresentação: " + deck.title, tabindex: "-1" },
       stage, notes,
       h("div", { class: "sl-pbar" },
-        h("button", { class: "btn sm icon", "aria-label": "Slide anterior", onclick: () => go(-1) }, AV.icon("back")), counter,
-        h("button", { class: "btn sm icon sl-flip", "aria-label": "Próximo slide", onclick: () => go(1) }, AV.icon("back")),
-        nb, h("span", { class: "spacer" }),
+        h("button", { class: "btn sm icon", "aria-label": "Voltar", onclick: () => back() }, AV.icon("back")), counter,
+        h("button", { class: "btn sm icon sl-flip", "aria-label": "Avançar", onclick: () => next() }, AV.icon("back")),
+        nb, rb, h("span", { class: "spacer" }),
         h("button", { class: "btn sm", onclick: () => close() }, AV.icon("x"), "Sair")));
-    let cur = null;
     function fit() {
-      if (!cur) return;
-      const bar = 56 + (showNotes ? notes.offsetHeight : 0), k = Math.min(ov.clientWidth / W, (ov.clientHeight - bar) / H);
-      cur.style.transform = "scale(" + k + ")"; stage.style.width = W * k + "px"; stage.style.height = H * k + "px";
+      const bar = 56 + (showNotes ? notes.offsetHeight : 0); k = Math.max(0.05, Math.min(ov.clientWidth / W, (ov.clientHeight - bar) / H));
+      stage.style.width = W * k + "px"; stage.style.height = H * k + "px";
+      stage.querySelectorAll(".sl-pslot>.sl-slide").forEach((n) => { n.style.transform = "scale(" + k + ")"; });
     }
-    function show(dir) {
-      const s = deck.slides[i]; cur = renderSlide(s, { present: true });
-      if (s.transition !== "none" && dir) cur.classList.add("sl-tr-" + s.transition + (dir < 0 ? "-back" : ""));
-      stage.replaceChildren(cur); counter.textContent = (i + 1) + " / " + deck.slides.length;
-      notes.textContent = s.notes || AV.t("Sem notas neste slide."); fit();
+    function slot(idx, done) {
+      const s = deck.slides[idx], node = renderSlide(s, { present: true }), el = h("div", { class: "sl-pslot" }, node);
+      node.style.transform = "scale(" + k + ")"; stage.appendChild(el);
+      return { el, s, pl: SlidePlayer(node, s, { reduced, done }) };
     }
-    function go(d) { const n = clamp(i + d, 0, deck.slides.length - 1); if (n !== i) { i = n; show(d); } }
+    function show(idx, dir, keep) {
+      const old = cur, s = deck.slides[idx], nx = slot(idx, dir < 0 || keep);
+      let name = dir > 0 ? s.transition : dir < 0 ? (deck.slides[idx + 1] || {}).transition || "none" : "none", dur = dir > 0 ? s.tdur : (deck.slides[idx + 1] || {}).tdur || 0.6;
+      if (reduced && name !== "none") { name = "fade"; dur = 0.25; }
+      cur = nx; counter.textContent = (idx + 1) + " / " + deck.slides.length;
+      notes.textContent = s.notes || AV.t("Sem notas neste slide.");
+      if (!old || name === "none") { if (old) { old.pl.destroy(); old.el.remove(); } nx.pl.start(); return; }
+      busy = true;
+      runTransition(old.el, nx.el, name, dur || 0.6, dir < 0 ? -1 : 1, () => { old.pl.destroy(); old.el.remove(); busy = false; nx.pl.start(); });
+    }
+    function next() { if (busy || !cur) return; if (cur.pl.next()) return; if (i >= deck.slides.length - 1) return; busy = true; cur.pl.exit(() => { busy = false; i++; show(i, 1); }); }
+    function back() { if (busy || !cur) return; if (cur.pl.prev()) return; if (i <= 0) return; i--; show(i, -1); }
     function close() {
-      document.removeEventListener("keydown", onKey, true); ro && ro.disconnect();
+      document.removeEventListener("keydown", onKey, true); ro && ro.disconnect(); if (cur) cur.pl.destroy();
       if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
       ov.remove(); if (prev && prev.focus && prev.isConnected) prev.focus();
     }
     const onKey = (e) => {
       if (!ov.isConnected) return;
-      const k = e.key;
-      if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].includes(k)) { e.preventDefault(); e.stopPropagation(); go(1); }
-      else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].includes(k)) { e.preventDefault(); e.stopPropagation(); go(-1); }
-      else if (k === "Home") { e.preventDefault(); i = 0; show(0); }
-      else if (k === "End") { e.preventDefault(); i = deck.slides.length - 1; show(0); }
-      else if (k === "Escape") { e.preventDefault(); e.stopPropagation(); close(); }
-      else if (k.toLowerCase() === "n") nb.click();
+      const key = e.key;
+      if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].includes(key)) { if (e.target.closest && e.target.closest(".sl-pbar button") && (key === " " || key === "Enter")) return; e.preventDefault(); e.stopPropagation(); next(); }
+      else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].includes(key)) { e.preventDefault(); e.stopPropagation(); back(); }
+      else if (key === "Home") { e.preventDefault(); i = 0; show(0, 0); }
+      else if (key === "End") { e.preventDefault(); i = deck.slides.length - 1; show(i, 0, true); }
+      else if (key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); }
+      else if (key.toLowerCase() === "n") nb.click();
     };
-    stage.addEventListener("click", (e) => { if (!e.target.closest("a")) go(1); });
+    stage.addEventListener("click", (e) => { if (!e.target.closest("a")) next(); });
     document.addEventListener("keydown", onKey, true);
     (host || document.body).appendChild(ov);
     const ro = "ResizeObserver" in window ? new ResizeObserver(fit) : null; ro && ro.observe(ov);
-    show(0); ov.focus();
+    fit(); show(i, 0); ov.focus();
     if (ov.requestFullscreen) ov.requestFullscreen().catch(() => {});
-    return { close };
+    return { close, next, back, get index() { return i; }, get step() { return cur ? cur.pl.step : 0; } };
   }
 
   /* ---------------- abertura externa ---------------- */
@@ -738,7 +1022,7 @@
     pendingPreset = Object.assign({}, preset || {});
     if (location.hash === "#slides") AV.route(); else AV.go("slides");
   };
-  AV.slides = { build, extract, cleanDeck, toPPTX, toPDF, toPNG, slideCanvas, renderSlide, LAYOUTS, SHAPES, store: DeckStore, fromTemplate, present: (d, i) => present(cleanDeck(d), i) };
+  AV.slides = { build, extract, cleanDeck, toPPTX, toPDF, toPNG, toWebM, slideCanvas, renderSlide, LAYOUTS, SHAPES, ANIM_IN, PAGE_PRESETS, TRANSITIONS, magic, applyPreset, schedule, store: DeckStore, fromTemplate, present: (d, i) => present(cleanDeck(d), i) };
 
   /* ================= página #slides ================= */
   AV.views.slides = {
@@ -850,6 +1134,28 @@
     }
   };
 
+  /* prévias dos cartões de animação (ao passar o mouse ou focar) */
+  function demoApply(node, S) {
+    const st = node.style; if (S.a <= 0.001) { st.opacity = "0"; return; }
+    st.opacity = S.a < 1 ? String(S.a) : ""; const tr = [];
+    if (S.x || S.y) tr.push("translate(" + (S.x * 0.12).toFixed(1) + "px," + (S.y * 0.12).toFixed(1) + "px)"); if (S.r) tr.push("rotate(" + S.r.toFixed(1) + "deg)");
+    if (S.s !== 1 || S.sx !== 1) tr.push("scale(" + Math.max(0.001, S.s * S.sx).toFixed(3) + "," + Math.max(0.001, S.s).toFixed(3) + ")");
+    st.transform = tr.join(" "); st.filter = S.blur > 0.2 ? "blur(" + (S.blur * 0.15).toFixed(1) + "px)" : S.glow > 0.5 ? "drop-shadow(0 0 " + (S.glow * 0.25).toFixed(1) + "px currentColor)" : "";
+    if (S.clip) { const q = ((1 - S.clip.f) * 100).toFixed(1) + "%"; st.clipPath = { right: "inset(0 0 0 " + q + ")", top: "inset(0 0 " + q + " 0)", bottom: "inset(" + q + " 0 0 0)" }[S.clip.from] || "inset(0 " + q + " 0 0)"; } else st.clipPath = "";
+    const ls = node.querySelectorAll(".sl-demo-l"), n = ls.length;
+    ls.forEach((l, i) => { l.style.transform = S.chars < 1 ? "scaleX(" + clamp(S.chars * n - i, 0, 1).toFixed(3) + ")" : ""; l.style.opacity = S.lines < 1 ? String(clamp(S.lines * n - i, 0, 1)) : ""; });
+  }
+  function playDemo(parts) {
+    const k = reduceMotion() ? 0.5 : 1, total = Math.max(...parts.map((p) => (p.delay + p.dur) * k)) + 0.5, t0 = performance.now();
+    const f = () => {
+      const t = (performance.now() - t0) / 1000;
+      parts.forEach((p) => { const q = (t - p.delay * k) / (p.dur * k); demoApply(p.node, q <= 0 ? HIDDEN : q >= 1 ? (p.loop && !reduceMotion() ? loopState(ST0(), p.loop, t) : ST0()) : inState(p.style, q, p.dir)); });
+      if (t < total + (parts.some((p) => p.loop) ? 1.5 : 0)) requestAnimationFrame(f); else parts.forEach((p) => demoApply(p.node, ST0()));
+    };
+    f();
+  }
+  const demoLines = (n) => Array.from({ length: n }, () => h("span", { class: "sl-demo-l" }));
+
   /* ================= editor ================= */
   function Editor(deck, host, onExit) {
     let cur = 0, sel = [], hist = [], fut = [], base = JSON.stringify(deck), clip = null, editingId = null, scale = 0.5, tab = "modelos", asNew = false, presenting = null;
@@ -868,9 +1174,10 @@
       h("button", { class: "btn sm icon ghost", "aria-label": "Voltar para a galeria", title: "Voltar", onclick: () => destroy() }, AV.icon("back")),
       titleIn, status, h("span", { class: "spacer" }), undoB, redoB,
       h("button", { class: "btn sm", onclick: () => improve() }, AV.icon("sparkle"), h("span", { class: "sl-hide-sm" }, "Melhorar com IA")),
-      h("button", { class: "btn sm", onclick: () => { endEdit(); presenting = present(deck, cur, host); } }, AV.icon("play"), h("span", { class: "sl-hide-sm" }, "Apresentar")),
+      h("button", { class: "btn sm", title: "Pré-visualizar as animações deste slide", "aria-label": "Pré-visualizar animações", onclick: () => previewAnims() }, ico(IC.anim), h("span", { class: "sl-hide-sm" }, "Prévia")),
+      h("button", { class: "btn sm", onclick: () => { endEdit(); stopPreview(); presenting = present(deck, cur, host); } }, AV.icon("play"), h("span", { class: "sl-hide-sm" }, "Apresentar")),
       h("button", { class: "btn sm pri", onclick: () => exportDialog() }, AV.icon("download"), h("span", { class: "sl-hide-sm" }, "Exportar")));
-    const TABS = [["modelos", "Modelos", ico(IC.layers)], ["elementos", "Elementos", ico(IC.shapes)], ["texto", "Texto", AV.icon("type")], ["imagens", "Imagens", AV.icon("image")], ["fundo", "Fundo", ico(IC.bg)], ["dados", "Tabelas e gráficos", ico(IC.table)]];
+    const TABS = [["modelos", "Modelos", ico(IC.layers)], ["elementos", "Elementos", ico(IC.shapes)], ["texto", "Texto", AV.icon("type")], ["imagens", "Imagens", AV.icon("image")], ["fundo", "Fundo", ico(IC.bg)], ["dados", "Tabelas e gráficos", ico(IC.table)], ["animar", "Animar", ico(IC.anim)]];
     const tabBar = h("div", { class: "sl-tabs", role: "tablist", "aria-label": "Ferramentas", "aria-orientation": "vertical" });
     const panel = h("div", { class: "sl-panel", role: "tabpanel", id: "sl-panel", tabindex: "0" });
     const tools = h("div", { class: "sl-tools", role: "toolbar", "aria-label": "Propriedades do elemento" });
@@ -880,9 +1187,10 @@
     const stage = h("div", { class: "sl-stage" }, stageSlide);
     const viewport = h("div", { class: "sl-viewport", role: "region", "aria-label": "Palco do slide: clique para selecionar, arraste para mover, clique duas vezes para editar o texto" }, stage);
     const notes = h("textarea", { class: "in sl-notes", rows: 2, placeholder: "Notas do apresentador (aparecem só para você ao apresentar)", "aria-label": "Notas do apresentador", "data-notr": "", oninput: () => { slide().notes = notes.value.slice(0, 6000); commitSoon(); } });
-    const trans = h("select", { class: "in sl-trans", "aria-label": "Transição do slide", onchange: () => { slide().transition = trans.value; commit(); } }, [["none", "Sem transição"], ["fade", "Esmaecer"], ["slide", "Deslizar"]].map(([v, l]) => h("option", { value: v }, l)));
-    const under = h("div", { class: "sl-under" }, h("label", { class: "sl-tl" }, h("span", null, "Transição"), trans),
-      h("button", { class: "btn sm ghost", onclick: () => { deck.slides.forEach((s) => (s.transition = slide().transition)); commit(); AV.toast("Transição aplicada a todos os slides."); } }, "Aplicar a todos"), notes);
+    const trans = h("select", { class: "in sl-trans", "aria-label": "Transição do slide", onchange: () => { slide().transition = trans.value; commit(); if (tab === "animar") drawPanel(); } }, TRANSITIONS.map(([v, l]) => h("option", { value: v }, l)));
+    const tdurSel = h("select", { class: "in sl-trans", "aria-label": "Duração da transição", onchange: () => { slide().tdur = +tdurSel.value; commit(); } }, [[0.4, "Rápida"], [0.7, "Normal"], [1.2, "Lenta"]].map(([v, l]) => h("option", { value: v }, l)));
+    const under = h("div", { class: "sl-under" }, h("div", { class: "sl-tl" }, h("span", null, "Transição"), trans, tdurSel),
+      h("button", { class: "btn sm ghost", onclick: () => { deck.slides.forEach((s) => { s.transition = slide().transition; s.tdur = slide().tdur; }); commit(); AV.toast("Transição aplicada a todos os slides."); } }, "Aplicar a todos"), notes);
     const thumbs = h("div", { class: "sl-thumbs", role: "list", "aria-label": "Slides" });
     const side = h("aside", { class: "sl-side", "aria-label": "Lista de slides" }, thumbs,
       h("button", { class: "btn sm sl-add", onclick: () => addSlide() }, AV.icon("plus"), "Adicionar slide"));
@@ -920,7 +1228,7 @@
 
     /* ---------- desenho ---------- */
     function drawAll() { drawStage(); drawThumbs(); drawTools(); drawPanel(); syncSlideFields(); }
-    function syncSlideFields() { notes.value = slide().notes || ""; trans.value = slide().transition || "none"; }
+    function syncSlideFields() { notes.value = slide().notes || ""; trans.value = slide().transition || "none"; const td = slide().tdur || 0.7; tdurSel.value = String([0.4, 0.7, 1.2].reduce((a, b) => (Math.abs(b - td) < Math.abs(a - td) ? b : a))); }
     function drawStage() {
       const s = slide(); stageSlide.replaceChildren(); applyBg(stageSlide, s.bg);
       s.els.forEach((e) => { const n = renderEl(e); if (e.locked) n.classList.add("locked"); stageSlide.appendChild(n); });
@@ -952,7 +1260,7 @@
           ondragleave: () => item.classList.remove("drop"),
           ondrop: (e) => { e.preventDefault(); item.classList.remove("drop"); if (dragFrom != null && dragFrom !== i) moveSlide(dragFrom, i); dragFrom = null; },
           ondragend: () => { dragFrom = null; } },
-          h("button", { class: "sl-thb", "aria-label": "Slide " + (i + 1) + (i === cur ? " (atual)" : ""), "aria-current": i === cur ? "true" : "false", onclick: () => goSlide(i) }, h("span", { class: "sl-thn" }, String(i + 1)), mini(s, 136)),
+          h("button", { class: "sl-thb", "aria-label": "Slide " + (i + 1) + (i === cur ? " (atual)" : "") + (hasAnim(s) ? ", com animações" : ""), "aria-current": i === cur ? "true" : "false", onclick: () => goSlide(i) }, h("span", { class: "sl-thn" }, String(i + 1)), hasAnim(s) ? h("span", { class: "sl-thanim", title: "Com animações" }, ico(IC.anim)) : null, mini(s, 136)),
           h("div", { class: "sl-tha" },
             h("button", { class: "btn sm icon ghost", "aria-label": "Mover slide " + (i + 1) + " para cima", disabled: i === 0, onclick: () => moveSlide(i, i - 1) }, AV.icon("up")),
             h("button", { class: "btn sm icon ghost", "aria-label": "Mover slide " + (i + 1) + " para baixo", disabled: i === deck.slides.length - 1, onclick: () => moveSlide(i, i + 1) }, AV.icon("down")),
@@ -961,7 +1269,7 @@
         thumbs.appendChild(item);
       });
     }
-    function goSlide(i) { endEdit(); cur = clamp(i, 0, deck.slides.length - 1); sel = []; drawStage(); drawThumbs(); drawTools(); syncSlideFields(); if (tab === "fundo") drawPanel(); }
+    function goSlide(i) { endEdit(); stopPreview(); cur = clamp(i, 0, deck.slides.length - 1); sel = []; drawStage(); drawThumbs(); drawTools(); syncSlideFields(); if (tab === "fundo" || tab === "animar") drawPanel(); }
     function addSlide(s) { endEdit(); deck.slides.splice(cur + 1, 0, s || blankSlide(deck.theme)); cur++; sel = []; commit(); drawAll(); }
     function dupSlide(i) { const c = AV.clone(deck.slides[i]); c.id = AV.uid(); c.els.forEach((e) => (e.id = AV.uid())); deck.slides.splice(i + 1, 0, c); cur = i + 1; sel = []; commit(); drawAll(); }
     function delSlide(i) { if (deck.slides.length < 2) return; deck.slides.splice(i, 1); cur = clamp(cur > i ? cur - 1 : cur, 0, deck.slides.length - 1); sel = []; commit(); drawAll(); AV.toast("Slide excluído. Ctrl+Z desfaz."); }
@@ -1141,6 +1449,7 @@
       tools.replaceChildren();
       const els = selected();
       if (!els.length) {
+        if (tab === "animar" && animKey !== cur + ":") drawPanel();
         put(h("span", { class: "small muted sl-hint" }, "Slide " + (cur + 1) + " de " + deck.slides.length + " · clique em um elemento para editar, dê dois cliques para escrever"),
           h("span", { class: "spacer" }),
           h("button", { class: "btn sm", onclick: () => setTab("modelos") }, ico(IC.layers), "Layout"),
@@ -1195,21 +1504,24 @@
       put(h("span", { class: "sl-sep" }),
         pop("Opacidade", ico("M12 3a9 9 0 1 0 0 18zM12 3a9 9 0 0 1 0 18"), tbRange("Opacidade", e.opacity, 0.05, 1, 0.05, (v, live) => upd((x) => { x.opacity = v; }, live))),
         tbBtn("Sombra", ico(IC.shadow), tog((x) => { x.shadow = !e.shadow; }), e.shadow),
+        h("button", { class: "btn sm" + (e.anim ? " sl-on" : ""), type: "button", "aria-pressed": String(!!e.anim), title: "Animar", onclick: () => setTab("animar") }, ico(IC.anim), h("span", { class: "sl-lbl" }, "Animar")),
         tbBtn(e.link ? "Editar link" : "Adicionar link", AV.icon("link"), () => linkDialog(), !!e.link),
         pos,
         tbBtn(e.locked ? "Desbloquear" : "Bloquear", ico(e.locked ? IC.lock : IC.unlock), () => { const v = !e.locked; selected().forEach((x) => (x.locked = v)); commit(); drawStage(); drawTools(); }, e.locked),
         tbBtn("Duplicar (Ctrl+D)", AV.icon("copy"), () => dupSel()),
         tbBtn("Excluir (Delete)", AV.icon("trash"), () => removeSel()));
       if (els.length > 1) tools.prepend(h("span", { class: "small muted" }, els.length + " selecionados"));
+      if (tab === "animar" && animKey !== cur + ":" + sel.join(",")) drawPanel();
       tools.querySelectorAll("details").forEach((d) => d.addEventListener("toggle", () => { if (d.open) tools.querySelectorAll("details[open]").forEach((o) => { if (o !== d) o.open = false; }); }));
     }
 
     /* ---------- painel lateral ---------- */
     const sec = (title, ...kids) => h("section", { class: "sl-psec" }, h("h3", null, title), ...kids);
     function drawPanel() {
+      const keep = panel.dataset.tab === tab ? panel.scrollTop : 0; panel.dataset.tab = tab;
       panel.replaceChildren();
-      const fn = { modelos: pModelos, elementos: pElementos, texto: pTexto, imagens: pImagens, fundo: pFundo, dados: pDados }[tab];
-      fn && fn();
+      const fn = { modelos: pModelos, elementos: pElementos, texto: pTexto, imagens: pImagens, fundo: pFundo, dados: pDados, animar: pAnimar }[tab];
+      fn && fn(); panel.scrollTop = keep;
     }
     const SAMPLE = { title: "Título", subtitle: "Subtítulo", text: "Texto do slide com uma explicação curta.", bullets: ["Primeiro", "Segundo", "Terceiro"], left: { title: "A", bullets: ["um", "dois"] }, right: { title: "B", bullets: ["um", "dois"] }, quote: "Uma frase marcante.", author: "Autor", items: [{ t: "1", d: "início" }, { t: "2", d: "meio" }, { t: "3", d: "fim" }], options: ["A", "B", "C", "D"] };
     function applyLayout(layout) {
@@ -1341,6 +1653,93 @@
           h("p", { class: "small muted" }, "Digite rótulos e valores; o gráfico é desenhado na hora e vira gráfico editável no PowerPoint.")));
     }
 
+    /* ---------- animações no editor ---------- */
+    let animKey = "", lastPreset = "", pv = null;
+    const elName = (e) => (e.type === "text" ? "“" + e.text.replace(/\s+/g, " ").slice(0, 26) + (e.text.length > 26 ? "…" : "") + "”" : { shape: "Forma", sticker: "Adesivo " + e.emoji, figure: "Figura " + ((figById(e.fig) || {}).name || ""), image: "Imagem", table: "Tabela", chart: "Gráfico" }[e.type] || e.type);
+    function defaultDur(e, style) { if (style === "lines") return clamp(0.45 * e.text.split("\n").length, 0.8, 3); if (style === "type") return clamp(Array.from(e.text).length * 0.04, 0.5, 4); return 0.8; }
+    function setAnim(patch, els) {
+      (els || selected()).forEach((e) => {
+        const base = e.anim || { in: "", dur: 0.8, delay: 0, dir: "left", start: "enter", out: "", loop: "" };
+        if (patch.in && patch.in !== base.in && patch.dur == null) patch = Object.assign({}, patch, { dur: defaultDur(e, patch.in) });
+        const a = cleanAnim(Object.assign({}, base, patch), e.type);
+        if (a) e.anim = a; else delete e.anim;
+      });
+      commit(); drawPanel(); drawTools(); thumbsSoon();
+    }
+    function stopPreview() { if (pv) { pv.pl.destroy(); clearInterval(pv.timer); pv.node.remove(); pv = null; } }
+    function previewAnims() {
+      endEdit(); stopPreview();
+      const s = slide(); if (!hasAnim(s)) { AV.toast("Este slide não tem animações. Use a aba Animar ou a Animação mágica."); return; }
+      const node = renderSlide(s); node.classList.add("sl-pv"); node.style.transform = "scale(" + scale + ")"; node.title = "Clique para parar a prévia";
+      stage.appendChild(node);
+      const pl = SlidePlayer(node, s, { reduced: reduceMotion() }); pl.start();
+      let endHold = null;
+      const timer = setInterval(() => { if (!pv) return; const t = pl.now(); if (t > pl.endsAt() + 0.6) { if (!pl.next()) { if (endHold == null) endHold = t; else if (t - endHold > 1.2) stopPreview(); } } }, 100);
+      pv = { node, pl, timer };
+      node.addEventListener("pointerdown", (ev) => { ev.stopPropagation(); stopPreview(); });
+    }
+    function styleCard(style, label, e, a) {
+      const box = h("div", { class: "sl-demo-b" }, demoLines(3)), on = (a ? a.in : "") === style;
+      const b = h("button", { class: "sl-acard" + (on ? " on" : ""), "aria-pressed": String(on), "aria-label": style ? "Entrada: " + label : "Sem animação de entrada", onclick: () => (style ? setAnim({ in: style }) : setAnim({ in: "" })) }, h("div", { class: "sl-demo" }, box), h("span", null, label));
+      const run = () => { if (style) playDemo([{ node: box, style, dir: (a && a.dir) || (style === "reveal" ? "left" : "left"), delay: 0.1, dur: Math.min(1.2, a && a.in === style ? a.dur : 0.9) }]); };
+      b.addEventListener("pointerenter", run); b.addEventListener("focus", run);
+      return b;
+    }
+    function presetCard(P) {
+      const parts = [h("div", { class: "sl-demo-t" }), h("div", { class: "sl-demo-b sl-demo-sm" }, demoLines(2)), h("div", { class: "sl-demo-c" })];
+      const b = h("button", { class: "sl-acard" + (lastPreset === P[0] ? " on" : ""), "aria-pressed": String(lastPreset === P[0]), "aria-label": "Animar o slide: " + P[1], onclick: () => { applyPreset(slide(), P[0]); lastPreset = P[0]; commit(); drawPanel(); drawTools(); thumbsSoon(); previewAnims(); } }, h("div", { class: "sl-demo sl-demo-page" }, parts), h("span", null, P[1]));
+      const run = () => {
+        const fake = [{ type: "text", role: "title", text: "Título" }, { type: "text", text: "linha\nlinha" }, { type: "sticker" }]; let acc = 0;
+        playDemo(fake.map((fe, i) => { const a = P[3](fe, i), d = acc; acc += P[2] < 0 ? a.dur : P[2] * 2.2; return { node: parts[i], style: a.in, dir: a.dir, delay: 0.1 + d, dur: a.dur, loop: a.loop }; }));
+      };
+      b.addEventListener("pointerenter", run); b.addEventListener("focus", run);
+      return b;
+    }
+    function moveOrder(i, j) { const ids = animOrder(slide()); if (j < 0 || j >= ids.length) return; [ids[i], ids[j]] = [ids[j], ids[i]]; slide().order = ids; commit(); drawPanel(); }
+    function pAnimar() {
+      const s = slide(), els = selected(); animKey = cur + ":" + sel.join(",");
+      panel.append(sec("Animação mágica", h("p", { class: "small muted" }, "Escolhe sozinha animações para todos os slides: o título entra primeiro, depois o texto linha por linha, imagens com zoom suave e adesivos com pop. Dá para desfazer com Ctrl+Z."),
+        h("button", { class: "btn pri", id: "sl-magic", onclick: () => { magic(deck); sel = []; commit(); drawAll(); AV.toast("Animação mágica aplicada em " + deck.slides.length + " slides. Use a Prévia ou Apresentar para ver."); } }, ico(IC.magic), "Animar tudo automaticamente")));
+      panel.append(sec("Animar o slide inteiro", h("p", { class: "small muted" }, "Anima todos os elementos deste slide em sequência. Passe o mouse para ver."),
+        h("div", { class: "sl-agrid" }, PAGE_PRESETS.map(presetCard)),
+        h("div", { class: "row" }, h("button", { class: "btn sm", disabled: !lastPreset, onclick: () => { deck.slides.forEach((x) => applyPreset(x, lastPreset)); commit(); drawAll(); AV.toast("Estilo aplicado a todos os slides."); } }, "Aplicar a todos os slides"),
+          h("button", { class: "btn sm ghost danger", disabled: !hasAnim(s), onclick: () => { s.els.forEach((e) => delete e.anim); s.order = []; commit(); drawAll(); } }, "Tirar animações do slide"))));
+      if (els.length) {
+        const e = els[0], a = e.anim || null, isText = els.every((x) => x.type === "text");
+        const cards = [["", "Nenhuma"]].concat(ANIM_IN.filter(([id]) => isText || !TEXT_ONLY.includes(id)));
+        const opts = [];
+        if (a && a.in) {
+          const sp = SPEEDS.find((x) => Math.abs(x[0] - a.dur) < 0.01);
+          opts.push(h("div", { class: "form sl-aform" },
+            h("label", { class: "f" }, "Velocidade", h("select", { class: "in", id: "sl-an-speed", onchange: (ev) => { if (ev.target.value) setAnim({ dur: +ev.target.value }); } }, SPEEDS.map(([v, l]) => h("option", { value: v, selected: sp && sp[0] === v }, l)), h("option", { value: "", selected: !sp }, "Personalizada"))),
+            h("label", { class: "f" }, "Duração (s)", h("input", { class: "in", id: "sl-an-dur", type: "number", min: 0.2, max: 8, step: 0.1, value: a.dur, onchange: (ev) => setAnim({ dur: +ev.target.value }) })),
+            h("label", { class: "f" }, "Atraso (s)", h("input", { class: "in", id: "sl-an-delay", type: "number", min: 0, max: 30, step: 0.1, value: a.delay, onchange: (ev) => setAnim({ delay: +ev.target.value }) })),
+            h("label", { class: "f" }, "Quando começa", h("select", { class: "in", id: "sl-an-start", onchange: (ev) => setAnim({ start: ev.target.value }) }, h("option", { value: "enter", selected: a.start === "enter" }, "Ao entrar no slide"), h("option", { value: "click", selected: a.start === "click" }, "No clique"))),
+            DIR_STYLES.includes(a.in) ? h("label", { class: "f" }, "Direção", h("select", { class: "in", onchange: (ev) => setAnim({ dir: ev.target.value }) }, DIRS.map(([v, l]) => h("option", { value: v, selected: a.dir === v }, l)))) : null));
+        }
+        opts.push(h("div", { class: "form sl-aform" },
+          h("label", { class: "f" }, "Saída ao trocar de slide", h("select", { class: "in", onchange: (ev) => setAnim({ out: ev.target.value }) }, ANIM_OUT.map(([v, l]) => h("option", { value: v, selected: (a ? a.out : "") === v }, l)))),
+          !isText ? h("label", { class: "f" }, "Ênfase contínua (em loop)", h("select", { class: "in", id: "sl-an-loop", onchange: (ev) => setAnim({ loop: ev.target.value }) }, ANIM_LOOP.map(([v, l]) => h("option", { value: v, selected: (a ? a.loop : "") === v }, l)))) : null));
+        panel.append(sec(els.length > 1 ? "Entrada dos " + els.length + " elementos" : "Entrada do elemento", h("div", { class: "sl-agrid" }, cards.map(([id, l]) => styleCard(id, l, e, a))), ...opts,
+          h("div", { class: "row" },
+            h("button", { class: "btn sm", disabled: !hasAnim(s), onclick: () => previewAnims() }, ico(IC.anim), "Pré-visualizar"),
+            h("button", { class: "btn sm ghost danger", disabled: !a, onclick: () => setAnim({ in: "", out: "", loop: "" }) }, "Remover animação"),
+            h("button", { class: "btn sm", disabled: !(a && a.in), onclick: () => { const tg = animTargets(s); tg.forEach((x, i) => { x.anim = cleanAnim(Object.assign({}, a, { delay: Math.round((a.delay + i * 0.15) * 100) / 100, loop: x.type === "text" ? "" : a.loop }), x.type); }); s.order = tg.filter((x) => x.anim && x.anim.in).map((x) => x.id); commit(); drawAll(); AV.toast("Animação aplicada a " + tg.length + " elementos."); } }, "Aplicar a todos os elementos do slide"))));
+      } else panel.append(sec("Elemento", h("p", { class: "small muted" }, "Selecione um elemento no slide para escolher a entrada, a saída e a ênfase contínua.")));
+      const sch = schedule(s);
+      panel.append(sec("Ordem das animações", sch.ids.length ? h("ol", { class: "sl-order" }, sch.ids.map((id, i) => {
+        const e = s.els.find((x) => x.id === id), it = sch.items[id], lab = ANIM_IN.find((x) => x[0] === e.anim.in);
+        return h("li", { class: sel.includes(id) ? "on" : "" },
+          h("button", { class: "sl-ordb", onclick: () => { sel = [id]; drawSel(); drawTools(); drawPanel(); } }, h("span", { class: "chip" }, it.step ? "Clique " + it.step : "Ao entrar"), h("span", { "data-notr": "" }, elName(e)), h("small", null, (lab ? lab[1] : "") + " · " + e.anim.dur + " s")),
+          h("button", { class: "btn sm icon ghost", "aria-label": "Animar antes", disabled: i === 0, onclick: () => moveOrder(i, i - 1) }, AV.icon("up")),
+          h("button", { class: "btn sm icon ghost", "aria-label": "Animar depois", disabled: i === sch.ids.length - 1, onclick: () => moveOrder(i, i + 1) }, AV.icon("down")));
+      })) : h("p", { class: "small muted" }, "Nenhum elemento animado neste slide."), sch.count > 1 ? h("p", { class: "small muted" }, "Ao apresentar, cada clique (ou seta) mostra o próximo passo antes de trocar de slide.") : null));
+      const tsel = h("select", { class: "in", id: "sl-an-trans", onchange: () => { s.transition = tsel.value; commit(); syncSlideFields(); } }, TRANSITIONS.map(([v, l]) => h("option", { value: v, selected: s.transition === v }, l)));
+      panel.append(sec("Transição para este slide", h("div", { class: "form sl-aform" }, h("label", { class: "f" }, "Efeito", tsel),
+        h("label", { class: "f" }, "Duração (s)", h("input", { class: "in", type: "number", min: 0.2, max: 3, step: 0.1, value: s.tdur || 0.7, onchange: (ev) => { s.tdur = clamp(+ev.target.value || 0.7, 0.2, 3); commit(); syncSlideFields(); } }))),
+        h("button", { class: "btn sm", onclick: () => { deck.slides.forEach((x) => { x.transition = s.transition; x.tdur = s.tdur; }); commit(); AV.toast("Transição aplicada a todos os slides."); } }, "Aplicar a todos os slides")));
+    }
+
     /* ---------- diálogos ---------- */
     function linkDialog() {
       const e = selected()[0]; if (!e) return;
@@ -1398,16 +1797,28 @@
           const name = AV.slug(deck.title);
           if (kind === "pptx") await AV.saveFile(name + ".pptx", await toPPTX(deck));
           else if (kind === "pdf") await AV.saveFile(name + ".pdf", await toPDF(deck, (f) => { if (btn.lastChild) btn.lastChild.textContent = " " + AV.t("Gerando") + " " + Math.round(f * 100) + "%"; }));
-          else await AV.saveFile(name + "-slide-" + (cur + 1) + ".png", await toPNG(slide()));
+          else if (kind === "png") await AV.saveFile(name + "-slide-" + (cur + 1) + ".png", await toPNG(slide()));
+          else {
+            ac = new AbortController(); const prog = (f) => { if (btn.lastChild) btn.lastChild.textContent = " " + AV.t("Gravando") + " " + Math.round(f * 100) + "% · " + AV.t("mantenha esta aba aberta"); };
+            const blob = await toWebM(deck, kind === "webm1" ? [cur] : deck.slides.map((_, i) => i), prog, ac.signal); ac = null;
+            await AV.saveFile(name + (kind === "webm1" ? "-slide-" + (cur + 1) : "") + ".webm", blob);
+          }
           d.close();
-        } catch (e) { AV.toast((e && e.message) || "Não foi possível exportar."); }
+        } catch (e) { if (!(e && e.name === "AbortError")) AV.toast((e && e.message) || "Não foi possível exportar."); }
         AV.busy(btn, false);
       };
+      let ac = null;
+      const animated = deck.slides.some((s) => hasAnim(s) || (s.transition && s.transition !== "none"));
       const item = (kind, ext, color, title, desc) => h("button", { "data-export": kind, onclick: (ev) => run(ev.currentTarget, kind) }, AV.fileBadge(ext, color), h("b", null, title), h("span", null, desc));
-      const d = AV.dialog("Exportar apresentação", h("div", { class: "menu" },
+      const canRec = typeof MediaRecorder !== "undefined" && !!document.createElement("canvas").captureStream;
+      const d = AV.dialog("Exportar apresentação", h("div", { style: { display: "grid", gap: "12px" } },
+        animated ? h("p", { class: "note info sl-anote", role: "note" }, "Animações e transições não vão para o PowerPoint, o PDF nem a imagem PNG: nesses formatos os elementos saem já na posição final. Para levar o movimento, exporte em vídeo (WebM).") : null,
+        h("div", { class: "menu" },
         item("pptx", "pptx", "#C2410C", "PowerPoint (.pptx)", "Textos, formas, tabelas e gráficos editáveis; abre no PowerPoint e no Google Slides, com notas"),
         item("pdf", "pdf", "#B91C1C", "PDF", "Um slide por página, pronto para imprimir ou enviar"),
-        item("png", "png", "#0B6E5F", "Imagem do slide atual (PNG)", "Slide " + (cur + 1) + " em alta resolução (1920 × 1080)")));
+        item("png", "png", "#0B6E5F", "Imagem do slide atual (PNG)", "Slide " + (cur + 1) + " em alta resolução (1920 × 1080)"),
+        canRec ? item("webm1", "webm", "#7C3AED", "Vídeo do slide atual (WebM)", "Com animações; gravado em tempo real") : null,
+        canRec ? item("webm", "webm", "#6D28D9", "Vídeo da apresentação (WebM)", "Todos os slides com animações e transições; demora o tempo do vídeo") : null)), { onClose: () => ac && ac.abort() });
     }
     function improve() {
       endEdit();
@@ -1451,7 +1862,7 @@
       endEdit(); commitSoon.cancel(); commit(); saveSoon.cancel(); DeckStore.save(deck);
       document.removeEventListener("keydown", onKey); document.removeEventListener("paste", onPaste);
       window.removeEventListener("resize", fit); ro && ro.disconnect(); clearTimeout(thumbT);
-      if (presenting) presenting.close();
+      if (presenting) presenting.close(); stopPreview();
       document.documentElement.classList.remove("sl-lock");
       root.remove();
       if (!silent) onExit && onExit();
