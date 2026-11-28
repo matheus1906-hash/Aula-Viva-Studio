@@ -59,7 +59,8 @@
       }
       chosen = new Set([...chosen].filter((c) => all.some((r) => r[0] === c)));
       const suggested = AV.BNCC.suggest(topic, all, 3);
-      if (autoSuggest && !chosen.size) suggested.slice(0, 2).forEach((r) => chosen.add(r[0]));
+      /* marca sozinho só as que cobrem o tema de verdade; as demais ficam como sugestão */
+      if (autoSuggest && !chosen.size) AV.BNCC.strong(topic, all, 2).forEach((r) => chosen.add(r[0]));
       const q = search.value.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
       const match = (r) => !q || (r[0] + " " + r[4] + " " + r[5]).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").includes(q);
       const sugg = new Set(suggested.map((r) => r[0]));
@@ -109,15 +110,32 @@
     return { bncc: [cod], level, subject: AV.BNCC.componentName(etapa, sigla), topic: "" };
   };
 
-  /** escolhe sozinho as habilidades para um pedido escrito (card da tela inicial); null se faltar ano ou componente */
+  /**
+   * escolhe sozinho as habilidades para um pedido escrito (card da tela inicial).
+   * 1) habilidades que cobrem o tema pelas palavras; 2) senão, a IA lê as habilidades do ano e escolhe pelo sentido;
+   * 3) se nenhuma tratar do tema, devolve null e o formulário abre para o professor escolher.
+   */
   AV.bnccAuto = async function (req) {
     await AV.BNCC.load();
     const info = AV.BNCC.levelInfo(req.level);
     const sigla = AV.BNCC.siglaFor(req.subject, info.etapa) || (info.etapa === "EI" ? "" : null);
     if (!info.etapa || sigla === null) return null;
     const list = AV.BNCC.filter({ etapa: info.etapa, ano: info.etapa === "EM" ? 0 : info.ano, sigla });
-    const best = AV.BNCC.suggest(req.topic, list, 2);
-    if (!best.length) return null;
-    return { codes: best.map((r) => r[0]), subject: sigla ? AV.BNCC.componentName(info.etapa, sigla) : "Campos de experiência" };
+    if (!list.length) return null;
+    let codes = AV.BNCC.strong(req.topic, list, 2).map((r) => r[0]);
+    if (!codes.length && AV.AI) codes = await AV.bnccAiPick(req.topic, list, req.signal).catch(() => []);
+    if (!codes.length) return null;
+    return { codes, subject: sigla ? AV.BNCC.componentName(info.etapa, sigla) : "Campos de experiência" };
+  };
+
+  /** a IA escolhe, pelo sentido, de 1 a 2 habilidades da lista que o tema realmente desenvolve (ou nenhuma) */
+  AV.bnccAiPick = async function (topic, list, signal) {
+    if (!topic || !list.length || !(await AV.AI.available())) return [];
+    const rows = list.slice(0, 80).map((r) => r[0] + ": " + r[4].slice(0, 230)).join("\n");
+    const out = await AV.AI.json("Tema do material: " + topic + "\nHabilidades oficiais da BNCC deste ano e componente:\n" + rows +
+      '\nEscolha de 1 a 2 habilidades que um material sobre esse tema realmente desenvolve. Se nenhuma tratar do tema, responda {"codes":[]}. Responda {"codes":["CÓDIGO"]}.',
+      { signal, validate: (o) => !!o && Array.isArray(o.codes) });
+    const valid = new Set(list.map((r) => r[0]));
+    return (out.codes || []).filter((c) => valid.has(c)).slice(0, 2);
   };
 })(globalThis.AV = globalThis.AV || {});

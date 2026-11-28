@@ -56,7 +56,28 @@
       const ed = h("div", { class: "ed", "data-show": "edit" },
         h("div", { class: "blocks-col", style: { display: "grid", gap: "10px" } }, list, h("div", { class: "addbar" }, h("button", { class: "btn", onclick: () => addMenu(doc.blocks.length) }, AV.icon("plus"), "Adicionar bloco"))),
         h("div", { class: "preview" }, h("div", { class: "row", style: { marginBottom: "10px" } }, h("b", null, "Prévia"), h("span", { class: "spacer" }), vseg), pv));
-      main.appendChild(h("div", { class: "wrap", style: { maxWidth: "1300px" } }, bar, mtabs, ed));
+      /* barra da IA sempre à vista: escreva o pedido ou toque num atalho e a proposta já começa */
+      const QT = new Set(["choice_question", "true_false", "open_question", "fill_blank", "match"]);
+      const askIn = h("input", { class: "in", type: "text", maxLength: 4000, placeholder: AV.t("Peça uma alteração à IA. Ex.: deixe a explicação da 2ª seção mais completa"), "aria-label": AV.t("Pedido de alteração para a IA"),
+        onkeydown: (e) => { if (e.key === "Enter" && askIn.value.trim()) { editWithAI(askIn.value.trim(), true); askIn.value = ""; } } });
+      const quick = [
+        ["Deixar mais completo", "Deixe o material mais completo e rico em informações: aprofunde as explicações, acrescente exemplos concretos e dados corretos, sem mudar a finalidade."],
+        ["Simplificar a linguagem", "Simplifique a linguagem para a turma: frases curtas, uma ideia por frase e vocabulário do dia a dia, mantendo o conteúdo correto."],
+        ["Adicionar imagens com fonte", "Acrescente imagens que ajudem a entender o conteúdo, com a fonte e a licença de cada uma."],
+        ["Adicionar exemplo resolvido", "Acrescente um exemplo resolvido e comentado passo a passo na seção principal."],
+        ["Adaptar para inclusão", "Adapte para alunos com dificuldades de aprendizagem: frases curtas, instruções passo a passo e destaques visuais."],
+        ["Adicionar questões", "Acrescente ao final de 5 a 8 questões variadas sobre o conteúdo, com gabarito."]
+      ];
+      const removeQ = h("button", { class: "chip", type: "button", onclick: () => {
+        const n = doc.blocks.filter((b) => QT.has(b.type)).length;
+        if (!n) { AV.toast(AV.t("Este material não tem questões.")); return; }
+        const before = doc.blocks; doc.blocks = doc.blocks.filter((b) => !QT.has(b.type)); renderList(); changed();
+        AV.toast(n + " " + AV.t("questões removidas."), 6000, { label: AV.t("Desfazer"), run: () => { doc.blocks = before; renderList(); changed(); } });
+      } }, AV.t("Remover as questões"));
+      const aiBar = h("div", { class: "ed-ai" }, h("div", { class: "ed-ai-in" }, AV.icon("sparkle"), askIn,
+        h("button", { class: "btn sm pri", type: "button", onclick: () => { if (askIn.value.trim()) { editWithAI(askIn.value.trim(), true); askIn.value = ""; } else askIn.focus(); } }, AV.t("Pedir"))),
+        h("div", { class: "chips" }, quick.map(([label, ask]) => h("button", { class: "chip", type: "button", onclick: () => editWithAI(ask, true) }, AV.t(label))), removeQ));
+      main.appendChild(h("div", { class: "wrap", style: { maxWidth: "1300px" } }, bar, aiBar, mtabs, ed));
       renderList(); refresh();
 
       function renderList() {
@@ -172,7 +193,7 @@
           h("button", { onclick: () => { d.close(); AV.go("ferramentas"); } }, AV.icon("qr"), h("b", null, "Gerador de QR code e links"), h("span", null, "WhatsApp, YouTube no minuto, Drive, Docs...")),
           h("button", { onclick: () => { const c = AV.clone(doc); c.id = AV.uid(); c.meta.title += " (cópia)"; d.close(); AV.openDoc(c); } }, AV.icon("copy"), h("b", null, "Duplicar material"), h("span", null, "Cria uma cópia para outra turma"))));
       }
-      function editWithAI(initialRequest = "") {
+      function editWithAI(initialRequest = "", autorun = false) {
         const instruction = h("textarea", { class: "in", rows: 3, maxLength: 4000, placeholder: "Ex.: desenvolva a segunda etapa com um exemplo comentado ou simplifique a leitura para o 6º ano." });
         const feedback = h("p", { class: "muted small", role: "status" });
         const preview = h("div");
@@ -187,6 +208,7 @@
         instruction.oninput = () => { proposal = null; apply.hidden = true; preview.textContent = ""; feedback.textContent = ""; };
         instruction.value = initialRequest;
         instruction.focus();
+        if (autorun && initialRequest) propose();
 
         async function propose() {
           const request = instruction.value.trim();

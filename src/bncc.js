@@ -76,6 +76,22 @@
       return scored.slice(0, n || 3).map(([, r]) => r);
     },
 
+    /**
+     * habilidades que cobrem o tema de verdade: todas as palavras do tema (até 2) ou 60% delas aparecem no texto oficial.
+     * Evita escolher uma habilidade só porque uma palavra solta coincide (ex.: "água" em uma habilidade sobre luz).
+     */
+    strong(topic, list, n) {
+      const words = [...new Set(tokens(topic))];
+      if (!words.length) return [];
+      const need = words.length <= 2 ? words.length : Math.ceil(words.length * 0.6);
+      const near = (w, x) => x === w || (w.length > 4 && x.length > 4 && (x.startsWith(w.slice(0, -1)) || w.startsWith(x.slice(0, -1))));
+      return list.map((r) => {
+        const hay = tokens(r[4] + " " + (r[5] || ""));
+        const covered = words.filter((w) => hay.some((x) => near(w, x))).length;
+        return [covered, r];
+      }).filter(([c]) => c >= need).sort((a, b) => b[0] - a[0]).slice(0, n || 2).map(([, r]) => r);
+    },
+
     /** remove do texto qualquer código BNCC que não esteja entre os permitidos */
     sanitize(text, allowed) {
       const ok = new Set(allowed || []);

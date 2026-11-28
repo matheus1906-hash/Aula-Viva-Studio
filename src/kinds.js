@@ -28,6 +28,9 @@
   }
 
   function practiceRequested(req) {
+    /* a escolha explícita do formulário ("Sem questões" / "Com questões") vale mais que o texto */
+    if (req && req.questions === false) return false;
+    if (req && req.questions === true) return true;
     const request = [req.topic, req.extra].filter(Boolean).join(" ").normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "").toLowerCase();
     const practice = "(?:questoes|perguntas|exercicios|atividades|questions|exercises|ejercicios|preguntas)";
@@ -174,7 +177,10 @@ Proibido: questões para o aluno responder.`,
       return spec ? spec.check(s, req || {}) : "";
     },
     /** limpeza final: remove o que nunca cabe no tipo (caso a IA insista depois da correção) */
-    clean(kind, blocks) {
+    clean(kind, blocks, req) {
+      /* "Sem questões" ou apostila sem prática pedida: nenhuma questão entra, mesmo que a IA insista */
+      const noQuestions = (req && req.questions === false && !["prova", "lista", "atividade"].includes(kind)) || (kind === "apostila" && req && !practiceRequested(req));
+      if (noQuestions) blocks = blocks.filter((b) => !Q_TYPES.has(b.type) && !(b.type === "heading" && /para praticar|exerc[ií]cios|practice|ejercicios/i.test(b.text || "")));
       if (kind === "prova") return blocks.filter((b) => !(b.type === "callout" && /curiosidade|dica|definicao/.test(b.style)));
       if (kind === "plano" || kind === "projeto") return blocks.filter((b) => !Q_TYPES.has(b.type));
       return blocks;

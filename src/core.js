@@ -133,9 +133,11 @@
 
   /* ---------- toasts e diálogos ---------- */
   let toastBox;
-  AV.toast = function (msg, ms) {
+  AV.toast = function (msg, ms, action) {
     if (!toastBox) { toastBox = h("div", { class: "toasts", role: "status", "aria-live": "polite" }); document.body.appendChild(toastBox); }
-    const t = h("div", { class: "toast" }, msg); toastBox.appendChild(t);
+    const t = h("div", { class: "toast" }, msg,
+      action ? h("button", { class: "toast-act", type: "button", onclick: () => { t.remove(); action.run(); } }, action.label) : null);
+    toastBox.appendChild(t);
     setTimeout(() => t.remove(), ms || 3200);
   };
   const DIALOGS = [];
@@ -276,7 +278,7 @@
       clearTimeout(this.timers.get(id)); this.docs.delete(id); LS.del("doc:" + id); this.saveIndex(); this.emit();
       if (this.remote) try { await this.remote.doc(id).delete(); } catch (e) {}
     },
-    async wipe() { for (const id of [...this.docs.keys()]) await this.remove(id); ["profile", "sources", "chat", "lastDoc", "agenda", "anims", "refs", "libState", "studioTopic", "insertInto", "aicfg", "cfgJump"].forEach(LS.del); },
+    async wipe() { for (const id of [...this.docs.keys()]) await this.remove(id); ["profile", "sources", "chat", "lastDoc", "agenda", "anims", "refs", "libState", "studioTopic", "insertInto", "aicfg", "cfgJump", "decks", "deckOpen"].forEach(LS.del); },
     on(fn) { this.listeners.add(fn); return () => this.listeners.delete(fn); },
     emit() { this.listeners.forEach((f) => { try { f(); } catch (e) {} }); }
   };

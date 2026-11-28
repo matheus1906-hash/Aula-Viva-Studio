@@ -9,6 +9,7 @@
   const W = (re) => new RegExp(re.source.replace(/\\b/g, UB), re.flags.includes("u") ? re.flags : re.flags + "u");
   const KIND_RULES = [
     ["video", /\bv[ií]deos?\b|\bdesenhos? animados?\b|\banima[cç][aãõo]+e?s?\b|\bcurta animado\b/],
+    ["slides", /\bslides?\b|\bapresenta[cç](?:[aã]o|[oõ]es) de slides\b|\bpower ?points?\b|\bppt\b|\bapresenta[cç](?:[aã]o|[oõ]es)(?= (?:sobre|de|para|com)\b)/],
     ["plano", /\bplanos? de aula\b|\bplano\b|\bsequ[eê]ncia did[aá]tica\b/],
     ["prova", /\bprovas?\b|\bavalia[cç][aã]o\b|\bavalia[cç][oõ]es\b|\bsimulados?\b|\btestes?\b/],
     ["lista", /\blistas?\b|\bexerc[ií]cios?\b/],
@@ -27,9 +28,9 @@
     ["Física", /(?<!educa[cç][aã]o )\bf[ií]sica\b/, null],
     ["Química", /\bqu[ií]mica\b/, null],
     ["Biologia", /\bbiologia\b/, null],
-    ["Ciências", /\bci[eê]ncias\b/, /\bciclo da [aá]gua\b|\bsistema solar\b|\bplantas?\b|\banimais\b|\bcorpo humano\b|\becossistemas?\b|\bmeio ambiente\b/],
-    ["História", /\bhist[oó]ria\b/, /\bbrasil col[oô]nia\b|\bindepend[eê]ncia\b|\bescravid[aã]o\b|\bidade m[eé]dia\b/],
-    ["Geografia", /\bgeografia\b/, /\brelevo\b|\bclima\b|\bmapas?\b|\bregi[oõ]es do brasil\b|\bcartografia\b|\bcerrado\b/],
+    ["Ciências", /\bci[eê]ncias\b/, /\bciclo da [aá]gua\b|\bsistema solar\b|\bplantas?\b|\banimais\b|\bcorpo humano\b|\becossistemas?\b|\bmeio ambiente\b|\bfotoss[ií]ntese\b|\bc[eé]lulas?\b|\bseres vivos\b|\bplanetas?\b|\bvacinas?\b|\bmicrorganismos?\b|\bcadeia alimentar\b|\bestados f[ií]sicos\b|\bmisturas?\b|\benergia\b|\bsistema (?:digest[oó]rio|respirat[oó]rio|circulat[oó]rio|nervoso)\b|\bsa[uú]de\b/],
+    ["História", /\bhist[oó]ria\b/, /\bbrasil col[oô]nia\b|\bindepend[eê]ncia\b|\bescravid[aã]o\b|\bidade m[eé]dia\b|\brevolu[cç][aã]o\b|\bguerras?\b|\bimp[eé]rio\b|\brep[uú]blica\b|\bgr[eé]cia antiga\b|\broma antiga\b|\begito antigo\b|\bnavega[cç][oõ]es\b|\bditadura\b/],
+    ["Geografia", /\bgeografia\b/, /\brelevo\b|\bclima\b|\bmapas?\b|\bregi[oõ]es do brasil\b|\bcartografia\b|\bcerrado\b|\bbiomas?\b|\bcontinentes?\b|\bpopula[cç][aã]o\b|\burbaniza[cç][aã]o\b|\bhidrografia\b|\bpontos cardeais\b|\bglobaliza[cç][aã]o\b/],
     ["Arte", /\barte\b|\bartes\b/, /\bpintura\b|\bm[uú]sica\b/],
     ["Filosofia", /\bfilosofia\b/, null],
     ["Sociologia", /\bsociologia\b/, null]
@@ -67,6 +68,9 @@
       /\b(?:crie|criar|fa[cç]a|fazer|gere|gerar|monte|montar|preciso de|quero|me d[eê]|elabore|elaborar|prepare|preparar)\b/gi,
       /\b(?:uma?|umas?|uns|o|a|os|as)\s+(?=(?:apostila|lista|prova|avalia[cç][aã]o|atividade|plano|projeto|roteiro|simulado|resumo|ficha|folha|sequ[eê]ncia|v[ií]deo|desenho|anima[cç][aã]o)s?\b)/gi,
       /\b(?:v[ií]deos?(?: animados?)?|desenhos? animados?|anima[cç](?:[aã]o|[oõ]es)|curta animado)\b/gi,
+      /\b(?:uma?\s+)?(?:apresenta[cç](?:[aã]o|[oõ]es)(?: de slides)?|slides?|power ?points?|ppt)\b/gi,
+      /\b(?:com|sem)\s+(?:\d+\s+)?(?:imagens?|fotos?|figuras?|ilustra[cç](?:[aã]o|[oõ]es)|quest[oõ]es|perguntas|exerc[ií]cios)(?:\s+e\s+(?:a\s+)?fontes?)?\b/gi,
+      /\b(?:bem\s+)?(?:aprofundad[ao]|detalhad[ao]|resumid[ao]|rico em informa[cç][oõ]es)\b/gi,
       /\b(?:apostilas?|listas? de exerc[ií]cios|listas?|exerc[ií]cios|provas?|avalia[cç](?:[aã]o|[oõ]es)|atividades?(?: para imprimir)?|planos? de aula|planos?|projetos?(?: educacionais?)?|roteiros?(?: com qr ?codes?)?|simulados?|resumos?|fichas?|folhas?|sequ[eê]ncias? did[aá]ticas?)\b/gi,
       /\b(?:simples|f[aá]cil|b[aá]sic[ao]|l[uú]dic[ao]|divertid[ao]|curt[ao]|completo|completa|com gabarito|desafiador[ao]?|diagn[oó]stic[ao])\b/gi,
       /\b(?:para|pra|do|da|de|no|na)\s+(?:o|a|os|as)?\s*(?:turma\s+(?:do|da)\s+)?\d{1,2}\s*(?:º|°|o|ª|a)?\s*(?:ano|s[eé]rie)(?:\s+do\s+(?:ensino\s+)?(?:fundamental|m[eé]dio))?/gi,
@@ -94,12 +98,20 @@
     const subject = (SUBJECTS.find(([, named]) => named.test(t)) || SUBJECTS.find(([, , hint]) => hint && hint.test(t)) || [""])[0];
     const countMatch = /\b(\d{1,2})\s+(?:quest[oõ]es|exerc[ií]cios|perguntas|itens)\b/.exec(t);
     const extra = EXTRA_HINTS.filter(([re]) => re.test(t)).map(([, hint]) => hint).join(" ");
+    /* pedidos explícitos sobre questões, profundidade e imagens */
+    const questions = W(/\bsem\s+(?:nenhuma?s?\s+)?(?:quest[oõ]es|perguntas|exerc[ií]cios|atividades)\b/).test(t) ? false
+      : W(/\b(?:com|inclua|incluir|incluindo)\s+(?:\d+\s+|algumas\s+|alguns\s+)?(?:quest[oõ]es|perguntas|exerc[ií]cios)\b/).test(t) ? true : undefined;
+    const depth = W(/\b(?:aprofundad[ao]|detalhad[ao]|extens[ao]|rico em informa[cç][oõ]es|bem complet[ao])\b/).test(t) ? "aprofundado"
+      : W(/\b(?:resumid[ao]|curt[ao]|breve|essencial)\b/).test(t) ? "essencial" : undefined;
+    const images = W(/\bsem\s+(?:imagens?|fotos?|figuras?)\b/).test(t) ? false
+      : W(/\b(?:imagens?|fotos?|fotografias?|figuras?|ilustra[cç](?:[aã]o|[oõ]es))\b/).test(t) ? true : undefined;
     return {
       kind: kindRule ? kindRule.kind : "atividade",
       topic: extractTopic(text) || subject || text,
       level: detectLevel(t),
       subject,
       count: countMatch ? Math.min(40, +countMatch[1]) : 0,
+      questions, depth, images,
       extra: [text, extra].filter(Boolean).join("\n")
     };
   };

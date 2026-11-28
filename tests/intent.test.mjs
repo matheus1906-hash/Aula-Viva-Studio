@@ -3,6 +3,12 @@ import fs from "node:fs"; import vm from "node:vm";
 globalThis.AV = {}; vm.runInThisContext(fs.readFileSync(new URL("../src/intent.js", import.meta.url), "utf8"));
 let fails = 0;
 const cases = [
+  ["slides sobre o sistema solar para o 4º ano", { kind: "slides", topic: "Sistema solar", level: "4º ano do Ensino Fundamental", subject: "Ciências" }],
+  ["apresentação sobre a independência do Brasil para o 8º ano com imagens", { kind: "slides", topic: "Independência do Brasil", subject: "História", images: true }],
+  ["plano de aula sem questões sobre o relevo para o 5º ano", { kind: "plano", topic: "Relevo", questions: false }],
+  ["apostila de frações para o 5º ano com 5 questões", { kind: "apostila", topic: "Frações", questions: true, count: 5 }],
+  ["apostila bem aprofundada sobre células para o 8º ano", { kind: "apostila", topic: "Células", depth: "aprofundado", subject: "Ciências" }],
+  ["apostila sobre fotossíntese para o 6º ano com imagens", { kind: "apostila", topic: "Fotossíntese", images: true, subject: "Ciências" }],
   ["Uma apostila simples sobre o ciclo da água para o 3º ano", { kind: "apostila", topic: "Ciclo da água", level: "3º ano do Ensino Fundamental", subject: "Ciências" }],
   ["crie uma prova de matemática sobre frações para o 5 ano com 10 questões", { kind: "prova", topic: "Frações", level: "5º ano do Ensino Fundamental", subject: "Matemática", count: 10 }],
   ["atividade sobre frações para o 4º ano", { kind: "atividade", topic: "Frações", level: "4º ano do Ensino Fundamental", subject: "Matemática" }],

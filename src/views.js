@@ -45,6 +45,15 @@
         const req = Object.assign(AV.parseRequest(text), { lang: AV.lang() });
         /* pedido de vídeo animado vai para o estúdio de vídeos, que cria o desenho com o mesmo tema */
         if (req.kind === "video") { AV.LS.set("animRequest", { topic: req.topic, level: req.level, at: Date.now() }); AV.go("animacao"); return; }
+        /* pedido de slides abre o estúdio de apresentações com o formulário da IA preenchido */
+        if (req.kind === "slides") {
+          if (typeof AV.openSlidesAI !== "function") { AV.go("slides"); return; }
+          const slidesReq = Object.assign({}, req, { count: 0 });
+          /* com ano e componente reconhecidos, escolhe a BNCC e já começa; senão o professor completa o formulário */
+          AV.bnccAuto(req).then((auto) => AV.openSlidesAI(auto ? Object.assign(slidesReq, { bncc: auto.codes, subject: auto.subject, autostart: true }) : slidesReq))
+            .catch(() => AV.openSlidesAI(slidesReq));
+          return;
+        }
         if (!req.subject) req.subject = AV.profile().subject || "";
         /* BNCC é obrigatória: com ano e componente reconhecidos, escolhe as habilidades e cria; senão, abre o formulário */
         AV.bnccAuto(req).then((auto) => {
@@ -66,6 +75,7 @@
               h("button", { onclick: () => AV.aiCreateDialog({ kind: "plano" }) }, "Plano de aula"),
               h("button", { onclick: () => AV.go("atividades") }, "Atividade para imprimir"),
               h("button", { onclick: () => AV.aiCreateDialog({ kind: "prova" }) }, "Prova"),
+              h("button", { onclick: () => AV.go("slides") }, "Slides"),
               h("button", { onclick: () => AV.go("animacao") }, "Vídeo animado"),
               h("button", { onclick: () => AV.go("acervo") }, "Livros e artigos"))),
           null),

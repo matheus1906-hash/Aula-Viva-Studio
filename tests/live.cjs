@@ -36,7 +36,7 @@ const srv = http.createServer((q, r) => { const f = path.join(root, "dist", deco
   ok((await p.inputValue(".ed-title")) === "O ciclo da água", "abre no editor com o material");
   // cancelar no meio
   await p.evaluate(() => (location.hash = "inicio")); await p.waitForTimeout(300);
-  await p.click("text=Criar com IA"); await p.fill("#ai-topic", "Teste"); await p.waitForSelector("#bncc-level option[value='EF-5']", { state: "attached" }); await p.selectOption("#bncc-level", "EF-5"); await p.selectOption("#bncc-comp", "CI"); await p.waitForSelector(".bncc-item.on"); await p.click("text=Gerar material"); await p.waitForTimeout(500);
+  await p.click("text=Criar com IA"); await p.fill("#ai-topic", "Teste"); await p.waitForSelector("#bncc-level option[value='EF-5']", { state: "attached" }); await p.selectOption("#bncc-level", "EF-5"); await p.selectOption("#bncc-comp", "CI"); await p.waitForSelector(".bncc-item input"); await p.locator(".bncc-item input").first().check(); await p.click("text=Gerar material"); await p.waitForTimeout(500);
   await p.click(".live button:has-text('Cancelar')"); await p.waitForTimeout(400);
   const cTxt = await p.locator(".live-side p.muted").innerText(); ok(/cancelada/i.test(cTxt), "cancelar interrompe a geração (" + cTxt + ")");
   await ctx.close();
@@ -65,11 +65,11 @@ const srv = http.createServer((q, r) => { const f = path.join(root, "dist", deco
   });
   const p3 = await c2.newPage(); p3.on("pageerror", (e) => errs.push(e.message));
   await p3.goto("file://" + path.join(root, "dist/aulaviva-studio-standalone.html")); await p3.click("text=Explorar sem criar conta"); await p3.waitForTimeout(300);
-  await p3.fill("#hero-q", "Uma apostila simples sobre o ciclo da água para o 3º ano");
+  await p3.fill("#hero-q", "Uma apostila simples sobre o ciclo da água para o 5º ano");
   await p3.keyboard.press("Enter");
   await p3.waitForSelector("text=Abrir no editor", { timeout: 15000 });
   const sentPrompt = calls[0].messages[0].content;
-  ok(/"Apostila"/.test(sentPrompt) && /Tema: Ciclo da água/.test(sentPrompt) && /3º ano/.test(sentPrompt), "card da tela inicial entende tipo, tema e ano e cria direto");
+  ok(/"Apostila"/.test(sentPrompt) && /Tema: Ciclo da água/.test(sentPrompt) && /5º ano/.test(sentPrompt), "card da tela inicial entende tipo, tema e ano e cria direto");
   ok(calls.length >= 2 && JSON.stringify(calls[1].exclude) === '["reserva"]', "resposta quebrada: tenta de novo sozinho evitando o motor que falhou");
   ok(calls.length === 3 && /saiu ERRADA/.test(calls[2].messages[0].content), "apostila com cara de prova: a IA é mandada refazer no formato certo");
   ok(streamed && !sentKey, "IA interna (motor Rápida/Groq) em tempo real, sem chave no navegador");

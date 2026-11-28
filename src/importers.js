@@ -218,6 +218,9 @@
       footer: txt(m.footer, 200), protect: bool(m.protect, false), owner_password: str(m.owner_password, 100),
       allow_print: bool(m.allow_print, true), allow_copy: bool(m.allow_copy, true), lang: ["pt", "en", "es"].includes(String(m.lang || "").slice(0, 2)) ? String(m.lang).slice(0, 2) : "pt"
     };
+    /* habilidades da BNCC do material: só códigos no formato oficial (EF05MA03, EI03ET01, EM13LP01) */
+    const bncc = (Array.isArray(m.bncc) ? m.bncc : []).filter((c) => typeof c === "string" && /^E[IFM]\d{2}[A-Z]{2,3}\d{2,3}$/.test(c)).slice(0, 6);
+    if (bncc.length) meta.bncc = bncc;
     const seen = new Set(), blocks = [];
     for (const b of (Array.isArray(o.blocks) ? o.blocks : []).slice(0, 2000)) {
       const s = sanitizeBlock(b);

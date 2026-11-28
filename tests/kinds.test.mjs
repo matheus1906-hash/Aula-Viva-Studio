@@ -32,4 +32,9 @@ ok(K.check("projeto", projetoBom, {}) === "", "projeto com justificativa, cronog
 ok(K.check("apostila", { blocks: [P("x")] }, {}) !== "", "material vazio ou curto é recusado");
 ok(K.check("apostila", apostilaBoa, { extra: "para ministração de aula, sem questões" }) !== "", "apostila para ministração recusa bateria de questões");
 ok(K.check("apostila", { blocks: apostilaBoa.blocks.slice(0, -3) }, {}) === "", "apostila expositiva termina no resumo");
+ok(K.clean("plano", planoBom.blocks.concat([Q(1)]), { questions: false }).every((b) => !/question/.test(b.type)), "'Sem questões' tira todas as questões do material");
+ok(K.clean("roteiro", roteiroBom.blocks, { questions: false }).every((b) => !/question/.test(b.type)), "'Sem questões' vale também para roteiro");
+ok(K.clean("apostila", apostilaBoa.blocks, { questions: true }).some((b) => /question/.test(b.type)), "apostila com questões pedidas mantém a prática");
+ok(K.clean("apostila", apostilaBoa.blocks, {}).every((b) => !/question/.test(b.type)), "apostila sem pedido de questões sai só com explicação");
+ok(K.practiceRequested({ questions: false, extra: "com 5 questões" }) === false, "a escolha 'Sem questões' do formulário vale mais que o texto");
 process.exit(fails ? 1 : 0);

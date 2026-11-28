@@ -40,27 +40,44 @@
     return [...hits, ...papers];
   }
 
-  async function photo(query, signal) {
-    const hits = await pages("commons.wikimedia.org", { gsrsearch: query + " filetype:bitmap", gsrnamespace: 6, gsrlimit: 5, prop: "imageinfo", iiprop: "url|extmetadata", iiextmetadatafilter: "LicenseShortName|Artist", iiurlwidth: 640 }, signal);
+  /* imagens de licença livre (domínio público, CC0, CC BY, CC BY-SA) da Wikimedia Commons, com autor, licença e página da fonte */
+  const WEAK = /\b(logo|icon|ícone|flag|bandeira|coat of arms|bras[aã]o|signature|assinatura|stamp|selo|banner|button|qr)\b/i;
+  async function findImages(query, n, signal) {
+    n = Math.max(1, Math.min(6, n || 1));
+    const hits = await pages("commons.wikimedia.org", { gsrsearch: query + " filetype:bitmap", gsrnamespace: 6, gsrlimit: Math.min(24, n * 5 + 4), prop: "imageinfo", iiprop: "url|extmetadata|size|mime", iiextmetadatafilter: "LicenseShortName|Artist", iiurlwidth: 960 }, signal);
+    const out = [];
     for (const hit of hits) {
+      if (out.length >= n) break;
       const info = hit.imageinfo?.[0], meta = info?.extmetadata;
       const license = plain(meta?.LicenseShortName?.value), author = plain(meta?.Artist?.value);
+      const title = hit.title.replace(/^File:/, "").replace(/\.[^.]+$/, "");
       if (!/^https:\/\/upload\.wikimedia\.org\//.test(info?.thumburl || "") || !/^https:\/\/commons\.wikimedia\.org\/wiki\//.test(info?.descriptionurl || "")) continue;
       if (!/^(public domain|CC0|CC BY(?:-SA)? [\d.]+)$/i.test(license) || (!author && /^CC BY/i.test(license))) continue;
+      /* as melhores: fotos e ilustrações grandes, sem logotipos, bandeiras ou ícones */
+      if (WEAK.test(title) || (info.width && info.width < 500) || (info.height && info.height < 300)) continue;
       try {
         const response = await fetch(info.thumburl, { signal, credentials: "omit", redirect: "error" });
         if (!response.ok) continue;
         const blob = await response.blob();
-        if (blob.size > 1200000 || !/^image\/(png|jpeg|webp)$/.test(blob.type)) continue;
+        if (blob.size > 1500000 || !/^image\/(png|jpeg|webp)$/.test(blob.type)) continue;
         const data = await new Promise((resolve, reject) => {
           const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(blob);
         });
-        const title = hit.title.replace(/^File:/, "").replace(/\.[^.]+$/, "");
-        return [block("image", { data, width: 78, caption: title.slice(0,140) + " · " + author.slice(0,85) + " · " + license }),
-          block("link", { label: "Crédito e licença da imagem", url: info.descriptionurl, description: title })];
-      } catch (e) { if (signal.aborted) throw e; }
+        out.push({ data, title: title.slice(0, 140), credit: (author || "Autor desconhecido").slice(0, 85), license, source: info.descriptionurl });
+      } catch (e) { if (signal?.aborted) throw e; }
     }
-    return [];
+    return out;
+  }
+  AV.findImages = findImages;
+  /* bloco de imagem com a legenda de crédito e o link da fonte logo abaixo */
+  const imageBlocks = (img, caption) => [
+    block("image", { data: img.data, width: 78, caption: (caption ? caption + " · " : "") + "Foto: " + img.credit + " · " + img.license + " · Wikimedia Commons" }),
+    block("link", { label: "Fonte da imagem: " + img.title, url: img.source, description: "Autor: " + img.credit + " · Licença " + img.license })
+  ];
+  AV.imageBlocks = imageBlocks;
+  async function photo(query, signal, n) {
+    const imgs = await findImages(query, n || 1, signal);
+    return imgs.flatMap((img) => imageBlocks(img));
   }
 
   function flow(labels) {
@@ -94,7 +111,7 @@
       const query = String(plan.query || topic).trim().slice(0,180);
       const [refs, photos] = await Promise.allSettled([
         plan.links === true || plan.research === true ? references(query, language, plan.academic === true, timed.signal) : [],
-        plan.photo === true ? photo(String(plan.imageQuery || query).slice(0,180), timed.signal) : []
+        plan.photo === true ? photo(String(plan.imageQuery || query).slice(0,180), timed.signal, /\b(?:imagens|fotos|figuras|ilustra[cç][oõ]es|images|photos|pictures|im[aá]genes)\b/i.test(request) ? 3 : 1) : []
       ]);
       if (signal?.aborted) signal.throwIfAborted();
       out.sources = refs.status === "fulfilled" ? refs.value : [];

@@ -134,7 +134,7 @@
     },
     async document(req, opts) {
       const kindName = (AV.KINDS[req.kind] || AV.KINDS.apostila)[0];
-      const schema = `Formato do JSON: {"title": string, "subtitle": string, "blocks": [bloco...]}.
+      const schema = `Formato do JSON: {"title": string, "subtitle": string, "blocks": [bloco...]${AV.wantsImages(req) ? ', "images": [{"section": string, "query": string}]' : ""}}.
 Tipos de bloco permitidos (use só estes campos):
 {"type":"heading","text":string,"level":1|2}
 {"type":"paragraph","text":string}   (pode usar **negrito** e *itálico*)
@@ -148,7 +148,9 @@ Tipos de bloco permitidos (use só estes campos):
 {"type":"table","rows":[[cabeçalho...],[...]]}
 {"type":"link","label":string,"url":"https://...","description":string}   (só sites oficiais e estáveis, ex.: ibge.gov.br, gov.br, phet.colorado.edu)
 {"type":"video","title":string,"url":"https://www.youtube.com/results?search_query=termos","info":string}`;
-      const pack = await AV.research([req.topic, req.extra].filter(Boolean).join(" "), req.topic, req.lang, opts?.signal);
+      const wantsImages = AV.wantsImages(req);
+      const researchAsk = [req.topic, req.extra].filter(Boolean).join(" ");
+      const pack = await AV.research(wantsImages ? researchAsk.replace(MEDIA_WORDS, " ") : researchAsk, req.topic, req.lang, opts?.signal);
       const spec = AV.KindSpecs.get(req.kind);
       const prompt = `${spec.role} Crie um material do tipo "${kindName}", e SOMENTE desse tipo.
 Tema: ${req.topic}
@@ -163,6 +165,9 @@ ${req.sources ? "Use como base estas fontes (priorize o conteúdo delas):\n" + r
 ${spec.guide}
 Desenvolva as ideias com precisão para esta turma. Em materiais expositivos, explique mecanismos, demonstre um exemplo e antecipe uma dificuldade comum. Em avaliações, concentre a riqueza no contexto dos itens e no gabarito do professor. Em projetos e planos, detalhe as ações, recursos e evidências de aprendizagem. Respeite pedidos de concisão e use apenas fatos sustentáveis.
 ${req.kind === "apostila" ? (AV.KindSpecs.practiceRequested(req) ? "Depois do resumo, acrescente a prática solicitada, com até cinco exercícios." : "Entregue somente conteúdo de estudo. Não proponha questões, mesmo disfarçadas em parágrafos ou listas. Uma pergunta de abertura deve ser respondida pelo próprio texto.") : ""}
+${req.questions === false && req.kind !== "apostila" ? "SEM QUESTÕES: o professor pediu um material sem questões. Não use choice_question, true_false, open_question, fill_blank nem match; troque a prática por explicações, exemplos, quadros e orientações." : ""}
+${DEPTH[req.depth || "completo"]}
+${wantsImages ? 'IMAGENS: o professor pediu imagens. Inclua no JSON o campo "images": [{"section": "texto exato de um heading do material", "query": "2 a 4 palavras em inglês que descrevam uma foto ou ilustração real e didática desse assunto"}], de 2 a 4 itens, nas seções em que uma imagem ajuda a entender. O aplicativo busca as imagens com a fonte; não invente links de imagem.' : ""}
 ${schema}`;
       const langNote = req.lang && req.lang !== "pt" ? "\nIMPORTANTE: escreva título, textos, instruções e questões em " + AV.contentLangName(req.lang) + "." : "";
       const jsonOpts = Object.assign({ tier: "complex", lang: req.lang, validate: (o) => !!o && Array.isArray(o.blocks) && o.blocks.length >= 2 }, opts);
@@ -172,11 +177,11 @@ ${schema}`;
       if (issue) {
         if (opts && opts.onRetry) opts.onRetry("format");
         const again = await AV.AI.json(prompt + langNote + "\n\nATENÇÃO: uma versão anterior saiu ERRADA porque " + issue + ". Refaça do zero respeitando exatamente a estrutura de " + kindName + ".", jsonOpts);
-        const remaining = AV.KindSpecs.check(req.kind, again, req);
-        if (remaining) throw Object.assign(new Error("O material gerado ainda precisa de correção: " + remaining + ". Tente gerar novamente."), { code: "format" });
-        out = again;
+        /* a segunda versão recebeu o motivo do erro; o que ainda sobrar a limpeza final ajusta (questões em apostila, dicas em prova...) */
+        if (again && Array.isArray(again.blocks) && again.blocks.length >= 2) out = again;
       }
       const doc = AV.AI.toDoc(out, req);
+      if (wantsImages) doc.blocks = await placeSectionImages(doc.blocks, out.images, req, opts?.signal).catch((e) => { if (opts?.signal?.aborted) throw e; return doc.blocks; });
       doc.blocks = AV.placeResources(doc.blocks, pack);
       if (pack.notes.length) AV.toast(pack.notes.join(" "), 9000);
       return doc;
@@ -199,7 +204,7 @@ ${schema}`;
         return b;
       }).filter(Boolean);
       const codes = (req.bncc || []).filter((c) => AV.BNCC && AV.BNCC.get(c));
-      const fitted = AV.KindSpecs ? AV.KindSpecs.clean(req.kind, blocks) : blocks;
+      const fitted = AV.KindSpecs ? AV.KindSpecs.clean(req.kind, blocks, req) : blocks;
       const clean = codes.length ? fitted.map((b) => sanitizeCodes(b, codes)) : fitted;
       const header = codes.length ? AV.BNCC.block(codes) : null;
       doc.meta.bncc = codes;
@@ -207,6 +212,39 @@ ${schema}`;
       return AV.normalize(doc);
     }
   };
+
+  /* profundidade do conteúdo pedida pelo professor (padrão: completo) */
+  const DEPTH = {
+    essencial: "PROFUNDIDADE: essencial. Vá direto ao ponto, com frases curtas e só o necessário para a turma entender.",
+    completo: "PROFUNDIDADE: completo. Entregue um material rico: explique o porquê de cada ideia, use exemplos concretos do cotidiano brasileiro, dados corretos, comparações e quadros quando ajudarem, e conecte as seções. Cada seção explicativa tem pelo menos 2 parágrafos de 3 a 5 frases.",
+    aprofundado: "PROFUNDIDADE: aprofundado. Entregue um material extenso e detalhado: contexto histórico ou científico, explicação dos mecanismos passo a passo, vários exemplos resolvidos e comentados, aplicações reais, quadros comparativos, curiosidades verificáveis e conexões com outros temas. Cada seção explicativa tem de 3 a 5 parágrafos densos."
+  };
+  const MEDIA_WORDS = /\b(?:com\s+)?(?:imagens?|fotos?|fotografias?|figuras?|ilustra[cç](?:[aã]o|[oõ]es)|images?|pictures?|photos?|im[aá]genes|fotograf[ií]as)\b/gi;
+  /** o professor pediu imagens (pela opção do formulário ou escrevendo no pedido)? */
+  AV.wantsImages = (req) => req.images === true || (req.images !== false && /\b(?:imagens?|fotos?|fotografias?|figuras?|ilustra[cç]|images?|pictures?|photos?|im[aá]genes)\b/i.test([req.topic, req.extra].join(" ")) && !/\bsem (?:imagens?|fotos?|figuras?)\b/i.test(String(req.extra || "")));
+  /** busca uma imagem com fonte para cada seção indicada pela IA e coloca logo depois do primeiro parágrafo da seção */
+  async function placeSectionImages(blocks, wanted, req, signal) {
+    if (typeof AV.findImages !== "function") return blocks;
+    const heads = blocks.filter((b) => b.type === "heading");
+    const norm = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+    let picks = (Array.isArray(wanted) ? wanted : []).filter((x) => x && typeof x.query === "string").slice(0, 4)
+      .map((x) => ({ head: heads.find((hd) => norm(hd.text) === norm(x.section)) || heads.find((hd) => norm(hd.text).includes(norm(x.section)) || norm(x.section).includes(norm(hd.text))), query: x.query.slice(0, 80) }))
+      .filter((x) => x.head);
+    if (!picks.length) picks = heads.filter((hd) => !/introdu|resumo|summary|resumen|refer/i.test(hd.text)).slice(0, 3).map((hd) => ({ head: hd, query: req.topic + " " + hd.text }));
+    const seen = new Set();
+    const found = await Promise.all(picks.map((x) => AV.findImages(x.query, 2, signal).catch(() => [])));
+    const out = blocks.slice();
+    picks.forEach((x, i) => {
+      const img = found[i].find((im) => !seen.has(im.source));
+      if (!img) return;
+      seen.add(img.source);
+      let at = out.indexOf(x.head) + 1;
+      if (out[at] && out[at].type === "paragraph") at++;
+      out.splice(at, 0, ...AV.imageBlocks(img, x.head.text).map((b) => Object.assign(b, { id: b.id || AV.uid() })));
+    });
+    if (!seen.size) AV.toast(AV.t("Não encontrei imagens com licença livre para este tema agora. Você pode inserir imagens pelo editor."), 7000);
+    return out;
+  }
 
   /* instruções da BNCC para a IA: só as habilidades escolhidas, com o texto oficial */
   function bnccPrompt(req) {
@@ -225,19 +263,48 @@ ${schema}`;
   }
 
   /* Diálogo "Criar com IA" reutilizável */
+  const QUESTION_KINDS = ["prova", "lista", "atividade"];          /* tipos que são questões por natureza */
+  const NO_Q_DEFAULT = ["apostila", "plano", "projeto"];            /* tipos que nascem sem questões */
+  /** botões de escolha única (seletor segmentado) */
+  function seg(options, value, onChange, label) {
+    let current = value;
+    const wrap = h("div", { class: "seg", role: "group", "aria-label": label });
+    const sync = () => wrap.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === current)));
+    options.forEach(([v, text]) => wrap.appendChild(h("button", { type: "button", "data-v": v, onclick: () => { current = v; sync(); onChange && onChange(v); } }, text)));
+    sync();
+    return { el: wrap, get value() { return current; }, set(v) { current = v; sync(); } };
+  }
   AV.aiCreateDialog = function (preset) {
     preset = preset || {};
     const p = AV.profile();
+    const kinds = Object.keys(AV.KINDS).filter((k) => k !== "branco");
     const f = {
-      kind: h("select", { class: "in", id: "ai-kind" }, Object.keys(AV.KINDS).filter((k) => k !== "branco").map((k) => h("option", { value: k, selected: k === (preset.kind || "apostila") }, AV.KINDS[k][0]))),
+      kind: h("select", { class: "in", id: "ai-kind", onchange: () => syncKind() },
+        kinds.map((k) => h("option", { value: k, selected: k === (preset.kind || "apostila") }, AV.KINDS[k][0])),
+        h("option", { value: "slides", selected: preset.kind === "slides" }, "Apresentação de slides")),
       topic: h("input", { class: "in", id: "ai-topic", placeholder: "Ex.: Ciclo da água", value: preset.topic || "", oninput: AV.debounce((e) => bncc.setTopic(e.target.value), 300) }),
-
       count: h("input", { class: "in", id: "ai-count", type: "number", min: 0, max: 40, value: preset.count || 8 }),
       lang: h("select", { class: "in", id: "ai-lang", "data-notr": "" }, Object.keys(AV.LANGS).map((k) => h("option", { value: k, selected: k === (preset.lang || AV.lang()) }, AV.LANGS[k][2] + " " + AV.LANGS[k][0]))),
+      images: h("input", { type: "checkbox", id: "ai-images", checked: preset.images === true }),
       extra: h("textarea", { class: "in", id: "ai-extra", placeholder: "Ex.: linguagem simples, incluir uma tabela, foco na realidade de Goiás..." }, preset.extra || "")
     };
+    const questions = seg([["sem", AV.t("Sem questões")], ["com", AV.t("Com questões")]], "sem", () => syncKind(), AV.t("Questões"));
+    const depth = seg([["essencial", AV.t("Essencial")], ["completo", AV.t("Completo")], ["aprofundado", AV.t("Aprofundado")]], preset.depth || "completo", null, AV.t("Nível de detalhe"));
+    const qRow = h("div", { class: "f" }, h("span", null, AV.t("Questões")), questions.el);
+    const countRow = h("label", { class: "f" }, "Nº de questões", f.count);
     const bncc = AV.bnccPicker({ level: preset.level, subject: preset.subject || p.subject, topic: preset.topic, codes: preset.bncc });
-    const go = h("button", { class: "btn pri", onclick: run }, AV.icon("sparkle"), "Gerar material");
+    let touchedQ = typeof preset.questions === "boolean";
+    if (touchedQ) questions.set(preset.questions ? "com" : "sem");
+    questions.el.addEventListener("click", () => { touchedQ = true; });
+    /* mostra "Sem questões / Com questões" só onde faz sentido e o nº de questões só quando há questões */
+    function syncKind() {
+      const k = f.kind.value;
+      if (!touchedQ) questions.set(NO_Q_DEFAULT.includes(k) || k === "slides" ? "sem" : "com");
+      qRow.hidden = QUESTION_KINDS.includes(k);
+      countRow.hidden = !QUESTION_KINDS.includes(k) && questions.value === "sem";
+      go.lastChild.textContent = k === "slides" ? AV.t("Criar apresentação") : AV.t("Gerar material");
+    }
+    const go = h("button", { class: "btn pri", onclick: run }, AV.icon("sparkle"), h("span", null, "Gerar material"));
     const status = h("p", { class: "muted small", "aria-live": "polite" });
     const aiName = h("b", null, "...");
     AV.AI.label().then((l) => (aiName.textContent = l));
@@ -246,19 +313,30 @@ ${schema}`;
       h("div", { class: "form" },
         h("label", { class: "f" }, "Tipo de material", f.kind),
         h("label", { class: "f full" }, "Tema *", f.topic),
-        h("label", { class: "f" }, "Nº de questões", f.count),
+        h("div", { class: "full ai-opts" }, qRow, h("div", { class: "f" }, h("span", null, AV.t("Nível de detalhe")), depth.el)),
+        countRow,
         h("label", { class: "f" }, "Idioma do material", f.lang),
+        h("label", { class: "check full" }, f.images, AV.t("Buscar imagens automaticamente, com a fonte e a licença de cada uma")),
         h("label", { class: "f full" }, "Pedidos extras (opcional)", f.extra)),
       bncc.el,
       preset.sources ? h("p", { class: "note info" }, "As fontes selecionadas no Estúdio serão usadas como base.") : null,
       h("p", { class: "small muted" }, "IA: ", aiName, " · ", h("a", { href: "#config", onclick: () => { AV.LS.set("cfgJump", 1); d.close(); } }, "trocar o motor de IA")),
       status, h("div", { class: "row end" }, h("button", { class: "btn", onclick: () => d.close() }, "Cancelar"), go));
     const d = AV.dialog("Criar com IA", body, { onClose: () => ctrl && ctrl.abort() });
+    syncKind();
     async function run() {
       if (!f.topic.value.trim()) { f.topic.focus(); status.textContent = AV.t("Informe o tema."); return; }
       const b = bncc.read();
       if (!b.ok) { status.textContent = AV.t(b.error); bncc.el.scrollIntoView({ block: "center" }); return; }
-      const req = { kind: f.kind.value, topic: f.topic.value.trim(), subject: b.subject, level: b.level, bncc: b.codes, count: +f.count.value || 0, extra: f.extra.value.trim(), sources: preset.sources, lang: f.lang.value };
+      const kind = f.kind.value;
+      const withQ = QUESTION_KINDS.includes(kind) || questions.value === "com";
+      const req = { kind, topic: f.topic.value.trim(), subject: b.subject, level: b.level, bncc: b.codes, count: withQ ? (+f.count.value || 0) : 0,
+        questions: QUESTION_KINDS.includes(kind) ? undefined : withQ, depth: depth.value, images: f.images.checked,
+        extra: f.extra.value.trim(), sources: preset.sources, lang: f.lang.value };
+      if (kind === "slides") {
+        if (typeof AV.openSlidesAI !== "function") { status.textContent = AV.t("O estúdio de slides não está disponível."); return; }
+        d.close(); AV.openSlidesAI(req); return;
+      }
       AV.liveCreate(req, { dialog: d, onRetry: () => { d.close(); AV.aiCreateDialog(Object.assign({}, preset, req)); } });
     }
   };

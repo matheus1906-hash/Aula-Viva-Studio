@@ -1,5 +1,28 @@
 # Histórico de versões
 
+## 5.4.0
+
+**Estúdio de slides (nova página "Slides")**
+- Criar apresentação com IA alinhada às habilidades da BNCC, com notas do apresentador e, se marcado, uma imagem por slide com crédito e licença (Wikimedia Commons).
+- 18 modelos prontos de apresentação para a escola, 13 estilos visuais e 11 layouts de slide.
+- Editor de design: formas, cerca de 290 adesivos em 11 categorias, 28 figuras originais, textos e combinações de fontes, fundos (cores, degradês e padrões), tabelas e gráficos, imagens do computador ou buscadas com a fonte.
+- Mover, redimensionar, girar, alinhar, camadas, opacidade, sombra, bloquear, links, desfazer e refazer, atalhos de teclado e notas por slide.
+- Apresentar em tela cheia e exportar para PowerPoint (editável), PDF e imagem.
+- "Slides sobre..." no card inicial e "Apresentação de slides" no Criar com IA abrem o estúdio já criando.
+
+**Criação com IA mais inteligente**
+- Opção "Sem questões / Com questões": apostila, plano, projeto e roteiro nascem sem questões e só ganham questões quando o professor pede.
+- Nível de detalhe: Essencial, Completo (padrão, mais rico em informações) ou Aprofundado.
+- Busca automática de imagens: uma imagem por seção, das melhores encontradas com licença livre, com autor, licença e link da fonte.
+- O pedido escrito entende "sem questões", "com 5 questões", "com imagens", "aprofundado" e "slides", e reconhece mais temas de cada disciplina.
+- BNCC escolhida pelo sentido: a habilidade só é marcada sozinha se cobrir o tema de verdade; se não, a IA lê as habilidades do ano e escolhe; se nenhuma tratar do tema, o professor escolhe no formulário.
+- As habilidades da BNCC ficam salvas no material (antes só apareciam no texto).
+- Se a IA insistir no formato errado, o material é ajustado em vez de mostrar erro.
+
+**Edição mais simples**
+- Barra da IA sempre à vista no editor: escreva o pedido ou use os atalhos (mais completo, simplificar, imagens com fonte, exemplo resolvido, inclusão, adicionar questões).
+- "Remover as questões" em um clique, com Desfazer.
+
 ## 5.3.0
 
 **200 modelos originais novos (490 no total), todos com habilidades da BNCC escolhidas da base oficial**

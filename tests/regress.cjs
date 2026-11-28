@@ -39,6 +39,13 @@ const srv = http.createServer((q, r) => { const f = path.join(root, "dist", deco
   await p.click(".hero-search button.pri"); await p.waitForTimeout(600);
   ok(/animacao/.test(await p.evaluate(() => location.hash)), "pedido de vídeo animado vai para o estúdio de animação");
   ok(await p.evaluate(() => [...document.querySelectorAll("input, textarea")].some((i) => /ciclo da água/i.test(i.value))), "tema do vídeo já vem preenchido");
+  // 8. barra da IA no editor: atalhos à vista e "Remover as questões" com desfazer
+  await p.evaluate(() => { const d = AV.newDoc("apostila", "Barra IA"); d.blocks = [{ id: "h1", type: "heading", text: "Seção", level: 1 }, { id: "p1", type: "paragraph", text: "Texto." }, { id: "q1", type: "choice_question", prompt: "?", options: ["a", "b", "c"], correct: 0 }]; AV.openDoc(d); });
+  await p.waitForSelector(".ed-ai"); ok(await p.locator(".ed-ai .chip").count() >= 6, "editor mostra a barra da IA com atalhos");
+  await p.click("text=Remover as questões"); await p.waitForTimeout(800);
+  ok(await p.evaluate(() => AV.Store.get(AV.LS.get("lastDoc")).blocks.every((b) => b.type !== "choice_question")), "'Remover as questões' tira as questões do material");
+  await p.click(".toast-act"); await p.waitForTimeout(800);
+  ok(await p.evaluate(() => AV.Store.get(AV.LS.get("lastDoc")).blocks.some((b) => b.type === "choice_question")), "desfazer devolve as questões");
   ok(!errs.length, "sem erros de página " + JSON.stringify(errs));
   await b.close(); srv.close();
 })();
