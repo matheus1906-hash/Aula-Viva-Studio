@@ -1230,6 +1230,8 @@
     function drawAll() { drawStage(); drawThumbs(); drawTools(); drawPanel(); syncSlideFields(); }
     function syncSlideFields() { notes.value = slide().notes || ""; trans.value = slide().transition || "none"; const td = slide().tdur || 0.7; tdurSel.value = String([0.4, 0.7, 1.2].reduce((a, b) => (Math.abs(b - td) < Math.abs(a - td) ? b : a))); }
     function drawStage() {
+      /* fecha a edição de texto antes de redesenhar: tirar o elemento focado do palco dispara o blur no meio da troca */
+      if (editingId) endEdit();
       const s = slide(); stageSlide.replaceChildren(); applyBg(stageSlide, s.bg);
       s.els.forEach((e) => { const n = renderEl(e); if (e.locked) n.classList.add("locked"); stageSlide.appendChild(n); });
       stageSlide.append(guideV, guideH, selLayer); drawSel();

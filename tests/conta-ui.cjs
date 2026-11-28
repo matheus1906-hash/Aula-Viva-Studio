@@ -42,15 +42,18 @@ const srv = http.createServer((q, r) => { let f = path.join(root, decodeURICompo
   const p = await ctx.newPage(); p.on("pageerror", (e) => errs.push(e.message));
   await p.goto("http://localhost:8851/"); await p.waitForSelector("#cd-email");
   ok(await p.locator("text=Entrar na sua conta").isVisible(), "modo institucional: tela de entrada com e-mail e senha");
+  /* espera a mensagem do formulário (o CI é mais lento que uma espera fixa) */
+  const msg = async (re) => { await p.waitForFunction((src) => new RegExp(src).test((document.querySelector(".auth-msg") || {}).textContent || ""), re.source, { timeout: 8000 }).catch(() => {}); return p.textContent(".auth-msg"); };
   await p.click("text=Criar conta de professor");
   await p.fill("#cd-nome", "Ana Souza"); await p.fill("#cd-email", "ana@escola.br"); await p.fill("#cd-tel", "64999998888");
   await p.fill("#cd-cpf", "11111111111"); await p.fill("#cd-pw", "Lousa-Verde#2026x"); await p.fill("#cd-pw2", "Lousa-Verde#2026x");
-  await p.click(".auth-go"); await p.waitForTimeout(200);
-  ok(/CPF inválido/.test(await p.textContent(".auth-msg")), "CPF inválido é recusado no cadastro");
+  await p.click(".auth-go");
+  ok(/CPF inválido/.test(await msg(/CPF inválido/)), "CPF inválido é recusado no cadastro");
+  await p.waitForFunction(() => document.querySelector("#cd-tel").value === "(64) 99999-8888", null, { timeout: 8000 }).catch(() => {});
   ok((await p.inputValue("#cd-tel")) === "(64) 99999-8888", "celular formatado automaticamente");
   await p.fill("#cd-cpf", "52998224725");
-  await p.click(".auth-go"); await p.waitForTimeout(200);
-  ok(/instituição/.test(await p.textContent(".auth-msg")), "instituição é obrigatória");
+  await p.click(".auth-go");
+  ok(/instituição/.test(await msg(/instituição/)), "instituição é obrigatória");
   await p.selectOption("#cd-uf", "GO"); await p.waitForFunction(() => document.querySelector("#cd-mun").options.length > 100);
   const rv = await p.evaluate(() => [...document.querySelector("#cd-mun").options].find((o) => o.textContent === "Rio Verde").value);
   await p.selectOption("#cd-mun", rv); await p.fill("#cd-escola", "colegio"); await p.waitForTimeout(300);
@@ -58,8 +61,8 @@ const srv = http.createServer((q, r) => { let f = path.join(root, decodeURICompo
   ok(nEsc > 0, "busca de escolas de Rio Verde/GO na base do INEP (" + nEsc + " resultados)");
   const escolaNome = await p.locator(".cd-opt b").first().innerText();
   await p.locator(".cd-opt").first().click();
-  await p.click(".auth-go"); await p.waitForTimeout(200);
-  ok(/aceite/.test(await p.textContent(".auth-msg")), "aceite da política de privacidade (LGPD) é obrigatório");
+  await p.click(".auth-go");
+  ok(/aceite/.test(await msg(/aceite/)), "aceite da política de privacidade (LGPD) é obrigatório");
   await p.check("#cd-aceite");
   await p.fill("#cd-tel", "64911112222"); await p.click(".auth-go"); await p.waitForTimeout(300);
   ok(/celular já está cadastrado/.test(await p.textContent(".auth-msg")), "celular já cadastrado não cria outra conta");
