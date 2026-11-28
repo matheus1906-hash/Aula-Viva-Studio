@@ -5,6 +5,8 @@
      editor de design em tela cheia (palco 1280 × 720), modo apresentação e exportação
      para PPTX (editável), PDF e PNG com renderizador próprio em canvas. */
   const h = AV.h, NS = "http://www.w3.org/2000/svg", W = 1280, H = 720;
+  /* limpa uma área sem quebrar: se um campo dela está com foco, o blur/change dele roda antes da troca (e não no meio dela) */
+  function clearBox(box) { const a = document.activeElement; if (a && a !== document.body && box.contains(a)) a.blur(); box.replaceChildren(); }
   const DATA = () => AV.SLIDE_DATA || { FIGURES: [], STICKERS: [], FONTS: ["Figtree"], FONT_PAIRS: [], BG_SOLIDS: [], BG_GRADS: [], PATTERNS: [], THEMES: {} };
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const num = (v, d) => (typeof v === "number" && isFinite(v) ? v : d);
@@ -1232,13 +1234,13 @@
     function drawStage() {
       /* fecha a edição de texto antes de redesenhar: tirar o elemento focado do palco dispara o blur no meio da troca */
       if (editingId) endEdit();
-      const s = slide(); stageSlide.replaceChildren(); applyBg(stageSlide, s.bg);
+      const s = slide(); clearBox(stageSlide); applyBg(stageSlide, s.bg);
       s.els.forEach((e) => { const n = renderEl(e); if (e.locked) n.classList.add("locked"); stageSlide.appendChild(n); });
       stageSlide.append(guideV, guideH, selLayer); drawSel();
     }
     function rerender(e) { const old = nodeOf(e.id); if (!old) return; const n = renderEl(e); if (e.locked) n.classList.add("locked"); old.replaceWith(n); }
     function drawSel() {
-      selLayer.replaceChildren();
+      clearBox(selLayer);
       const els = selected();
       els.forEach((e) => {
         const b = h("div", { class: "sl-sel" + (e.locked ? " lk" : "") + (editingId === e.id ? " ed" : "") }); place(b, e, true);
@@ -1254,7 +1256,7 @@
     function thumbsSoon() { clearTimeout(thumbT); thumbT = setTimeout(drawThumbs, 300); }
     let dragFrom = null;
     function drawThumbs() {
-      thumbs.replaceChildren();
+      clearBox(thumbs);
       deck.slides.forEach((s, i) => {
         const item = h("div", { class: "sl-th" + (i === cur ? " on" : ""), role: "listitem", draggable: "true",
           ondragstart: (e) => { dragFrom = i; e.dataTransfer.effectAllowed = "move"; try { e.dataTransfer.setData("text/plain", String(i)); } catch (x) {} },
@@ -1448,7 +1450,7 @@
     const put = (...xs) => xs.forEach((x) => { if (x) tools.appendChild(x); });
     const pop = (label, icon, ...kids) => h("details", { class: "sl-pop" }, h("summary", { class: "btn sm", title: label, "aria-label": label }, icon, h("span", { class: "sl-lbl" }, label)), h("div", { class: "sl-popm" }, ...kids.filter(Boolean)));
     function drawTools() {
-      tools.replaceChildren();
+      clearBox(tools);
       const els = selected();
       if (!els.length) {
         if (tab === "animar" && animKey !== cur + ":") drawPanel();
@@ -1521,7 +1523,7 @@
     const sec = (title, ...kids) => h("section", { class: "sl-psec" }, h("h3", null, title), ...kids);
     function drawPanel() {
       const keep = panel.dataset.tab === tab ? panel.scrollTop : 0; panel.dataset.tab = tab;
-      panel.replaceChildren();
+      clearBox(panel);
       const fn = { modelos: pModelos, elementos: pElementos, texto: pTexto, imagens: pImagens, fundo: pFundo, dados: pDados, animar: pAnimar }[tab];
       fn && fn(); panel.scrollTop = keep;
     }
@@ -1554,7 +1556,7 @@
       const box = h("div");
       const draw = () => {
         const s = q.value.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""), m = (t) => !s || t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").includes(s);
-        box.replaceChildren();
+        clearBox(box);
         const shapes = SHAPES.filter((x) => m(x[1] + " forma"));
         if (shapes.length) box.append(sec("Formas", h("div", { class: "sl-egrid" }, shapes.map(([id, label]) => {
           const pv = svg("svg", { viewBox: "-4 -4 108 88", width: "100%", height: "100%", "aria-hidden": "true" }); pv.appendChild(svg("path", { d: shapePath(id, 100, 80, id === "round" ? 18 : 0), fill: id === "line" ? "none" : "currentColor", stroke: id === "line" ? "currentColor" : "none", "stroke-width": 8, "stroke-linecap": "round" }));
@@ -1610,7 +1612,7 @@
         let ac = null;
         const go = async () => {
           const term = q.value.trim(); if (!term) { q.focus(); return; }
-          if (ac) ac.abort(); ac = new AbortController(); out.replaceChildren(); st.textContent = AV.t("Buscando imagens com licença livre…");
+          if (ac) ac.abort(); ac = new AbortController(); clearBox(out); st.textContent = AV.t("Buscando imagens com licença livre…");
           try {
             const res = (await AV.findImages(term, 8, ac.signal)) || [];
             st.textContent = res.length ? AV.t("Clique em uma imagem para inserir com o crédito.") : AV.t("Nenhuma imagem encontrada. Tente outras palavras (em inglês costuma dar mais resultados).");
@@ -1753,7 +1755,7 @@
     function cropDialog(e) {
       const snap = { zoom: e.zoom, cx: e.cx, cy: e.cy };
       const pv = h("div", { class: "sl-croppv" });
-      const draw = () => { pv.replaceChildren(); const k = Math.min(420 / e.w, 280 / e.h); const box = h("div", { style: { width: e.w * k + "px", height: e.h * k + "px", position: "relative", overflow: "hidden", borderRadius: e.radius * k + "px" } }); const g = imgGeom(e); box.appendChild(h("img", { src: e.src, alt: "", style: { position: "absolute", width: g.dw * k + "px", height: g.dh * k + "px", left: g.left * k + "px", top: g.top * k + "px", maxWidth: "none" } })); pv.appendChild(box); rerender(e); drawSel(); };
+      const draw = () => { clearBox(pv); const k = Math.min(420 / e.w, 280 / e.h); const box = h("div", { style: { width: e.w * k + "px", height: e.h * k + "px", position: "relative", overflow: "hidden", borderRadius: e.radius * k + "px" } }); const g = imgGeom(e); box.appendChild(h("img", { src: e.src, alt: "", style: { position: "absolute", width: g.dw * k + "px", height: g.dh * k + "px", left: g.left * k + "px", top: g.top * k + "px", maxWidth: "none" } })); pv.appendChild(box); rerender(e); drawSel(); };
       const rng = (label, key, min, max, step) => h("label", { class: "f" }, label, h("input", { type: "range", min, max, step, value: e[key], oninput: (ev) => { e[key] = +ev.target.value; draw(); } }));
       const d = AV.dialog("Enquadrar imagem", h("div", { style: { display: "grid", gap: "12px" } }, pv, rng("Zoom", "zoom", 1, 4, 0.05), rng("Posição horizontal", "cx", 0, 1, 0.01), rng("Posição vertical", "cy", 0, 1, 0.01),
         h("div", { class: "row end" }, h("button", { class: "btn", onclick: () => { Object.assign(e, snap); rerender(e); drawSel(); d.close(); } }, "Cancelar"), h("button", { class: "btn ghost", onclick: () => { Object.assign(e, { zoom: 1, cx: 0.5, cy: 0.5 }); draw(); } }, "Redefinir"), h("button", { class: "btn pri", onclick: () => { commit(); d.close(); } }, "Aplicar"))));
@@ -1763,7 +1765,7 @@
       let rows = AV.clone(e.rows);
       const grid = h("div", { class: "sl-tgrid" });
       const draw = () => {
-        grid.replaceChildren(); grid.style.gridTemplateColumns = "repeat(" + rows[0].length + ",minmax(90px,1fr))";
+        clearBox(grid); grid.style.gridTemplateColumns = "repeat(" + rows[0].length + ",minmax(90px,1fr))";
         rows.forEach((r, i) => r.forEach((c, j) => grid.appendChild(h("input", { class: "in" + (i ? "" : " th"), value: c, "aria-label": (i ? "Linha " + (i + 1) : "Cabeçalho") + ", coluna " + (j + 1), "data-notr": "", oninput: (ev) => { rows[i][j] = ev.target.value.slice(0, 300); } }))));
       };
       const d = AV.dialog("Editar tabela", h("div", { style: { display: "grid", gap: "12px" } },
@@ -1779,7 +1781,7 @@
       let data = AV.clone(e.data), type = e.chart;
       const list = h("div", { class: "sl-cdata" });
       const draw = () => {
-        list.replaceChildren();
+        clearBox(list);
         data.forEach((dt, i) => list.appendChild(h("div", { class: "row" },
           h("input", { class: "in", value: dt.label, "aria-label": "Rótulo " + (i + 1), "data-notr": "", oninput: (ev) => { dt.label = ev.target.value.slice(0, 40); } }),
           h("input", { class: "in sl-num", type: "number", min: 0, step: "any", value: dt.value, "aria-label": "Valor " + (i + 1), oninput: (ev) => { dt.value = Math.max(0, +ev.target.value || 0); } }),
