@@ -216,8 +216,8 @@ ${schema}`;
   /* profundidade do conteúdo pedida pelo professor (padrão: completo) */
   const DEPTH = {
     essencial: "PROFUNDIDADE: essencial. Vá direto ao ponto, com frases curtas e só o necessário para a turma entender.",
-    completo: "PROFUNDIDADE: completo. Entregue um material rico: explique o porquê de cada ideia, use exemplos concretos do cotidiano brasileiro, dados corretos, comparações e quadros quando ajudarem, e conecte as seções. Cada seção explicativa tem pelo menos 2 parágrafos de 3 a 5 frases.",
-    aprofundado: "PROFUNDIDADE: aprofundado. Entregue um material extenso e detalhado: contexto histórico ou científico, explicação dos mecanismos passo a passo, vários exemplos resolvidos e comentados, aplicações reais, quadros comparativos, curiosidades verificáveis e conexões com outros temas. Cada seção explicativa tem de 3 a 5 parágrafos densos."
+    completo: "PROFUNDIDADE: completo. Entregue um material rico: explique o porquê de cada ideia, use exemplos concretos do cotidiano brasileiro, dados corretos, comparações e quadros quando ajudarem, e conecte as seções. Cada seção explicativa tem pelo menos 2 parágrafos de 3 a 5 frases. Em apostilas, escreva pelo menos 900 palavras.",
+    aprofundado: "PROFUNDIDADE: aprofundado. Entregue um material extenso e detalhado: contexto histórico ou científico, explicação dos mecanismos passo a passo, vários exemplos resolvidos e comentados, aplicações reais, quadros comparativos, curiosidades verificáveis e conexões com outros temas. Cada seção explicativa tem de 3 a 5 parágrafos densos. Em apostilas, use de 6 a 8 seções e escreva de 1.500 a 2.500 palavras; não resuma."
   };
   const MEDIA_WORDS = /\b(?:com\s+)?(?:imagens?|fotos?|fotografias?|figuras?|ilustra[cç](?:[aã]o|[oõ]es)|images?|pictures?|photos?|im[aá]genes|fotograf[ií]as)\b/gi;
   /** o professor pediu imagens (pela opção do formulário ou escrevendo no pedido)? */
