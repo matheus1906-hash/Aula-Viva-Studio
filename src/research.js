@@ -42,7 +42,22 @@
 
   /* imagens de licença livre (domínio público, CC0, CC BY, CC BY-SA) da Wikimedia Commons, com autor, licença e página da fonte */
   const WEAK = /\b(logo|icon|ícone|flag|bandeira|coat of arms|bras[aã]o|signature|assinatura|stamp|selo|banner|button|qr)\b/i;
+  /* imagens prontas pelo servidor do site (Commons + Openverse): não dependem das regras do navegador */
+  const IMG_DATA = /^data:image\/(png|jpe?g|webp);base64,[A-Za-z0-9+/=]+$/;
+  async function serverImages(query, n, signal) {
+    const base = AV.iaEndpoint ? AV.iaEndpoint().replace(/\/api\/ia$/, "/api/imagens") : "/api/imagens";
+    const r = await fetch(base + "?" + new URLSearchParams({ q: String(query).slice(0, 120), n: String(n) }), { signal, credentials: "omit" });
+    if (!r.ok) throw Error("Busca de imagens indisponível");
+    const j = await r.json();
+    return (Array.isArray(j.images) ? j.images : []).filter((x) => x && IMG_DATA.test(x.data || "") && /^https:\/\//.test(x.source || "")).slice(0, n)
+      .map((x) => ({ data: x.data, title: plain(x.title).slice(0, 140), credit: plain(x.credit).slice(0, 90) || "Autor desconhecido", license: plain(x.license).slice(0, 40), source: x.source, provider: plain(x.provider).slice(0, 40) || "Wikimedia Commons" }));
+  }
   async function findImages(query, n, signal) {
+    n = Math.max(1, Math.min(6, n || 1));
+    try { const got = await serverImages(query, n, signal); if (got.length) return got; } catch (e) { if (signal?.aborted) throw e; }
+    return directImages(query, n, signal);
+  }
+  async function directImages(query, n, signal) {
     n = Math.max(1, Math.min(6, n || 1));
     const hits = await pages("commons.wikimedia.org", { gsrsearch: query + " filetype:bitmap", gsrnamespace: 6, gsrlimit: Math.min(24, n * 5 + 4), prop: "imageinfo", iiprop: "url|extmetadata|size|mime", iiextmetadatafilter: "LicenseShortName|Artist", iiurlwidth: 960 }, signal);
     const out = [];
@@ -70,9 +85,10 @@
   }
   AV.findImages = findImages;
   /* bloco de imagem com a legenda de crédito e o link da fonte logo abaixo */
+  /* a imagem entra como imagem; autor, licença e endereço da fonte ficam na legenda (sem bloco de link que o professor não pediu) */
+  const shortUrl = (u) => { try { const x = new URL(u); return (x.hostname.replace(/^www\./, "") + decodeURIComponent(x.pathname)).slice(0, 110); } catch (e) { return ""; } };
   const imageBlocks = (img, caption) => [
-    block("image", { data: img.data, width: 78, caption: (caption ? caption + " · " : "") + "Foto: " + img.credit + " · " + img.license + " · Wikimedia Commons" }),
-    block("link", { label: "Fonte da imagem: " + img.title, url: img.source, description: "Autor: " + img.credit + " · Licença " + img.license })
+    block("image", { data: img.data, width: 78, caption: [caption, "Imagem: " + img.credit, img.license, (img.provider || "Wikimedia Commons") + (shortUrl(img.source) ? " (" + shortUrl(img.source) + ")" : "")].filter(Boolean).join(" · ").slice(0, 300) })
   ];
   AV.imageBlocks = imageBlocks;
   async function photo(query, signal, n) {
@@ -122,7 +138,9 @@
         const diagram = flow(plan.steps); out.blocks.push(...diagram);
         if (!diagram.length) out.notes.push("Fluxograma: a sequência de etapas ficou incompleta.");
       }
-      for (const s of out.sources) out.blocks.push(block("link", { label: s.title, url: s.url, description: s.excerpt.slice(0,260) }));
+      /* as fontes sempre servem de referência para a IA; viram links no material só quando o professor pede links/fontes */
+      const askedLinks = /\b(?:links?|fontes?|refer[eê]ncias?|sites?|bibliografia|artigos?|sources?|references?|fuentes?|referencias)\b/i.test(request);
+      if (askedLinks) for (const s of out.sources) out.blocks.push(block("link", { label: s.title, url: s.url, description: s.excerpt.slice(0,260) }));
       if ((plan.links === true || plan.research === true) && !out.sources.length) out.notes.push("Busca de referências sem resultados disponíveis.");
       return out;
     } finally { clearTimeout(timer); signal?.removeEventListener("abort", abort); }

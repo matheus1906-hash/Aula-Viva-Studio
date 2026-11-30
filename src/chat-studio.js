@@ -1,5 +1,7 @@
 (function (AV) {
   "use strict";
+  /* orientação comum do estudo de textos: fiel às fontes, completo e adaptado à turma */
+  const STUDY = "Você é um professor especialista em transformar textos em material de estudo. Leia todas as fontes com atenção antes de responder, use somente o que está nelas, não invente fatos nem fontes, seja completo (não deixe de fora ideias importantes), organize do geral para o específico e adapte o vocabulário à turma indicada. ";
   const h = AV.h, V = AV.views;
   const ROLE = "Você é o assistente do AulaViva Studio, especialista em educação básica brasileira (BNCC, DC-GO, metodologias ativas, avaliação, inclusão). Ajude o professor a planejar e criar projetos e materiais do zero. Faça no máximo uma ou duas perguntas por vez quando faltar informação; quando tiver o suficiente, entregue o conteúdo completo e organizado com títulos (#), listas (-) e **negrito**. Responda no idioma em que o professor escrever.";
   function textToDoc(text, kind, title) {
@@ -171,7 +173,7 @@
         ask.value = ""; const body = h("div", { class: "out" }, "Lendo as fontes..."); const c = card(q, body);
         try {
           let last = 0;
-          const out = await AV.AI.text("Responda à pergunta usando SOMENTE as fontes abaixo. Cite as fontes no formato [Fonte n] após cada informação. Se a resposta não estiver nas fontes, diga isso claramente.\n\nPergunta: " + q + "\n\n" + cp, { onText: (u) => { const n = performance.now(); if (n - last > 150) { last = n; body.textContent = u.text; } } });
+          const out = await AV.AI.text(STUDY + "Responda à pergunta usando SOMENTE as fontes abaixo, de forma completa e bem organizada: comece pela resposta direta, depois explique o porquê com os detalhes e exemplos das fontes. Cite as fontes no formato [Fonte n] após cada informação. Se a resposta não estiver nas fontes, diga isso claramente e diga o que as fontes trazem de mais próximo.\n\nPergunta: " + q + "\n\n" + cp, { onText: (u) => { const n = performance.now(); if (n - last > 150) { last = n; body.textContent = u.text; } } });
           c.replaceWith(card(q, AV.richText(out), out));
         } catch (e) { body.textContent = AV.AI.explain(e); }
       }
@@ -188,17 +190,23 @@
         AV.busy(btn, true, "Gerando...");
         try {
           if (o[3] === "text") {
-            const ask = { resumo: "um resumo estruturado com os pontos principais", guia: "um guia de estudo com conceitos-chave, 8 perguntas para revisão com respostas e dicas de estudo", faq: "8 a 10 perguntas frequentes com respostas claras", linha: "uma linha do tempo com datas e acontecimentos em ordem cronológica (formato: - data: fato)", glossario: "um glossário com os termos importantes em ordem alfabética" }[o[0]];
-            const out = await AV.AI.text("Com base SOMENTE nas fontes, crie " + ask + who + ". Use títulos com # e cite [Fonte n].\n\n" + cp);
+            const ask = {
+              resumo: "um resumo estruturado e completo: a ideia central em 2 ou 3 frases; os conceitos-chave, cada um explicado com as palavras do aluno e um exemplo tirado das fontes; as relações de causa e consequência entre as ideias; dados e datas importantes; e uma conclusão. Não omita pontos importantes das fontes",
+              guia: "um guia de estudo: objetivos do estudo; conceitos-chave explicados; um quadro-resumo; 8 perguntas de revisão em ordem crescente de dificuldade, cada uma com a resposta e a explicação; erros comuns a evitar; e dicas de estudo",
+              faq: "de 8 a 10 perguntas que os alunos realmente fariam sobre o conteúdo, com respostas claras e completas, cada uma com um exemplo das fontes",
+              linha: "uma linha do tempo completa em ordem cronológica (formato: - data: fato e por que ele importa), com todos os marcos citados nas fontes",
+              glossario: "um glossário em ordem alfabética com todos os termos importantes das fontes, cada um com uma definição clara e um exemplo de uso"
+            }[o[0]];
+            const out = await AV.AI.text(STUDY + "Com base SOMENTE nas fontes, crie " + ask + who + ". Use títulos com # e cite [Fonte n] depois de cada informação.\n\n" + cp);
             card(o[1], AV.richText(out), out);
           } else if (o[3] === "quiz") {
-            const j = await AV.AI.json("Com base nas fontes, crie um quiz" + who + " com 8 questões. Formato: {\"questions\":[{\"prompt\":\"\",\"options\":[\"\",\"\",\"\",\"\"],\"correct\":0,\"explanation\":\"\"}]}\n\n" + cp);
+            const j = await AV.AI.json(STUDY + "Com base nas fontes, crie um quiz" + who + " com 8 questões que cubram todo o conteúdo, da mais fácil à mais difícil (lembrar, compreender, aplicar, analisar). Alternativas incorretas plausíveis (erros comuns), a correta em posições variadas e uma explicação que diga por que ela está certa, citando [Fonte n]. Formato: {\"questions\":[{\"prompt\":\"\",\"options\":[\"\",\"\",\"\",\"\"],\"correct\":0,\"explanation\":\"\"}]}\n\n" + cp);
             quiz(j.questions || []);
           } else if (o[3] === "cards") {
-            const j = await AV.AI.json("Com base nas fontes, crie 12 flashcards" + who + ". Formato: {\"cards\":[{\"front\":\"pergunta ou termo\",\"back\":\"resposta curta\"}]}\n\n" + cp, { tier: "quick" });
+            const j = await AV.AI.json(STUDY + "Com base nas fontes, crie 12 flashcards" + who + " cobrindo os conceitos mais importantes; o verso traz a resposta curta e precisa. Formato: {\"cards\":[{\"front\":\"pergunta ou termo\",\"back\":\"resposta curta\"}]}\n\n" + cp, { tier: "quick" });
             cards(j.cards || []);
           } else if (o[3] === "mind") {
-            const j = await AV.AI.json("Com base nas fontes, crie um mapa mental. Formato: {\"center\":\"tema\",\"branches\":[{\"label\":\"\",\"children\":[\"\",\"\"]}]} com 4 a 7 ramos e até 4 filhos curtos cada.\n\n" + cp, { tier: "quick" });
+            const j = await AV.AI.json(STUDY + "Com base nas fontes, crie um mapa mental que organize TODO o conteúdo em categorias lógicas (sem repetir ideias entre ramos). Formato: {\"center\":\"tema\",\"branches\":[{\"label\":\"\",\"children\":[\"\",\"\"]}]} com 4 a 7 ramos e até 4 filhos curtos cada.\n\n" + cp, { tier: "quick" });
             mind(j);
           } else if (o[3] === "audio") {
             const j = await AV.AI.json("Escreva o roteiro de um resumo em áudio, como um podcast curto (3 a 4 minutos), em que dois apresentadores, Ana e Léo, conversam de forma leve e didática" + who + " sobre as fontes. Formato: {\"title\":\"\",\"lines\":[{\"speaker\":\"Ana\"|\"Léo\",\"text\":\"\"}]} com 14 a 22 falas curtas.\n\n" + cp);

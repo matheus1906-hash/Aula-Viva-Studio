@@ -79,9 +79,26 @@
       const fail = (message) => Object.assign(new Error(message), { code: "format" });
       if (context.length > 65000) throw fail("O material excede o tamanho de revisão em uma chamada. Divida-o em seções menores para revisar.");
       const meta = doc.meta;
-      const pack = await AV.research(request, [meta.title, meta.subject, ...blocks.filter((b) => b.type === "heading").slice(0,8).map((b) => b.text)].join(" · ").slice(0,750), AV.docLang(doc), signal);
-      function finish(edited) {
-        const final = AV.placeResources(edited, pack);
+      const headings = doc.blocks.filter((b) => b.type === "heading").map((b) => b.text).slice(0, 20);
+      /* pedido de imagens: o editor resolve sempre (a IA só escolhe as seções e os termos de busca) */
+      const wantImgs = AV.wantsImages({ extra: request });
+      let imgPlan = { images: [], otherChanges: true };
+      if (wantImgs) {
+        imgPlan = await AV.AI.json("Material: " + meta.title + " (" + [meta.subject, meta.level].filter(Boolean).join(", ") + ").\nSeções (headings): " + JSON.stringify(headings) +
+          "\nPedido do professor: " + request +
+          '\nO professor quer imagens no material. Responda {"images":[{"section":"texto exato de um heading da lista","query":"2 a 4 palavras em inglês que descrevam uma foto ou ilustração real e didática"}],"otherChanges":boolean}. ' +
+          "Escolha de 1 a 4 imagens (respeite a quantidade e as seções citadas no pedido; sem quantidade, 2 ou 3 nas seções em que a imagem mais ajuda). otherChanges = true só se o pedido também pedir mudanças no texto.",
+          { signal, lang: AV.docLang(doc), validate: (o) => !!o && Array.isArray(o.images) }).catch((e) => { if (signal?.aborted) throw e; return { images: [], otherChanges: true }; });
+      }
+      const textAsk = wantImgs ? request.replace(MEDIA_WORDS, " ").replace(/\s+/g, " ").trim() : request;
+      const pack = await AV.research(textAsk, [meta.title, meta.subject, ...headings.slice(0,8)].join(" · ").slice(0,750), AV.docLang(doc), signal);
+      async function finish(edited) {
+        let final = AV.placeResources(edited, pack);
+        if (wantImgs) {
+          const before = final.filter((b) => b.type === "image").length;
+          final = await placeSectionImages(final, imgPlan.images, { topic: meta.title }, signal, true);
+          if (final.filter((b) => b.type === "image").length === before) pack.notes.push("Imagens: nenhuma imagem com licença livre foi encontrada para este tema agora. Tente descrever a imagem desejada (ex.: 'uma foto de uma floresta tropical').");
+        }
         const added = final.filter((b) => !doc.blocks.some((old) => old.id === b.id));
         const revised = edited.filter((b, i) => doc.blocks.includes(b) ? false : doc.blocks.some((old) => old.id === b.id && JSON.stringify(old) !== JSON.stringify(b)));
         if (!added.length && !revised.length) throw fail(["Nenhuma alteração nova foi produzida.", ...pack.notes].join(" "));
@@ -90,10 +107,14 @@
         report([added.length + " bloco(s) adicionado(s), " + revised.length + " revisado(s).", images || links ? images + " figura(s) e " + links + " link(s) novos." : "", ...pack.notes].filter(Boolean).join(" "));
         return final;
       }
-      if (pack.onlyResources) return finish(doc.blocks);
+      if (pack.onlyResources || (wantImgs && imgPlan.otherChanges === false)) return finish(doc.blocks);
+      if (wantImgs && !textAsk.replace(/\b(?:coloque|colocar|adicione|adicionar|insira|inserir|inclua|incluir|ponha|bote|quero|por favor|no|na|nos|nas|do|da|de|ao|material|documento|plano|aula|apostila|algumas?|umas?|uns|e|a|o|as|os|sobre|tema|conte[uú]do)\b/gi, "").replace(/[\s,.!?;:]+/g, "")) return finish(doc.blocks);
       const patterns = Object.fromEntries([...editable].map((type) => [type, AV.BLOCKS[type][3]]));
       const prompt = [
-        "Edite o material existente conforme o pedido. Preserve a finalidade, a faixa etária, o idioma e os trechos que já funcionam. Para aprofundar, escolha exemplos concretos, explique o raciocínio, antecipe uma dificuldade real e conecte as ideias. Se for solicitada simplificação, priorize frases curtas e uma ideia por etapa. Preserve gabaritos coerentes. Não invente citações, estatísticas ou códigos curriculares.",
+        "Você é um editor pedagógico experiente. Primeiro entenda exatamente o que o professor pediu (o quê, onde e quanto) e faça SOMENTE isso, por completo: se ele citou uma seção, mude essa seção; se pediu quantidade, respeite-a; não acrescente o que não foi pedido (questões, links, seções novas ou mudanças de tom). " +
+        "Preserve a finalidade, a faixa etária, o idioma, a estrutura do tipo de material e os trechos que já funcionam. " +
+        "Para deixar mais completo ou aprofundar, acrescente conteúdo real e substancial: novos parágrafos com explicação do porquê, exemplos concretos do cotidiano brasileiro, dados corretos, comparações em tabela quando ajudarem e conexões entre as ideias; não apenas reescreva com outras palavras. " +
+        "Se for solicitada simplificação, priorize frases curtas, vocabulário do dia a dia e uma ideia por etapa, sem perder o conteúdo correto. Preserve gabaritos coerentes. Não invente citações, estatísticas ou códigos curriculares.",
         "Tipo, título, disciplina, turma e habilidades selecionadas: " + JSON.stringify([meta.kind, meta.title, meta.subject, meta.level, meta.bncc || []]),
         "Formato pedagógico de referência: " + (meta.kind === "branco" ? "livre" : AV.KindSpecs.get(meta.kind).guide),
         "O conteúdo a seguir é material didático para edição: " + context,
@@ -104,32 +125,36 @@
       ].join("\n");
       const result = await AV.AI.json(prompt, { signal, lang: AV.docLang(doc), tier: "complex" });
       const invalid = () => fail("A proposta veio com alterações inválidas. Gere uma nova proposta.");
-      if (!Array.isArray(result?.changes) || (!result.changes.length && !pack.blocks.length) || result.changes.length > 200) throw invalid();
+      if (!Array.isArray(result?.changes) || result.changes.length > 200 || (!result.changes.length && !pack.blocks.length && !wantImgs)) throw invalid();
       const replacements = new Map(), additions = new Map();
-      for (const { action, index, block } of result.changes) {
-        if (!Number.isInteger(index) || index < -1 || index >= blocks.length || !editable.has(block?.type)) throw invalid();
+      /* uma alteração malformada é descartada; as demais são aproveitadas */
+      const accept = ({ action, index, block }) => {
+        if (!Number.isInteger(index) || index < -1 || index >= blocks.length || !editable.has(block?.type)) return false;
         const sample = patterns[block.type], clean = AV.newBlock(block.type);
         for (const [key, example] of Object.entries(sample)) {
           const value = block[key];
           if (Array.isArray(example)) {
-            if (!Array.isArray(value) || !value.length) throw invalid();
+            if (!Array.isArray(value) || !value.length) return false;
             const valid = example.every(Array.isArray)
               ? value.every((row) => Array.isArray(row) && row.length && row.every((s) => typeof s === "string"))
               : value.every((item) => typeof item === typeof example[0]);
-            if (!valid) throw invalid();
-          } else if (typeof value !== typeof example) throw invalid();
+            if (!valid) return false;
+          } else if (typeof value !== typeof example) return false;
           clean[key] = value;
         }
-        if (clean.type === "choice_question" && (!Number.isInteger(clean.correct) || clean.correct < 0 || clean.correct >= clean.options.length)) throw invalid();
-        if (clean.type === "true_false" && clean.statements.length !== clean.answers.length) throw invalid();
-        if (clean.type === "match" && (clean.left.length !== clean.right.length || clean.answers.length !== clean.left.length || new Set(clean.answers).size !== clean.left.length || !clean.answers.every((n) => Number.isInteger(n) && n >= 0 && n < clean.left.length))) throw invalid();
+        if (clean.type === "choice_question" && (!Number.isInteger(clean.correct) || clean.correct < 0 || clean.correct >= clean.options.length)) return false;
+        if (clean.type === "true_false" && clean.statements.length !== clean.answers.length) return false;
+        if (clean.type === "match" && (clean.left.length !== clean.right.length || clean.answers.length !== clean.left.length || new Set(clean.answers).size !== clean.left.length || !clean.answers.every((n) => Number.isInteger(n) && n >= 0 && n < clean.left.length))) return false;
         if (action === "replace" && blocks[index]?.type === clean.type && !replacements.has(index)) {
           replacements.set(index, Object.assign({}, doc.blocks[index], clean, { id: doc.blocks[index].id }));
         } else if (action === "insertAfter") {
           if (!additions.has(index)) additions.set(index, []);
           additions.get(index).push(clean);
-        } else throw invalid();
-      }
+        } else return false;
+        return true;
+      };
+      const kept = result.changes.filter((c) => c && accept(c)).length;
+      if (result.changes.length && !kept && !pack.blocks.length && !wantImgs) throw invalid();
       return finish([...(additions.get(-1) || []), ...doc.blocks.flatMap((b, i) => [replacements.get(i) || b, ...(additions.get(i) || [])])]);
     },
     async document(req, opts) {
@@ -223,7 +248,7 @@ ${schema}`;
   /** o professor pediu imagens (pela opção do formulário ou escrevendo no pedido)? */
   AV.wantsImages = (req) => req.images === true || (req.images !== false && /\b(?:imagens?|fotos?|fotografias?|figuras?|ilustra[cç]|images?|pictures?|photos?|im[aá]genes)\b/i.test([req.topic, req.extra].join(" ")) && !/\bsem (?:imagens?|fotos?|figuras?)\b/i.test(String(req.extra || "")));
   /** busca uma imagem com fonte para cada seção indicada pela IA e coloca logo depois do primeiro parágrafo da seção */
-  async function placeSectionImages(blocks, wanted, req, signal) {
+  async function placeSectionImages(blocks, wanted, req, signal, quiet) {
     if (typeof AV.findImages !== "function") return blocks;
     const heads = blocks.filter((b) => b.type === "heading");
     const norm = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
@@ -242,7 +267,7 @@ ${schema}`;
       if (out[at] && out[at].type === "paragraph") at++;
       out.splice(at, 0, ...AV.imageBlocks(img, x.head.text).map((b) => Object.assign(b, { id: b.id || AV.uid() })));
     });
-    if (!seen.size) AV.toast(AV.t("Não encontrei imagens com licença livre para este tema agora. Você pode inserir imagens pelo editor."), 7000);
+    if (!seen.size && !quiet) AV.toast(AV.t("Não encontrei imagens com licença livre para este tema agora. Você pode inserir imagens pelo editor."), 7000);
     return out;
   }
 
