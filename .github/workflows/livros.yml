@@ -1,0 +1,34 @@
+name: livros
+# Baixa do Internet Archive o texto integral (domínio público) dos livros que ainda não têm texto hospedado,
+# confere com o build e grava no repositório, para todos serem lidos dentro da plataforma.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: livros
+  cancel-in-progress: false
+jobs:
+  baixar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Baixar os textos
+        run: python3 tools/livros-baixar.py . /tmp/livros-res.json
+      - name: Conferir com o build (tamanho de cada texto)
+        run: node build.mjs
+      - name: Gravar no repositório
+        run: |
+          git config user.name "aulaviva-bot"
+          git config user.email "noreply@anthropic.com"
+          git add data/textos data/edicoes.json
+          if git diff --cached --quiet; then echo "nada novo"; exit 0; fi
+          n=$(git diff --cached --name-only -- data/textos | wc -l)
+          git commit -m "Biblioteca: $n livros em domínio público com texto hospedado na plataforma"
+          git push

@@ -2,6 +2,57 @@
   "use strict";
   const h = AV.h;
 
+  /**
+   * Painel de andamento ao vivo (no lugar da bolinha girando): etapas marcadas, relógio,
+   * contagem de palavras e o texto aparecendo enquanto a IA escreve (mesmo quando ela responde em JSON).
+   * AV.liveProgress([[chave, rótulo], ...], { title }) -> { el, stage(k), text(raw), done(msg), fail(msg) }
+   */
+  AV.readableStream = function (raw) {
+    const t = String(raw || "");
+    if (!/^\s*[{[]/.test(t)) return t;                                   /* texto comum: mostra como veio */
+    const parts = [];
+    const re = /"((?:[^"\\]|\\.)*)("?)(\s*:)?/g; let m;
+    while ((m = re.exec(t))) {
+      if (m[3]) continue;                                                  /* é nome de campo, não conteúdo */
+      const v = m[1].replace(/\\n/g, "\n").replace(/\\"/g, '"').replace(/\\(.)/g, "$1");
+      if (/^(?:heading|paragraph|callout|bullets|table|choice_question|true_false|open_question|fill_blank|match|replace|insertAfter|dica|importante|atencao|curiosidade|definicao|exemplo)$/.test(v)) continue;
+      if (v.trim()) parts.push(v);
+    }
+    return parts.join("\n");
+  };
+  AV.liveProgress = function (stages, opts) {
+    opts = opts || {};
+    const t0 = Date.now();
+    const clock = h("span", { class: "lp-time", "aria-hidden": "true" }, "0s");
+    const nWords = h("b", null, "0");
+    const textBox = h("div", { class: "lp-text" });
+    const steps = h("ol", { class: "lp-steps" }, stages.map(([k, label]) => h("li", { "data-k": k }, h("span", { class: "lp-dot", "aria-hidden": "true" }), AV.t(label))));
+    const status = h("p", { class: "lp-status", role: "status", "aria-live": "polite" }, AV.t(stages[0] ? stages[0][1] : "Trabalhando…") + "…");
+    const el = h("div", { class: "lp" },
+      h("div", { class: "lp-head" }, h("span", { class: "lp-pulse", "aria-hidden": "true" }), h("b", null, AV.t(opts.title || "A IA está trabalhando")), h("span", { class: "spacer" }), clock),
+      steps, status, h("div", { class: "lp-meta small muted" }, nWords, " ", AV.t("palavras escritas até agora")), textBox);
+    const timer = setInterval(() => { if (!el.isConnected && Date.now() - t0 > 2000) { clearInterval(timer); return; } clock.textContent = Math.round((Date.now() - t0) / 1000) + "s"; }, 500);
+    let last = 0;
+    const api = {
+      el,
+      stage(k) {
+        let past = true;
+        steps.querySelectorAll("li").forEach((li) => { const cur = li.dataset.k === k; li.classList.toggle("on", cur); li.classList.toggle("ok", past && !cur); if (cur) { past = false; status.textContent = li.textContent + "…"; } });
+      },
+      text(raw) {
+        const now = performance.now(); if (now - last < 120) return; last = now;
+        const readable = AV.readableStream(raw);
+        nWords.textContent = String(readable.split(/\s+/).filter((w) => w.length > 1).length);
+        textBox.textContent = readable.length > 900 ? "…" + readable.slice(-900) : readable;
+        textBox.scrollTop = textBox.scrollHeight;
+      },
+      done(msg) { clearInterval(timer); steps.querySelectorAll("li").forEach((li) => { li.classList.remove("on"); li.classList.add("ok"); }); el.classList.add("lp-done"); status.textContent = msg || AV.t("Pronto!"); },
+      fail(msg) { clearInterval(timer); el.classList.add("lp-fail"); status.textContent = msg; }
+    };
+    api.stage(stages[0] && stages[0][0]);
+    return api;
+  };
+
   /* Lê o JSON que a IA ainda está escrevendo e devolve o que já está completo:
      título, subtítulo e cada bloco do array "blocks" assim que o objeto fecha. */
   AV.liveParse = function (text) {

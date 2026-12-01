@@ -1,5 +1,29 @@
 # Histórico de versões
 
+## 5.6.0
+
+**100 modelos novos com estilos famosos na internet (590 no total)**
+- Redes sociais e mensagens: feed da turma, perfil de personagem, conversa de mensagens, thread de fatos, checagem de notícia viral, stories e enquetes.
+- Jogos e desafios: sala de fuga, caça ao tesouro, bingo, trilha, quiz em níveis, detetive, roleta, desafio relâmpago, batalha de equipes e RPG pedagógico.
+- Editoriais e criativos: jornal da turma, HQ, receita do conhecimento, passaporte, cartão postal, carta ao futuro, diário de bordo, cardápio, folheto, infográfico, entrevista imaginária e linha do tempo.
+- Caderno e organização: bullet journal, planner, resumo Cornell, flashcards, mapa mental, checklist, rotina visual, roda das emoções, caderno quadriculado, sketchnote e tabela-resumo.
+- 6 temas de cor novos: Rosa chiclete, Azul oceano, Terracota boho, Mostarda retrô, Verde oliva e Preto e branco.
+
+**Imagens de verdade e IA mais inteligente**
+- Busca de imagens pelo servidor do site (Wikimedia Commons e Openverse): as melhores, com licença livre, entram como imagem no documento, com autor, licença e fonte na legenda; sem links que não foram pedidos.
+- "Coloque imagens" na edição sempre funciona, nas seções certas; pedidos de ampliar acrescentam conteúdo novo.
+- Estúdio de fontes mais completo e fiel às fontes.
+- Andamento ao vivo (etapas, relógio, palavras e o texto aparecendo) na edição com IA, no Estúdio de fontes e na criação de slides.
+
+**Estúdio de slides profissional**
+- Novo layout com trilho de ícones, barra do elemento selecionado, faixa de páginas, modo grade e zoom; filtros de imagem, agrupar, guias entre elementos, seleção por retângulo.
+- 32 modelos de apresentação, 14 layouts; miniaturas aparecendo ao vivo enquanto a IA cria.
+
+**Site mais animado e personalizável**
+- Transição entre telas, revelar ao rolar, hero animado, micro-interações, diálogos e toasts animados.
+- Rolagem Normal, Suave ou Lenta e liga/desliga das animações (respeita "reduzir movimento").
+- Personalizar o início: mostrar, esconder e reordenar seções e escolher os atalhos; "×" para ocultar com Desfazer.
+
 ## 5.5.0
 
 **Animações no estúdio de slides**

@@ -11,7 +11,7 @@
     pdfjs: "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js",
     pdfjsWorker: "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js"
   };
-  AV.THEMES = AV.THEMES || { "Azul escolar": "#2F6FED", "Verde caderno": "#1F9D6B", "Laranja giz": "#E2762B", "Roxo ciência": "#7B4FD6", "Vermelho lousa": "#C9433A", "Grafite": "#3B4252" };
+  AV.THEMES = AV.THEMES || { "Azul escolar": "#2F6FED", "Verde caderno": "#1F9D6B", "Laranja giz": "#E2762B", "Roxo ciência": "#7B4FD6", "Vermelho lousa": "#C9433A", "Grafite": "#3B4252", "Rosa chiclete": "#C7377F", "Azul oceano": "#0E7490", "Terracota boho": "#B5562F", "Mostarda retrô": "#946C0A", "Verde oliva": "#5F7323", "Preto e branco": "#1A1A1A" };
   AV.CALLOUTS = AV.CALLOUTS || { dica: ["Dica", "#2E9E6B"], atencao: ["Atenção", "#E0912F"], importante: ["Importante", "#D64545"], curiosidade: ["Curiosidade", "#6C5CE7"], definicao: ["Definição", "#2F80ED"] };
 
   /* ------------------------------------------------------------------ helpers */

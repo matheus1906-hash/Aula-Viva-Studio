@@ -53,8 +53,8 @@ O leitor permite grifar trechos, marcar páginas, retomar a leitura e ajustar a 
 ### Slides e apresentações
 Estúdio de slides com criação por IA (BNCC, notas do apresentador e imagens com fonte), 18 modelos prontos, formas, adesivos, figuras, textos, fundos, tabelas e gráficos, apresentação em tela cheia e exportação para PowerPoint, PDF e imagem.
 
-### Atividades prontas e 490 modelos
-13 geradores de atividades comuns (caça-palavras, cruzadinha, ligar colunas, lacunas, palavras embaralhadas, ordenar frases, contas, tabuada, sílabas, ordem alfabética, conte e escreva, V/F e quiz) e 490 modelos prontos (atividades, apostilas, provas, listas, planos de aula e roteiros) de várias disciplinas e anos.
+### Atividades prontas e 590 modelos
+13 geradores de atividades comuns (caça-palavras, cruzadinha, ligar colunas, lacunas, palavras embaralhadas, ordenar frases, contas, tabuada, sílabas, ordem alfabética, conte e escreva, V/F e quiz) e 590 modelos prontos (atividades, apostilas, provas, listas, planos de aula e roteiros) de várias disciplinas e anos.
 
 
 | Atividades | Modelos |

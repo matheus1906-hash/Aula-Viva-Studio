@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { readingText } from "./reading-text.mjs";
 import { buildSeo, homeHead, HOME_TITLE, NOSCRIPT } from "./seo.mjs";
 import { gunzipSync, gzipSync } from "node:zlib";
-const order = ["core.js", "shield.js", "home-icons.js", "vault.js", "i18n.js", "i18n-dict.js", "i18n-extra.js", "importers.js", "exporters.js", "atividades.js", "biblioteca-data.js", "providers.js", "bncc.js", "bncc-ui.js", "intent.js", "kinds.js", "research.js", "ai.js", "ai-live.js", "ai-settings.js", "preview.js", "editor.js", "home-planner.js", "views.js", "chat-studio.js", "animacao.js", "animacao-modelos.js", "slides-modelos.js", "slides.js", "reader.js", "views2.js", "conta.js", "auth.js", "main.js"];
+const order = ["core.js", "shield.js", "home-icons.js", "vault.js", "i18n.js", "i18n-dict.js", "i18n-extra.js", "importers.js", "exporters.js", "atividades.js", "biblioteca-data.js", "providers.js", "bncc.js", "bncc-ui.js", "intent.js", "kinds.js", "research.js", "ai.js", "ai-live.js", "ai-settings.js", "preview.js", "editor.js", "home-planner.js", "views.js", "chat-studio.js", "animacao.js", "animacao-modelos.js", "slides-modelos.js", "slides.js", "reader.js", "views2.js", "conta.js", "auth.js", "motion.js", "main.js"];
 /* SRI: o navegador só roda as bibliotecas do CDN se forem idênticas às versões verificadas */
 const SRI_FILES = { jspdf: "jspdf/dist/jspdf.umd.min.js", docx: "docx/build/index.umd.js", pptx: "pptxgenjs/dist/pptxgen.bundle.js", jszip: "jszip/dist/jszip.min.js", mammoth: "mammoth/mammoth.browser.min.js", pdfjs: "pdfjs-dist/build/pdf.min.js" };
 const SRI = {};
@@ -80,7 +80,8 @@ for (const livro of livros) {
   livro.local = "data/textos/" + livro.id + ".txt";
   fs.writeFileSync("dist/" + livro.local, formatted);
   fs.writeFileSync("dist/site/" + livro.local, formatted);
-  textosInline[livro.id] = gzipSync(formatted).toString("base64");
+  /* a versão offline (um arquivo só) leva só o acervo original; os demais livros abrem pelo site */
+  if (edicao.inline !== false) textosInline[livro.id] = gzipSync(formatted).toString("base64");
 }
 fs.writeFileSync("dist/data/livros.json", JSON.stringify(livros));
 /* BNCC oficial e escolas do Censo Escolar (INEP): o site carrega sob demanda */

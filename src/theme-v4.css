@@ -500,3 +500,136 @@ input[type="range"],input[type="checkbox"],input[type="radio"]{accent-color:var(
 .bk-gen strong{font:700 .92rem/1.15 Georgia,serif;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
 .bk-gen span{font-size:.7rem;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .book-detail .bk-gen strong{font-size:1.2rem;-webkit-line-clamp:7}
+
+/* ===== Movimento e micro-interações ===== */
+/* Tudo opcional: só opacity/transform/translate; o conteúdo só fica invisível quando o JS (motion.js) o marca. */
+:root{--mo-ease:cubic-bezier(.2,.7,.2,1);--mo-spring:cubic-bezier(.3,1.45,.5,1);--mo-lift:0 16px 32px -20px rgba(13,23,20,.42);--mo-glow:color-mix(in srgb,var(--pri) 16%,transparent)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--mo-lift:0 18px 36px -18px rgba(0,0,0,.85)}}
+:root[data-theme="dark"]{--mo-lift:0 18px 36px -18px rgba(0,0,0,.85)}
+
+@keyframes moReveal{0%{opacity:0;translate:0 14px}60%{opacity:1}100%{opacity:1;translate:0 0}}
+@keyframes moRise{from{opacity:0;transform:translateY(12px)}}
+@keyframes moTitle{0%{opacity:0;transform:translateY(14px);filter:blur(6px)}60%{opacity:1}100%{opacity:1;transform:none;filter:blur(0)}}
+@keyframes moFade{from{opacity:0}}
+@keyframes moPop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+@keyframes moDlg{from{opacity:0;transform:translateY(10px) scale(.96)}}
+@keyframes moSheet{from{opacity:0;transform:translateY(48px)}}
+@keyframes moToastIn{from{opacity:0;transform:translateY(16px) scale(.96)}}
+@keyframes moToastOut{to{opacity:0;transform:translateY(10px) scale(.97)}}
+@keyframes moShimmer{to{transform:translateX(100%)}}
+@keyframes moFocus{from{outline-offset:7px;outline-color:transparent}}
+@keyframes moDrift1{to{transform:translate(70px,-40px) scale(1.15)}}
+@keyframes moDrift2{to{transform:translate(-60px,50px) scale(.9)}}
+@keyframes moDrift3{to{transform:translate(-40px,-30px) scale(1.2)}}
+@keyframes moGlow{to{transform:translate(-40px,30px) scale(1.12)}}
+@keyframes moStage{to{background-position:-200% 0}}
+@keyframes moLiveIn{from{opacity:0;transform:translateY(10px) scale(.985)}}
+@keyframes moLiveRing{0%{box-shadow:0 0 0 2px color-mix(in srgb,var(--pri) 55%,transparent)}100%{box-shadow:0 0 0 2px transparent}}
+
+/* revelar ao rolar (cascata pelo atraso --mo-d) */
+.mo-js [data-reveal]:not(.mo-in){opacity:0}
+.mo-js [data-reveal].mo-in{animation:moReveal .34s var(--mo-ease) var(--mo-d,0ms) both}
+.mo-js [data-reveal="title"].mo-in{animation-name:moRevealTitle}
+.mo-js [data-reveal="zoom"].mo-in{animation-name:moRevealZoom}
+.mo-js [data-reveal="fade"].mo-in{animation-name:moFade}
+@keyframes moRevealTitle{0%{opacity:0;translate:-10px 0}60%{opacity:1}100%{opacity:1;translate:0 0}}
+@keyframes moRevealZoom{0%{opacity:0;scale:.94}60%{opacity:1}100%{opacity:1;scale:1}}
+/* animações desligadas nos Ajustes (spinners de carregamento continuam: eles informam) */
+:root.mo-off body *:not(.spin,.dot):not(:where(.sl-ed,.sl-gal,.rd,.anim-studio,.paper) *){animation:none!important;transition:none!important}
+:root.mo-off body :not(:where(.sl-ed,.sl-gal,.rd,.anim-studio,.paper) *)::before,:root.mo-off body :not(:where(.sl-ed,.sl-gal,.rd,.anim-studio,.paper) *)::after{animation:none!important;transition:none!important}
+:root.mo-off [data-reveal]{opacity:1!important}
+:root.mo-off .mo-orbs{display:none}
+.mo-settings{display:grid;gap:12px}
+.mo-settings .seg{justify-self:start}
+
+/* início: fundo vivo, título e conteúdo do hero em cascata */
+.hero::after{animation:moGlow 14s ease-in-out infinite alternate}
+.hero>.mo-orbs{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;border-radius:inherit}
+.mo-orbs i{position:absolute;border-radius:50%;will-change:transform}
+.mo-orbs i:nth-child(1){width:320px;height:320px;left:-90px;bottom:-150px;background:radial-gradient(circle,rgba(52,211,180,.38),transparent 68%);animation:moDrift1 19s ease-in-out infinite alternate}
+.mo-orbs i:nth-child(2){width:240px;height:240px;left:42%;top:-120px;background:radial-gradient(circle,rgba(255,138,99,.26),transparent 68%);animation:moDrift2 23s ease-in-out infinite alternate}
+.mo-orbs i:nth-child(3){width:200px;height:200px;right:8%;bottom:-90px;background:radial-gradient(circle,rgba(255,255,255,.16),transparent 70%);animation:moDrift3 17s ease-in-out infinite alternate}
+.mo-hero-enter>div:not(.mo-orbs)>*{animation:moRise .32s var(--mo-ease) backwards}
+.mo-hero-enter>div:not(.mo-orbs)>h1{animation:moTitle .42s var(--mo-ease) backwards}
+.mo-hero-enter>div:not(.mo-orbs)>:nth-child(2){animation-delay:25ms}
+.mo-hero-enter>div:not(.mo-orbs)>:nth-child(3){animation-delay:50ms}
+.mo-hero-enter>div:not(.mo-orbs)>:nth-child(4){animation-delay:75ms}
+.mo-hero-enter>div:not(.mo-orbs)>:nth-child(5){animation-delay:100ms}
+.hero-search{transition:box-shadow .25s var(--mo-ease),transform .25s var(--mo-ease)}
+.hero-search:focus-within{box-shadow:0 0 0 4px rgba(255,255,255,.28),0 16px 34px -14px rgba(0,0,0,.55)}
+
+/* botões */
+.btn{transition:background-color .15s,border-color .15s,color .15s,box-shadow .22s,filter .15s,transform .14s var(--mo-spring)}
+.btn:active:not(:disabled):not(:where(.sl-ed,.sl-gal) .btn){transform:scale(.96);transition-duration:.06s}
+.btn.pri:hover:not(:disabled){box-shadow:0 10px 24px -10px color-mix(in srgb,var(--pri) 85%,transparent),0 0 0 4px var(--mo-glow)}
+.hero-search .btn.pri:hover:not(:disabled){box-shadow:0 10px 24px -10px color-mix(in srgb,var(--acc) 90%,transparent),0 0 0 4px color-mix(in srgb,var(--acc) 22%,transparent)}
+.btn .spin{width:15px;height:15px;border-width:2px;border-style:solid;border-color:currentColor;border-right-color:transparent;border-bottom-color:color-mix(in srgb,currentColor 35%,transparent);animation:sp .75s cubic-bezier(.55,.2,.45,.8) infinite}
+.btn:disabled:has(>.spin){opacity:.85;cursor:progress}
+
+/* cards: elevação no hover */
+.stat,.item,.planner-card,.card,.promo{transition:box-shadow .22s var(--mo-ease),border-color .22s,transform .22s var(--mo-ease)}
+.stat:hover,.item:hover,.planner-card:hover{transform:translateY(-2px);box-shadow:var(--mo-lift);border-color:color-mix(in srgb,var(--pri) 35%,var(--line))}
+.card:hover{box-shadow:var(--shadow),var(--mo-lift)}
+.promo:hover{box-shadow:var(--mo-lift)}
+.tile{transition:transform .22s var(--mo-ease),border-color .2s,box-shadow .22s var(--mo-ease)}
+.tile:active{transform:translateY(-1px) scale(.985)}
+
+/* chips e ícones */
+button.chip,.hero-chips button,.seg button,.lang-sel button{transition:transform .18s var(--mo-spring),background-color .15s,border-color .15s,color .15s,box-shadow .2s}
+button.chip:hover,.hero-chips button:hover{transform:translateY(-2px)}
+button.chip:active,.hero-chips button:active,.seg button:active,.lang-sel button:active{transform:scale(.95)}
+.menu button .mi,.menu button>svg,.cmd-list .mi{transition:transform .22s var(--mo-spring)}
+.menu button:hover .mi,.menu button:hover>svg,.cmd-list button:hover .mi{transform:scale(1.08) rotate(-4deg)}
+.tb-btn,.rail-btn,.cmdk{transition:border-color .15s,color .15s,transform .18s var(--mo-spring)}
+.tb-btn:active,.rail-btn:active,.cmdk:active{transform:scale(.95)}
+.rail-btn svg,.tb-btn svg{transition:transform .4s var(--mo-spring)}
+.rail-btn:hover svg,.tb-btn:hover svg{transform:rotate(-18deg)}
+
+/* menu lateral: ícone que sobe no hover e indicador do item ativo deslizando */
+.rail-nav{position:relative}
+.rail-nav a{position:relative;z-index:1}
+.rail-nav a svg{transition:background-color .15s,color .15s,transform .22s var(--mo-spring)}
+.rail-nav a:hover svg{transform:translateY(-2px) scale(1.06)}
+.mo-rail-ind{position:absolute;left:0;top:0;z-index:0;border-radius:11px;background:var(--pri-soft);pointer-events:none;opacity:0}
+.mo-rail-ind.mo-glide{transition:transform .38s cubic-bezier(.3,1.25,.4,1),width .2s,height .2s,opacity .2s}
+.mo-ind-on a[aria-current="page"] svg,.mo-ind-on a[aria-current="page"]:hover svg{background:transparent;transform:none}
+
+/* diálogos e toasts */
+.ovl{animation:moFade .2s ease backwards;background:rgba(8,15,13,.42);-webkit-backdrop-filter:blur(6px) saturate(1.1);backdrop-filter:blur(6px) saturate(1.1)}
+.dlg{animation:moDlg .26s cubic-bezier(.2,.9,.3,1.12) backwards;transform-origin:50% 40%}
+@media (max-width:600px){.dlg{animation-name:moSheet}}
+.toast{animation:moToastIn .34s cubic-bezier(.2,.9,.3,1.2) backwards}
+.toast.mo-out{animation:moToastOut .24s ease forwards}
+
+/* foco visível */
+:focus-visible{outline:2.5px solid var(--pri);outline-offset:3px}
+:is(a,button,summary,[role="button"],[role="tab"],[role="option"]):focus-visible{animation:moFocus .18s ease-out}
+.hero :focus-visible,.auth-show :focus-visible,.news :focus-visible{outline-color:#fff}
+
+/* carregando: brilho deslizante sobre o estado "Carregando..." */
+.empty:has(>.spin){position:relative;overflow:hidden;border-style:solid;border-color:var(--line);background:var(--surface)}
+.empty:has(>.spin)::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 20%,color-mix(in srgb,var(--pri) 10%,transparent) 50%,transparent 80%);transform:translateX(-100%);animation:moShimmer 1.3s ease-in-out infinite}
+.grid>.empty:has(>.spin){grid-column:1/-1;min-height:220px;display:grid;place-content:center;background:var(--surface) repeating-linear-gradient(90deg,var(--surface-2) 0 calc(33.33% - 12px),transparent calc(33.33% - 12px) 33.33%) 14px 14px/calc(100% - 16px) calc(100% - 28px) no-repeat}
+
+/* criação ao vivo */
+.live-steps li{transition:background-color .25s,color .25s}
+.live-steps li.on{background:linear-gradient(90deg,var(--pri-soft) 0%,color-mix(in srgb,var(--pri) 20%,var(--pri-soft)) 50%,var(--pri-soft) 100%);background-size:200% 100%;animation:moStage 1.8s linear infinite}
+.live-steps li.ok .dot{animation:moPop .4s var(--mo-spring)}
+.live-paper .live-new{animation:moLiveIn .5s var(--mo-ease) backwards,moLiveRing 1.8s ease-out forwards;box-shadow:none}
+.live-stat{transition:border-color .3s}
+
+/* tela de entrada */
+.auth-show::after{animation:moGlow 16s ease-in-out infinite alternate}
+.auth-show h1,.auth-lead,.auth-feats{animation:moRise .45s var(--mo-ease) backwards}
+.auth-lead{animation-delay:60ms}.auth-feats{animation-delay:120ms}
+.auth-card>*{animation:moRise .36s var(--mo-ease) backwards}
+.auth-card>:nth-child(2){animation-delay:40ms}.auth-card>:nth-child(3){animation-delay:80ms}.auth-card>:nth-child(n+4){animation-delay:120ms}
+
+/* acessibilidade: sem movimento (app.css já desliga animações e transições) */
+@media (prefers-reduced-motion:reduce){
+  .mo-js [data-reveal]{opacity:1!important}
+  .mo-orbs{display:none}
+  .hero::after,.auth-show::after,.empty:has(>.spin)::after{animation:none!important}
+  .btn:active,.tile:active,.tile:hover,.stat:hover,.item:hover,.planner-card:hover,button.chip:hover,.hero-chips button:hover,.rail-nav a:hover svg,.menu button:hover .mi,.rail-btn:hover svg,.tb-btn:hover svg{transform:none!important}
+}
+@media print{.mo-js [data-reveal]{opacity:1!important}.mo-orbs{display:none}}

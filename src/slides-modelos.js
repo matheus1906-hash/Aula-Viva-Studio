@@ -97,19 +97,19 @@
 
   /* ---------- estilos visuais (temas) ---------- */
   const THEMES = {
-    caderno: { name: "Caderno", bg: { type: "pattern", pattern: "lines", color: "#FFFDF6", c2: "#D3E1EE" }, cover: { type: "solid", color: "#0B6E5F" }, ink: "#1F2A26", muted: "#4F5D57", accent: "#0B6E5F", accent2: "#E0592A", coverInk: "#FFFFFF", card: "#FFFFFF", fontT: "Bricolage Grotesque", fontB: "Figtree", deco: "band" },
-    lousa: { name: "Lousa", bg: { type: "solid", color: "#1F3B33" }, cover: { type: "grad", c1: "#17302A", c2: "#2A5245", angle: 135 }, ink: "#F4F1E8", muted: "#C9D6CF", accent: "#F6D365", accent2: "#A8D8A0", coverInk: "#F4F1E8", card: "#2A4A40", fontT: "Bricolage Grotesque", fontB: "Figtree", deco: "chalk" },
-    girassol: { name: "Girassol", bg: { type: "solid", color: "#FFF7E0" }, cover: { type: "grad", c1: "#FFB020", c2: "#FF8A50", angle: 135 }, ink: "#3A2A12", muted: "#6B5532", accent: "#A84B00", accent2: "#2B7A3D", coverInk: "#2B1A05", card: "#FFFFFF", fontT: "Bricolage Grotesque", fontB: "Figtree", deco: "circles" },
-    oceano: { name: "Oceano", bg: { type: "solid", color: "#F2F7FC" }, cover: { type: "grad", c1: "#0D3B66", c2: "#1F6FB2", angle: 135 }, ink: "#0E2338", muted: "#3E5670", accent: "#1A5E9A", accent2: "#C2611A", coverInk: "#FFFFFF", card: "#FFFFFF", fontT: "Bricolage Grotesque", fontB: "Figtree", deco: "bubbles" },
-    floresta: { name: "Floresta", bg: { type: "solid", color: "#F3F7EF" }, cover: { type: "grad", c1: "#234A1F", c2: "#4C8C3F", angle: 135 }, ink: "#1D2B18", muted: "#46573F", accent: "#2F6B26", accent2: "#A4561B", coverInk: "#FFFFFF", card: "#FFFFFF", fontT: "Georgia", fontB: "Figtree", deco: "corner" },
-    minimal: { name: "Minimalista", bg: { type: "solid", color: "#FFFFFF" }, cover: { type: "solid", color: "#111827" }, ink: "#111827", muted: "#4B5563", accent: "#C2410C", accent2: "#374151", coverInk: "#FFFFFF", card: "#F3F4F6", fontT: "Figtree", fontB: "Figtree", deco: "line" },
-    kraft: { name: "Papel kraft", bg: { type: "pattern", pattern: "dots", color: "#EAD8B8", c2: "#D9C29A" }, cover: { type: "solid", color: "#5E4426" }, ink: "#3B2A17", muted: "#5E4A33", accent: "#8C3B1E", accent2: "#2F5D50", coverInk: "#FFF6E6", card: "#F6EBD6", fontT: "Georgia", fontB: "Georgia", deco: "frame" },
-    espaco: { name: "Espaço", bg: { type: "pattern", pattern: "stars", color: "#0E1430", c2: "#3A4680" }, cover: { type: "grad", c1: "#0B1026", c2: "#26336B", angle: 160 }, ink: "#EEF2FF", muted: "#C5CCEA", accent: "#FFC857", accent2: "#FF8A5B", coverInk: "#FFFFFF", card: "#1C2550", fontT: "Bricolage Grotesque", fontB: "Figtree", deco: "stars" },
-    pastel: { name: "Pastel", bg: { type: "solid", color: "#FDF4F5" }, cover: { type: "grad", c1: "#F9D5E5", c2: "#FCE9C8", angle: 135 }, ink: "#3D2C3A", muted: "#644F60", accent: "#B0285F", accent2: "#2F7D6D", coverInk: "#3D2C3A", card: "#FFFFFF", fontT: "Bricolage Grotesque", fontB: "Figtree", deco: "blobs" },
-    festa: { name: "Festa", bg: { type: "pattern", pattern: "confetti", color: "#FFFFFF", c2: "#F4C7C3" }, cover: { type: "grad", c1: "#B3242A", c2: "#D2691E", angle: 120 }, ink: "#1D1D1D", muted: "#4A4A4A", accent: "#B3242A", accent2: "#1D7874", coverInk: "#FFFFFF", card: "#FFF4F0", fontT: "Bricolage Grotesque", fontB: "Figtree", deco: "confetti" },
-    retro: { name: "Retrô", bg: { type: "solid", color: "#F4EBD9" }, cover: { type: "solid", color: "#A8323F" }, ink: "#2E282A", muted: "#57494C", accent: "#A8323F", accent2: "#9A6A12", coverInk: "#FFF8EC", card: "#FFF8EC", fontT: "Trebuchet MS", fontB: "Trebuchet MS", deco: "stripes" },
-    laboratorio: { name: "Laboratório", bg: { type: "pattern", pattern: "grid", color: "#F5FAFF", c2: "#DCE8F5" }, cover: { type: "grad", c1: "#12355B", c2: "#2E6F95", angle: 135 }, ink: "#12263A", muted: "#3D5266", accent: "#215A85", accent2: "#B95A0C", coverInk: "#FFFFFF", card: "#FFFFFF", fontT: "Figtree", fontB: "Figtree", deco: "hex" },
-    giz: { name: "Giz de cera", bg: { type: "pattern", pattern: "dots", color: "#FFFBEA", c2: "#F6E7B4" }, cover: { type: "solid", color: "#1D4ED8" }, ink: "#1E293B", muted: "#475569", accent: "#1D4ED8", accent2: "#BE123C", coverInk: "#FFFFFF", card: "#FFFFFF", fontT: "Comic Sans MS", fontB: "Trebuchet MS", deco: "confetti" }
+    caderno: { cv: "split", name: "Caderno", bg: { type: "pattern", pattern: "lines", color: "#FFFDF6", c2: "#D3E1EE" }, cover: { type: "solid", color: "#0B6E5F" }, ink: "#1F2A26", muted: "#4F5D57", accent: "#0B6E5F", accent2: "#E0592A", coverInk: "#FFFFFF", card: "#FFFFFF", fontT: "Bricolage Grotesque", fontB: "Figtree", deco: "band" },
+    lousa: { cv: "center", name: "Lousa", bg: { type: "solid", color: "#1F3B33" }, cover: { type: "grad", c1: "#17302A", c2: "#2A5245", angle: 135 }, ink: "#F4F1E8", muted: "#C9D6CF", accent: "#F6D365", accent2: "#A8D8A0", coverInk: "#F4F1E8", card: "#2A4A40", fontT: "Bricolage Grotesque", fontB: "Figtree", deco: "chalk" },
+    girassol: { cv: "left", name: "Girassol", bg: { type: "solid", color: "#FFF7E0" }, cover: { type: "grad", c1: "#FFB020", c2: "#FF8A50", angle: 135 }, ink: "#3A2A12", muted: "#6B5532", accent: "#A84B00", accent2: "#2B7A3D", coverInk: "#2B1A05", card: "#FFFFFF", fontT: "Bricolage Grotesque", fontB: "Figtree", deco: "circles" },
+    oceano: { cv: "split", name: "Oceano", bg: { type: "solid", color: "#F2F7FC" }, cover: { type: "grad", c1: "#0D3B66", c2: "#1F6FB2", angle: 135 }, ink: "#0E2338", muted: "#3E5670", accent: "#1A5E9A", accent2: "#C2611A", coverInk: "#FFFFFF", card: "#FFFFFF", fontT: "Bricolage Grotesque", fontB: "Figtree", deco: "bubbles" },
+    floresta: { cv: "split", name: "Floresta", bg: { type: "solid", color: "#F3F7EF" }, cover: { type: "grad", c1: "#234A1F", c2: "#4C8C3F", angle: 135 }, ink: "#1D2B18", muted: "#46573F", accent: "#2F6B26", accent2: "#A4561B", coverInk: "#FFFFFF", card: "#FFFFFF", fontT: "Georgia", fontB: "Figtree", deco: "corner" },
+    minimal: { cv: "left", name: "Minimalista", bg: { type: "solid", color: "#FFFFFF" }, cover: { type: "solid", color: "#111827" }, ink: "#111827", muted: "#4B5563", accent: "#C2410C", accent2: "#374151", coverInk: "#FFFFFF", card: "#F3F4F6", fontT: "Figtree", fontB: "Figtree", deco: "line" },
+    kraft: { cv: "center", name: "Papel kraft", bg: { type: "pattern", pattern: "dots", color: "#EAD8B8", c2: "#D9C29A" }, cover: { type: "solid", color: "#5E4426" }, ink: "#3B2A17", muted: "#5E4A33", accent: "#8C3B1E", accent2: "#2F5D50", coverInk: "#FFF6E6", card: "#F6EBD6", fontT: "Georgia", fontB: "Georgia", deco: "frame" },
+    espaco: { cv: "center", name: "Espaço", bg: { type: "pattern", pattern: "stars", color: "#0E1430", c2: "#3A4680" }, cover: { type: "grad", c1: "#0B1026", c2: "#26336B", angle: 160 }, ink: "#EEF2FF", muted: "#C5CCEA", accent: "#FFC857", accent2: "#FF8A5B", coverInk: "#FFFFFF", card: "#1C2550", fontT: "Bricolage Grotesque", fontB: "Figtree", deco: "stars" },
+    pastel: { cv: "split", name: "Pastel", bg: { type: "solid", color: "#FDF4F5" }, cover: { type: "grad", c1: "#F9D5E5", c2: "#FCE9C8", angle: 135 }, ink: "#3D2C3A", muted: "#644F60", accent: "#B0285F", accent2: "#2F7D6D", coverInk: "#3D2C3A", card: "#FFFFFF", fontT: "Bricolage Grotesque", fontB: "Figtree", deco: "blobs" },
+    festa: { cv: "center", name: "Festa", bg: { type: "pattern", pattern: "confetti", color: "#FFFFFF", c2: "#F4C7C3" }, cover: { type: "grad", c1: "#B3242A", c2: "#D2691E", angle: 120 }, ink: "#1D1D1D", muted: "#4A4A4A", accent: "#B3242A", accent2: "#1D7874", coverInk: "#FFFFFF", card: "#FFF4F0", fontT: "Bricolage Grotesque", fontB: "Figtree", deco: "confetti" },
+    retro: { cv: "split", name: "Retrô", bg: { type: "solid", color: "#F4EBD9" }, cover: { type: "solid", color: "#A8323F" }, ink: "#2E282A", muted: "#57494C", accent: "#A8323F", accent2: "#9A6A12", coverInk: "#FFF8EC", card: "#FFF8EC", fontT: "Trebuchet MS", fontB: "Trebuchet MS", deco: "stripes" },
+    laboratorio: { cv: "split", name: "Laboratório", bg: { type: "pattern", pattern: "grid", color: "#F5FAFF", c2: "#DCE8F5" }, cover: { type: "grad", c1: "#12355B", c2: "#2E6F95", angle: 135 }, ink: "#12263A", muted: "#3D5266", accent: "#215A85", accent2: "#B95A0C", coverInk: "#FFFFFF", card: "#FFFFFF", fontT: "Figtree", fontB: "Figtree", deco: "hex" },
+    giz: { cv: "center", name: "Giz de cera", bg: { type: "pattern", pattern: "dots", color: "#FFFBEA", c2: "#F6E7B4" }, cover: { type: "solid", color: "#1D4ED8" }, ink: "#1E293B", muted: "#475569", accent: "#1D4ED8", accent2: "#BE123C", coverInk: "#FFFFFF", card: "#FFFFFF", fontT: "Comic Sans MS", fontB: "Trebuchet MS", deco: "confetti" }
   };
 
   /* ---------- modelos prontos: [layout, conteúdo, notas do apresentador] ---------- */
@@ -124,7 +124,7 @@
       ["quote", { quote: "Nenhuma gota de água se perde: ela apenas muda de lugar.", author: "Ideia central da aula" }, "Peça que os alunos expliquem a frase com as próprias palavras."],
       ["closing", { title: "Obrigado!", subtitle: "Desafio: desenhe o ciclo da água no caderno", sticker: "🌧️" }, ""]
     ]),
-    T("revisao-fracoes", "Revisão para a prova: frações", "Revisão rápida com conceitos, exemplos, quiz e dicas finais.", "Aulas", "caderno", [
+    T("revisao-fracoes", "Revisão para a prova: frações", "Revisão rápida com conceitos, exemplos, quiz e dicas finais.", "Revisão", "caderno", [
       ["cover", { title: "Revisão: frações", subtitle: "Matemática · 4º ano", sticker: "🍕" }, "Avise que a revisão termina com perguntas rápidas."],
       ["list", { title: "O que cai na prova", bullets: ["Ler e escrever frações", "Numerador e denominador", "Frações equivalentes", "Comparar frações", "Fração de uma quantidade"] }, "Pergunte quais tópicos geram mais dúvida."],
       ["two", { title: "Lembrando os nomes", left: { title: "Numerador", bullets: ["Fica em cima", "Partes que tomamos"] }, right: { title: "Denominador", bullets: ["Fica embaixo", "Partes iguais do inteiro"] } }, "Exemplo: em 3/4, tomamos 3 de 4 partes iguais."],
@@ -152,7 +152,7 @@
       ["two", { title: "Resultados e explicação", left: { title: "Observamos", bullets: ["Espuma subindo rápido", "Bolhas e chiado", "Reação durou cerca de 1 minuto"] }, right: { title: "Explicação", bullets: ["Ácido + base reagem", "Forma gás carbônico (CO₂)", "O gás cria a espuma"] } }, ""],
       ["closing", { title: "Conclusão", subtitle: "Nossa hipótese foi confirmada: a reação libera gás carbônico.", sticker: "🧪" }, ""]
     ]),
-    T("reuniao-pais", "Reunião de pais e responsáveis", "Pauta, rotina, avaliação, datas e como acompanhar.", "Escola e família", "minimal", [
+    T("reuniao-pais", "Reunião de pais e responsáveis", "Pauta, rotina, avaliação, datas e como acompanhar.", "Reuniões e família", "minimal", [
       ["cover", { title: "Reunião de pais e responsáveis", subtitle: "1º bimestre · Turma do 3º ano", sticker: "🤝" }, "Agradeça a presença de todos."],
       ["list", { title: "Pauta do encontro", bullets: ["Apresentação da professora", "Rotina e combinados da turma", "Como avaliamos", "Datas importantes", "Espaço para perguntas"] }, ""],
       ["two", { title: "Rotina e combinados", left: { title: "Rotina", bullets: ["Entrada às 7h30", "Lanche às 9h30", "Tarefa de casa 3x por semana"] }, right: { title: "Combinados", bullets: ["Agenda todos os dias", "Garrafinha de água", "Avisar faltas"] } }, ""],
@@ -161,7 +161,7 @@
       ["list", { title: "Como acompanhar em casa", bullets: ["Converse sobre o dia na escola", "Reserve um horário para a tarefa", "Leiam juntos 15 minutos por dia", "Fale com a escola sempre que precisar"] }, ""],
       ["closing", { title: "Obrigada pela parceria!", subtitle: "Família e escola juntas pelo aprendizado", sticker: "💛" }, ""]
     ]),
-    T("boas-vindas", "Boas-vindas: primeiro dia de aula", "Apresentação da professora, da turma, combinados e o que vamos aprender.", "Escola e família", "festa", [
+    T("boas-vindas", "Boas-vindas: primeiro dia de aula", "Apresentação da professora, da turma, combinados e o que vamos aprender.", "Reuniões e família", "festa", [
       ["cover", { title: "Bem-vindos!", subtitle: "Nosso primeiro dia juntos", sticker: "🎉" }, ""],
       ["image", { title: "Quem sou eu", text: "Sou a professora da turma. Gosto de ler, de plantas e de descobrir coisas novas com vocês!", sticker: "👩‍🏫" }, "Troque a imagem por uma foto sua."],
       ["text", { title: "Nossa turma", text: "Cada pessoa aqui é importante. Vamos aprender juntos, respeitar as diferenças e ajudar uns aos outros." }, "Dinâmica: cada aluno diz o nome e algo de que gosta."],
@@ -169,7 +169,7 @@
       ["two", { title: "Este ano vamos…", left: { title: "Aprender", bullets: ["Ler e escrever mais", "Resolver desafios", "Fazer experimentos"] }, right: { title: "Viver", bullets: ["Passeios", "Projetos em grupo", "Muitas histórias"] } }, ""],
       ["closing", { title: "Vai ser um ótimo ano!", subtitle: "Que bom ter você aqui", sticker: "🌟" }, ""]
     ]),
-    T("linha-tempo-brasil", "Linha do tempo: do Brasil Colônia à República", "Marcos históricos em ordem, com espaço para discussão.", "Aulas", "kraft", [
+    T("linha-tempo-brasil", "Linha do tempo: do Brasil Colônia à República", "Marcos históricos em ordem, com espaço para discussão.", "Linha do tempo", "kraft", [
       ["cover", { title: "Do Brasil Colônia à República", subtitle: "História · 7º e 8º anos", sticker: "🗺️" }, ""],
       ["timeline", { title: "Período colonial", items: [{ t: "1500", d: "Chegada da esquadra de Cabral" }, { t: "1534", d: "Capitanias hereditárias" }, { t: "1549", d: "Governo-geral e fundação de Salvador" }, { t: "1763", d: "Capital transferida para o Rio de Janeiro" }] }, "Lembre que os povos indígenas já viviam aqui havia milhares de anos."],
       ["timeline", { title: "Do Reino ao Império", items: [{ t: "1808", d: "Chegada da família real portuguesa" }, { t: "1815", d: "Reino Unido a Portugal e Algarves" }, { t: "1822", d: "Independência do Brasil" }, { t: "1824", d: "Primeira Constituição" }] }, ""],
@@ -177,7 +177,7 @@
       ["quote", { quote: "Uma linha do tempo mostra a ordem dos fatos; a história explica por que eles aconteceram.", author: "Para refletir" }, ""],
       ["closing", { title: "Atividade", subtitle: "Escolha um marco e pesquise quem foram as pessoas envolvidas", sticker: "🔎" }, ""]
     ]),
-    T("comparacao-animais", "Comparação: vertebrados e invertebrados", "Slides de comparação lado a lado, exemplos e pergunta final.", "Aulas", "pastel", [
+    T("comparacao-animais", "Comparação: vertebrados e invertebrados", "Slides de comparação lado a lado, exemplos e pergunta final.", "Revisão", "pastel", [
       ["cover", { title: "Vertebrados e invertebrados", subtitle: "Ciências · 3º ano", sticker: "🦋" }, ""],
       ["compare", { title: "Qual é a diferença?", left: { title: "Vertebrados", bullets: ["Têm coluna vertebral", "Esqueleto interno", "Ex.: peixes, aves, mamíferos"] }, right: { title: "Invertebrados", bullets: ["Não têm coluna vertebral", "Muitos têm carapaça", "Ex.: insetos, minhocas, polvos"] } }, ""],
       ["two", { title: "Grupos de vertebrados", left: { title: "Vivem na água", bullets: ["Peixes", "Muitos anfíbios na fase jovem"] }, right: { title: "Vivem em terra", bullets: ["Répteis", "Aves", "Mamíferos"] } }, ""],
@@ -185,7 +185,7 @@
       ["quiz", { title: "A minhoca é…", options: ["Vertebrada", "Invertebrada"], answer: 1 }, "Resposta: invertebrada. Ela não tem coluna vertebral."],
       ["closing", { title: "Muito bem!", subtitle: "Agora classifique 5 animais que você conhece", sticker: "🐢" }, ""]
     ]),
-    T("quiz-sistema-solar", "Quiz em slides: Sistema Solar", "Jogo de perguntas com alternativas para projetar na sala.", "Jogos e quiz", "espaco", [
+    T("quiz-sistema-solar", "Quiz em slides: Sistema Solar", "Jogo de perguntas com alternativas para projetar na sala.", "Quiz e jogos", "espaco", [
       ["cover", { title: "Quiz do Sistema Solar", subtitle: "Prepare-se para responder!", sticker: "🪐" }, "Divida a turma em equipes e marque pontos no quadro."],
       ["quiz", { title: "Qual é o maior planeta do Sistema Solar?", options: ["Terra", "Júpiter", "Marte", "Vênus"], answer: 1 }, "Resposta: Júpiter."],
       ["quiz", { title: "Qual planeta fica mais perto do Sol?", options: ["Mercúrio", "Netuno", "Terra", "Saturno"], answer: 0 }, "Resposta: Mercúrio."],
@@ -201,14 +201,14 @@
       ["list", { title: "Ajudantes do dia", bullets: ["🌱 Regar as plantas", "📚 Organizar os livros", "🍎 Ajudar no lanche", "🧹 Arrumar a sala"] }, "Troque os nomes a cada dia."],
       ["closing", { title: "Que dia gostoso!", subtitle: "Amanhã tem mais", sticker: "🌈" }, ""]
     ]),
-    T("regras-convivencia", "Regras de convivência", "Combinados da turma, o que fazemos e o que evitamos.", "Escola e família", "retro", [
+    T("regras-convivencia", "Regras de convivência", "Combinados da turma, o que fazemos e o que evitamos.", "Reuniões e família", "retro", [
       ["cover", { title: "Regras de convivência", subtitle: "Combinados construídos pela turma", sticker: "🤝" }, ""],
       ["list", { title: "Nossos combinados", bullets: ["Respeitar colegas e funcionários", "Esperar a vez de falar", "Usar palavras gentis", "Cuidar dos espaços da escola", "Resolver conflitos conversando"] }, "Construa a lista com a turma antes de mostrar."],
       ["compare", { title: "Fazemos e evitamos", left: { title: "Fazemos", bullets: ["Ouvir com atenção", "Ajudar quem precisa", "Pedir desculpas"] }, right: { title: "Evitamos", bullets: ["Gritar", "Apelidos que machucam", "Estragar materiais"] } }, ""],
       ["quote", { quote: "Trate os outros como você gostaria de ser tratado.", author: "Regra de ouro" }, ""],
       ["closing", { title: "Combinado é combinado!", subtitle: "Assinatura da turma", sticker: "✍️" }, ""]
     ]),
-    T("seminario-energia", "Seminário dos alunos: energias renováveis", "Roteiro de seminário com sumário, comparação, conclusão e referências.", "Projetos", "lousa", [
+    T("seminario-energia", "Seminário dos alunos: energias renováveis", "Roteiro de seminário com sumário, comparação, conclusão e referências.", "Apresentação de alunos", "lousa", [
       ["cover", { title: "Energias renováveis", subtitle: "Seminário · Ana, Bruno, Carla e Davi", sticker: "⚡" }, ""],
       ["list", { title: "Sumário", bullets: ["O que é energia renovável", "Principais fontes", "Renováveis × não renováveis", "Energia no Brasil", "Conclusão"] }, ""],
       ["text", { title: "O que é energia renovável?", text: "É a energia que vem de fontes naturais que se renovam em pouco tempo, como o Sol, o vento e a água dos rios." }, ""],
@@ -218,7 +218,7 @@
       ["text", { title: "Referências", text: "Empresa de Pesquisa Energética (EPE). Balanço Energético Nacional.\nLivro didático da turma, capítulo de Energia." }, ""],
       ["closing", { title: "Perguntas?", subtitle: "Obrigado pela atenção!", sticker: "🙋" }, ""]
     ]),
-    T("dia-meio-ambiente", "Data comemorativa: Dia do Meio Ambiente", "5 de junho: por que a data existe e atitudes do dia a dia.", "Datas comemorativas", "floresta", [
+    T("dia-meio-ambiente", "Data comemorativa: Dia do Meio Ambiente", "5 de junho: por que a data existe e atitudes do dia a dia.", "Eventos e datas", "floresta", [
       ["cover", { title: "Dia Mundial do Meio Ambiente", subtitle: "5 de junho", sticker: "🌎" }, ""],
       ["text", { title: "Por que comemoramos?", text: "A data foi criada pela ONU para lembrar que todos dependemos da natureza e que cuidar dela é responsabilidade de cada pessoa, comunidade e governo." }, "A data foi definida em 1972, na Conferência de Estocolmo."],
       ["list", { title: "Atitudes que fazem diferença", bullets: ["Separar o lixo reciclável", "Fechar a torneira", "Apagar a luz ao sair", "Plantar e cuidar de árvores", "Evitar desperdício de comida"] }, ""],
@@ -265,11 +265,114 @@
       ["two", { title: "Centro-Oeste, Sudeste e Sul", left: { title: "Centro-Oeste", bullets: ["Cerrado e Pantanal", "Brasília (DF)"] }, right: { title: "Sudeste e Sul", bullets: ["Sudeste: mais populosa", "Sul: clima mais frio no inverno"] } }, ""],
       ["quiz", { title: "Em qual região fica o Pantanal?", options: ["Sul", "Norte", "Centro-Oeste", "Sudeste"], answer: 2 }, "Resposta: Centro-Oeste (MT e MS)."],
       ["closing", { title: "Atividade", subtitle: "Pinte cada região do mapa com uma cor", sticker: "🗺️" }, ""]
+    ]),
+    T("infografico-agua", "Infográfico: a água no planeta", "Números grandes, cartões com ícones e dicas de economia.", "Infográficos", "oceano", [
+      ["cover", { title: "A água no planeta", subtitle: "Infográfico · Ciências e Geografia", sticker: "🌍" }, ""],
+      ["stats", { title: "Quanta água existe?", items: [{ t: "71%", d: "da superfície da Terra é coberta por água" }, { t: "97,5%", d: "da água do planeta é salgada" }, { t: "2,5%", d: "é água doce" }] }, "Os números variam um pouco conforme a fonte; use-os como ordem de grandeza."],
+      ["cards", { title: "Onde está a água doce", items: [{ t: "Geleiras", d: "A maior parte da água doce está congelada", e: "🧊" }, { t: "Subsolo", d: "Aquíferos guardam água entre as rochas", e: "⛰️" }, { t: "Rios e lagos", d: "Só uma pequena parte fica na superfície", e: "🏞️" }] }, ""],
+      ["list", { title: "Como economizar", bullets: ["Banhos de até 5 minutos", "Torneira fechada ao escovar os dentes", "Reaproveitar a água da chuva", "Avisar sobre vazamentos"], sticker: "💧" }, ""],
+      ["closing", { title: "Cada gota conta!", subtitle: "Faça um cartaz com uma dessas dicas", sticker: "🚰" }, ""]
+    ]),
+    T("infografico-alimentacao", "Infográfico: alimentação saudável", "Grupos de alimentos em cartões, regra de ouro e comparação.", "Infográficos", "pastel", [
+      ["cover", { title: "Alimentação saudável", subtitle: "Comida de verdade no prato", sticker: "🥗" }, ""],
+      ["cards", { title: "O que não pode faltar", items: [{ t: "Frutas", d: "Vitaminas e fibras; prefira a fruta inteira", e: "🍎" }, { t: "Verduras e legumes", d: "Coloridos no prato todos os dias", e: "🥦" }, { t: "Feijão e grãos", d: "Arroz, feijão e milho dão energia", e: "🌽" }, { t: "Água", d: "Beba água ao longo do dia", e: "💧" }] }, ""],
+      ["quote", { quote: "Prefira sempre alimentos in natura ou minimamente processados a alimentos ultraprocessados.", author: "Regra de ouro do Guia Alimentar para a População Brasileira" }, ""],
+      ["compare", { title: "Comida de verdade × ultraprocessados", left: { title: "Comida de verdade", bullets: ["Frutas, legumes, ovos", "Arroz e feijão", "Feita em casa"] }, right: { title: "Ultraprocessados", bullets: ["Salgadinhos e refrigerantes", "Muito açúcar, sal e gordura", "Lista longa de ingredientes"] } }, ""],
+      ["closing", { title: "Bom apetite!", subtitle: "Monte um prato colorido no caderno", sticker: "🍽️" }, ""]
+    ]),
+    T("mapa-seres-vivos", "Mapa mental: seres vivos", "Características dos seres vivos em mapa mental e grupos em cartões.", "Mapas mentais", "floresta", [
+      ["cover", { title: "Seres vivos", subtitle: "Ciências · 2º e 3º anos", sticker: "🌱" }, ""],
+      ["mindmap", { title: "Seres vivos", items: [{ t: "Nascem" }, { t: "Crescem" }, { t: "Reproduzem-se" }, { t: "Morrem" }, { t: "Precisam de energia" }, { t: "Reagem ao ambiente" }] }, "Peça exemplos de cada característica com animais e plantas."],
+      ["cards", { title: "Grandes grupos", items: [{ t: "Animais", d: "Alimentam-se de outros seres vivos", e: "🐾" }, { t: "Plantas", d: "Produzem o próprio alimento", e: "🌳" }, { t: "Fungos", d: "Cogumelos e bolores", e: "🍄" }, { t: "Microrganismos", d: "Só vistos ao microscópio", e: "🔬" }] }, ""],
+      ["quiz", { title: "Uma pedra é um ser vivo?", options: ["Sim", "Não"], answer: 1 }, "Resposta: não. A pedra não nasce, não cresce nem se reproduz."],
+      ["closing", { title: "Muito bem!", subtitle: "Desenhe seu próprio mapa mental", sticker: "🧠" }, ""]
+    ]),
+    T("mapa-generos", "Mapa mental: gêneros textuais", "Para que servem os textos: narrar, relatar, argumentar, expor e instruir.", "Mapas mentais", "caderno", [
+      ["cover", { title: "Gêneros textuais", subtitle: "Língua Portuguesa · 5º ano", sticker: "📚" }, ""],
+      ["mindmap", { title: "Gêneros textuais", items: [{ t: "Narrar" }, { t: "Relatar" }, { t: "Argumentar" }, { t: "Expor" }, { t: "Instruir" }] }, "Cada ramo é uma intenção de quem escreve."],
+      ["cards", { title: "Exemplos de cada intenção", items: [{ t: "Narrar", d: "conto, fábula, lenda", e: "📖" }, { t: "Relatar", d: "notícia, diário, relato", e: "📰" }, { t: "Argumentar", d: "artigo de opinião, carta", e: "💬" }, { t: "Instruir", d: "receita, manual, regras", e: "📝" }] }, ""],
+      ["quiz", { title: "Uma receita de bolo serve para…", options: ["Narrar", "Instruir", "Argumentar", "Relatar"], answer: 1 }, "Resposta: instruir."],
+      ["closing", { title: "Desafio", subtitle: "Traga um texto de casa e descubra o gênero", sticker: "🔎" }, ""]
+    ]),
+    T("capa-trabalho", "Capa de trabalho escolar", "Capa, integrantes, sumário, introdução e referências.", "Capas", "minimal", [
+      ["cover", { title: "Título do trabalho", subtitle: "Nome da escola · Disciplina · Turma · Ano" }, "Troque os textos pelos dados do seu grupo."],
+      ["list", { title: "Integrantes", bullets: ["Nome do integrante 1", "Nome do integrante 2", "Nome do integrante 3", "Professor(a): nome"] }, ""],
+      ["list", { title: "Sumário", bullets: ["Introdução", "Desenvolvimento", "Conclusão", "Referências"] }, ""],
+      ["text", { title: "Introdução", text: "Apresente o tema, explique por que ele é importante e diga o que o trabalho vai mostrar." }, ""],
+      ["text", { title: "Referências", text: "SOBRENOME, Nome. Título do livro. Cidade: Editora, ano.\nNOME DO SITE. Título da página. Disponível em: endereço. Acesso em: data." }, "Modelo de referências no formato ABNT."]
+    ]),
+    T("apresentacao-grupo", "Apresentação do grupo: sistema digestório", "Integrantes, caminho do alimento, órgãos anexos e quiz.", "Apresentação de alunos", "laboratorio", [
+      ["cover", { title: "O sistema digestório", subtitle: "Trabalho em grupo · Ciências · 8º ano", sticker: "🍎" }, ""],
+      ["list", { title: "Quem apresenta", bullets: ["Ana: introdução", "Bruno: boca e esôfago", "Carla: estômago e intestinos", "Davi: conclusão e quiz"] }, ""],
+      ["timeline", { title: "O caminho do alimento", items: [{ t: "Boca", d: "Mastigação e saliva" }, { t: "Esôfago", d: "Leva o alimento ao estômago" }, { t: "Estômago", d: "Suco gástrico digere proteínas" }, { t: "Int. delgado", d: "Absorção dos nutrientes" }, { t: "Int. grosso", d: "Absorção de água" }] }, ""],
+      ["cards", { title: "Órgãos anexos", items: [{ t: "Fígado", d: "Produz a bile, que ajuda a digerir gorduras", e: "🟤" }, { t: "Pâncreas", d: "Produz o suco pancreático", e: "🧪" }, { t: "Glândulas salivares", d: "Produzem a saliva", e: "💧" }] }, ""],
+      ["quiz", { title: "Onde a maior parte dos nutrientes é absorvida?", options: ["Boca", "Intestino delgado", "Esôfago", "Intestino grosso"], answer: 1 }, "Resposta: intestino delgado."],
+      ["closing", { title: "Perguntas?", subtitle: "Obrigado pela atenção!", sticker: "🙋" }, ""]
+    ]),
+    T("conselho-classe", "Conselho de classe", "Pauta, turma em números, avanços, desafios e encaminhamentos.", "Reuniões e família", "oceano", [
+      ["cover", { title: "Conselho de classe", subtitle: "2º bimestre · Turma 7º A", sticker: "📊" }, ""],
+      ["list", { title: "Pauta", bullets: ["Visão geral da turma", "Avanços do bimestre", "Desafios", "Encaminhamentos"] }, ""],
+      ["stats", { title: "A turma em números", items: [{ t: "32", d: "estudantes" }, { t: "92%", d: "de frequência média" }, { t: "5", d: "projetos concluídos" }] }, "Substitua pelos dados reais da turma."],
+      ["two", { title: "Avanços e desafios", left: { title: "Avanços", bullets: ["Leitura mais fluente", "Participação nos projetos"] }, right: { title: "Desafios", bullets: ["Entrega das tarefas", "Frações e porcentagem"] } }, ""],
+      ["list", { title: "Encaminhamentos", bullets: ["Plantão de dúvidas semanal", "Contato com as famílias", "Reavaliação no próximo mês"] }, ""],
+      ["closing", { title: "Obrigado!", subtitle: "Próximo conselho: data a definir", sticker: "🤝" }, ""]
+    ]),
+    T("festa-junina", "Evento: festa junina da escola", "Programação em cartões, horários e combinados.", "Eventos e datas", "festa", [
+      ["cover", { title: "Arraiá da escola", subtitle: "Sábado, a partir das 14h", sticker: "🎉" }, ""],
+      ["cards", { title: "O que vai ter", items: [{ t: "Quadrilha", d: "Apresentação das turmas", e: "💃" }, { t: "Barracas", d: "Milho, pamonha e canjica", e: "🌽" }, { t: "Brincadeiras", d: "Pescaria, argola e correio elegante", e: "🎯" }] }, ""],
+      ["timeline", { title: "Programação", items: [{ t: "14h", d: "Abertura" }, { t: "15h", d: "Quadrilha" }, { t: "16h", d: "Brincadeiras" }, { t: "18h", d: "Encerramento" }] }, "Atualize os horários antes de divulgar."],
+      ["list", { title: "Combinados", bullets: ["Crianças sempre com um adulto", "Lixo no lixo", "Fogueira só cenográfica"] }, ""],
+      ["closing", { title: "Esperamos vocês!", subtitle: "Traga a família", sticker: "🎊" }, ""]
+    ]),
+    T("dia-livro-infantil", "Data: Dia Nacional do Livro Infantil", "18 de abril: Monteiro Lobato, atividades de leitura e frase para refletir.", "Eventos e datas", "kraft", [
+      ["cover", { title: "Dia Nacional do Livro Infantil", subtitle: "18 de abril", sticker: "📚" }, ""],
+      ["text", { title: "Por que 18 de abril?", text: "A data homenageia Monteiro Lobato, escritor nascido em 18 de abril de 1882, autor do Sítio do Picapau Amarelo.", sticker: "📖" }, ""],
+      ["cards", { title: "Vamos comemorar lendo", items: [{ t: "Roda de leitura", d: "Cada um lê um trecho favorito", e: "🗣️" }, { t: "Troca de livros", d: "Traga um livro e leve outro", e: "🔄" }, { t: "Reconto", d: "Conte a história do seu jeito", e: "🎭" }] }, ""],
+      ["quote", { quote: "Um país se faz com homens e livros.", author: "Monteiro Lobato" }, ""],
+      ["closing", { title: "Boa leitura!", subtitle: "Qual livro você vai indicar?", sticker: "⭐" }, ""]
+    ]),
+    T("linha-comunicacao", "Linha do tempo: meios de comunicação", "Da prensa ao smartphone, em duas linhas do tempo.", "Linha do tempo", "retro", [
+      ["cover", { title: "Os meios de comunicação", subtitle: "História e tecnologia · 6º ano", sticker: "📡" }, ""],
+      ["timeline", { title: "Do papel ao fio", items: [{ t: "c. 1450", d: "Prensa de tipos móveis de Gutenberg" }, { t: "1844", d: "Primeira linha de telégrafo de Morse" }, { t: "1876", d: "Patente do telefone" }, { t: "1896", d: "Primeiros sistemas de rádio" }] }, ""],
+      ["timeline", { title: "Das ondas à rede", items: [{ t: "1927", d: "Primeira imagem de TV eletrônica" }, { t: "1950", d: "TV chega ao Brasil (TV Tupi)" }, { t: "1969", d: "ARPANET, origem da internet" }, { t: "2007", d: "Smartphones se popularizam" }] }, ""],
+      ["two", { title: "Para pensar", left: { title: "Antes", bullets: ["Cartas levavam semanas", "Notícias pelo jornal"] }, right: { title: "Hoje", bullets: ["Mensagens em segundos", "Cuidado com notícias falsas"] } }, ""],
+      ["closing", { title: "Pesquise!", subtitle: "Pergunte a um adulto como ele se comunicava na infância", sticker: "☎️" }, ""]
+    ]),
+    T("quiz-tabuada", "Quiz da tabuada", "Perguntas de multiplicação com alternativas para jogar em equipes.", "Quiz e jogos", "giz", [
+      ["cover", { title: "Quiz da tabuada", subtitle: "Valendo pontos!", sticker: "🧮" }, "Divida a turma em equipes."],
+      ["quiz", { title: "Quanto é 7 × 8?", options: ["54", "56", "48", "63"], answer: 1 }, "Resposta: 56."],
+      ["quiz", { title: "Quanto é 6 × 9?", options: ["56", "45", "54", "63"], answer: 2 }, "Resposta: 54."],
+      ["quiz", { title: "Quanto é 9 × 9?", options: ["81", "72", "99", "89"], answer: 0 }, "Resposta: 81."],
+      ["quiz", { title: "Quanto é 8 × 5?", options: ["35", "45", "40", "48"], answer: 2 }, "Resposta: 40."],
+      ["closing", { title: "Fim do quiz!", subtitle: "Qual equipe venceu?", sticker: "🏆" }, ""]
+    ]),
+    T("revisao-verbos", "Revisão: verbos", "Conceito, tipos em cartões, tempos verbais e quiz.", "Revisão", "pastel", [
+      ["cover", { title: "Revisão: verbos", subtitle: "Língua Portuguesa · 4º ano", sticker: "✏️" }, ""],
+      ["text", { title: "O que é verbo?", text: "Palavra que indica ação, estado ou fenômeno da natureza. O verbo muda conforme o tempo, a pessoa e o número." }, ""],
+      ["cards", { title: "O verbo pode indicar", items: [{ t: "Ação", d: "correr, estudar, pintar", e: "🏃" }, { t: "Estado", d: "ser, estar, parecer", e: "😊" }, { t: "Fenômeno", d: "chover, ventar, nevar", e: "🌧️" }] }, ""],
+      ["timeline", { title: "Tempos verbais", items: [{ t: "Passado", d: "Ontem eu estudei" }, { t: "Presente", d: "Hoje eu estudo" }, { t: "Futuro", d: "Amanhã eu estudarei" }] }, ""],
+      ["quiz", { title: "Qual palavra é um verbo?", options: ["Mesa", "Bonito", "Correr", "Depressa"], answer: 2 }, "Resposta: correr."],
+      ["closing", { title: "Boa prova!", subtitle: "Escreva 3 frases com verbos no futuro", sticker: "🌟" }, ""]
+    ]),
+    T("aula-fotossintese", "Aula: fotossíntese", "O que é, ingredientes, onde acontece e o que entra e sai.", "Aulas", "floresta", [
+      ["cover", { title: "Fotossíntese", subtitle: "Ciências · 6º ano", sticker: "🌿" }, ""],
+      ["text", { title: "O que é fotossíntese?", text: "É o processo em que as plantas produzem o próprio alimento (glicose) usando luz, água e gás carbônico, e liberam oxigênio.", sticker: "☀️" }, ""],
+      ["cards", { title: "Os ingredientes", items: [{ t: "Luz", d: "Energia do Sol", e: "☀️" }, { t: "Água", d: "Absorvida pelas raízes", e: "💧" }, { t: "Gás carbônico", d: "Entra pelas folhas", e: "🌬️" }, { t: "Clorofila", d: "Pigmento verde que capta a luz", e: "🍃" }] }, ""],
+      ["image", { title: "Onde acontece", text: "Nos cloroplastos, estruturas das células das folhas que contêm clorofila.", sticker: "🔬" }, ""],
+      ["compare", { title: "O que entra e o que sai", left: { title: "Entra", bullets: ["Água", "Gás carbônico", "Luz"] }, right: { title: "Sai", bullets: ["Glicose (alimento)", "Oxigênio"] } }, ""],
+      ["closing", { title: "Plantas são fábricas de vida!", subtitle: "Experimento: planta no escuro × planta na luz", sticker: "🌱" }, ""]
+    ]),
+    T("projeto-leitura", "Projeto de leitura: leitores em ação", "Objetivos, etapas, metas em números e encerramento com sarau.", "Projetos", "girassol", [
+      ["cover", { title: "Leitores em ação", subtitle: "Projeto de leitura · 3º ao 5º ano", sticker: "📖" }, ""],
+      ["list", { title: "Objetivos", bullets: ["Criar o hábito de ler todos os dias", "Ampliar o repertório de histórias", "Desenvolver a leitura em voz alta"] }, ""],
+      ["timeline", { title: "Etapas", items: [{ t: "Semana 1", d: "Escolha dos livros" }, { t: "Semanas 2–6", d: "Leitura e diário de leitura" }, { t: "Semana 7", d: "Rodas de conversa" }, { t: "Semana 8", d: "Sarau literário" }] }, ""],
+      ["stats", { title: "Nossas metas", items: [{ t: "10", d: "livros lidos pela turma no bimestre" }, { t: "15 min", d: "de leitura por dia" }, { t: "1", d: "sarau para as famílias" }] }, ""],
+      ["closing", { title: "Vamos ler juntos?", subtitle: "Obrigado!", sticker: "📚" }, ""]
     ])
   ];
 
   /* animações de exemplo em alguns modelos: [estilo do slide inteiro ("magica" = regras automáticas), transição] */
-  const ANIMADOS = { "aula-ciclo-agua": ["elegante", "dissolve"], "quiz-sistema-solar": ["popcascata", "zoom"], "boas-vindas": ["divertido", "cover"], "rotina-turma": ["popcascata", "push"], "hora-historia": ["magica", "fade"], "feira-ciencias": ["dinamico", "slide"], "seminario-energia": ["cinema", "curtain"], "regras-convivencia": ["carimbo", "flip"] };
+  const ANIMADOS = { "aula-ciclo-agua": ["elegante", "dissolve"], "quiz-sistema-solar": ["popcascata", "zoom"], "boas-vindas": ["divertido", "cover"], "rotina-turma": ["popcascata", "push"], "infografico-agua": ["elegante", "fade"], "mapa-seres-vivos": ["popcascata", "zoom"], "festa-junina": ["divertido", "cover"], "quiz-tabuada": ["popcascata", "push"], "capa-trabalho": ["suave", "fade"], "infografico-alimentacao": ["cascata", "slide"], "hora-historia": ["magica", "fade"], "feira-ciencias": ["dinamico", "slide"], "seminario-energia": ["cinema", "curtain"], "regras-convivencia": ["carimbo", "flip"] };
   TEMPLATES.forEach((t) => { const a = ANIMADOS[t.id]; if (a) { t.anim = a[0]; t.trans = a[1]; } });
 
   AV.SLIDE_DATA = { FIGURES, STICKERS, FONTS, FONT_PAIRS, BG_SOLIDS, BG_GRADS, PATTERNS, THEMES };

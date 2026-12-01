@@ -12,7 +12,7 @@
   const G = globalThis;
   const MAX_BYTES = 25 * 1024 * 1024, MAX_BLOCKS = 500, MAX_PAGES = 300;
   const KINDS = ["apostila", "lista", "prova", "roteiro", "plano", "atividade", "projeto", "branco"];
-  const THEMES = ["Azul escolar", "Verde caderno", "Laranja giz", "Roxo ciência", "Vermelho lousa", "Grafite"];
+  const THEMES = ["Azul escolar", "Verde caderno", "Laranja giz", "Roxo ciência", "Vermelho lousa", "Grafite", "Rosa chiclete", "Azul oceano", "Terracota boho", "Mostarda retrô", "Verde oliva", "Preto e branco"];
   const CALLOUTS = ["dica", "atencao", "importante", "curiosidade", "definicao"];
   let seq = 0;
   const uid = () => "b" + Date.now().toString(36) + (seq++).toString(36) + Math.random().toString(36).slice(2, 6);

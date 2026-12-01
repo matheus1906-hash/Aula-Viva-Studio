@@ -22,17 +22,21 @@
     at: "M3 4h18M7 8h4v10H7zM14 8h4v6h-4z", am: "M3 12h18M7 6h4v12H7zM14 8h4v8h-4z", ab: "M3 20h18M7 6h4v10H7zM14 10h4v6h-4z",
     tl: "M4 6h16M4 10h10M4 14h16M4 18h10", tc: "M4 6h16M7 10h10M4 14h16M7 18h10", tr: "M4 6h16M10 10h10M4 14h16M10 18h10", tj: "M4 6h16M4 10h16M4 14h16M4 18h16",
     crop: "M6 2v16h16M2 6h16v16", shadow: "M4 4h11v11H4zM19 8v11H8", layers: "M12 3l9 5-9 5-9-5zM3 13l9 5 9-5", bg: "M3 3h18v18H3zM3 15l5-5 4 4 3-3 6 6",
-    shapes: "M4 14h7v7H4zM17.5 3l4 7h-8zM17.5 14a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7z", table: "M3 4h18v16H3zM3 10h18M3 15h18M9 4v16M15 4v16", chart: "M4 20V10M10 20V4M16 20v-7M2 20h20", anim: "M3 12h3l2.5-6 4 12 2.5-6H21", magic: "M5 19 15 9M14 4l1 2 2 1-2 1-1 2-1-2-2-1 2-1zM19 11l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z"
+    shapes: "M4 14h7v7H4zM17.5 3l4 7h-8zM17.5 14a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7z", table: "M3 4h18v16H3zM3 10h18M3 15h18M9 4v16M15 4v16", chart: "M4 20V10M10 20V4M16 20v-7M2 20h20", anim: "M3 12h3l2.5-6 4 12 2.5-6H21",
+    ia: "M12 3l1.8 4.6 4.7 1.9-4.7 1.9L12 16l-1.8-4.6L5.5 9.5l4.7-1.9zM18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z", tpl: "M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z", text: "M5 7V5h14v2M12 5v14M9 19h6",
+    img: "M4 5h16v14H4zM4 16l4.5-4.5 3.5 3.5 2.5-2.5L20 18M15.5 9.5h.01", palette: "M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.6 0-1.1-1-1.5-1-2.4 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-4-4-7.4-9-7.4zM7.5 11.5h.01M10 7.5h.01M15 7.5h.01",
+    stack: "M8 8h12v11H8zM4 5h12M4 5v11", collapse: "M15 6l-6 6 6 6", notes: "M5 4h14v16H5zM9 9h6M9 13h6M9 17h3", grid: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z", more: "M5 12h.01M12 12h.01M19 12h.01",
+    flip: "M12 3v18M8 7 4 12l4 5V7zM16 7l4 5-4 5V7z", fx: "M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z", filter: "M12 3a9 9 0 1 0 0 18V3zM12 3a9 9 0 0 1 0 18", list: "M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01", group: "M3 3h7v7H3zM14 14h7v7h-7zM10 6.5h4v4M6.5 10v4h4", magic: "M5 19 15 9M14 4l1 2 2 1-2 1-1 2-1-2-2-1 2-1zM19 11l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z"
   };
 
   /* ---------------- modelo de dados ---------------- */
-  const BASE = { x: 440, y: 260, w: 400, h: 200, rot: 0, opacity: 1, locked: false, shadow: false, link: "" };
+  const BASE = { x: 440, y: 260, w: 400, h: 200, rot: 0, opacity: 1, locked: false, shadow: false, link: "", flipX: false, flipY: false };
   const DEF = {
     text: { text: "Texto", font: "Figtree", size: 32, color: "#1F2A26", bold: false, italic: false, underline: false, align: "left", lh: 1.25, ls: 0, fill: "", pad: 0, radius: 0 },
     shape: { shape: "rect", fill: "#0B6E5F", stroke: "", sw: 0, radius: 0 },
     sticker: { emoji: "⭐" },
     figure: { fig: "estrela", fill: "" },
-    image: { src: "", iw: 0, ih: 0, zoom: 1, cx: 0.5, cy: 0.5, radius: 0, stroke: "", sw: 0, alt: "" },
+    image: { src: "", iw: 0, ih: 0, zoom: 1, cx: 0.5, cy: 0.5, radius: 0, stroke: "", sw: 0, alt: "", fb: 100, fc: 100, fs: 100, fbl: 0, fg: 0, fsp: 0 },
     table: { rows: [["Coluna 1", "Coluna 2"], ["", ""]], size: 22, color: "#1F2A26", head: "#0B6E5F", headInk: "#FFFFFF", fill: "#FFFFFF", stroke: "#C7D1CA", font: "Figtree" },
     chart: { chart: "bar", data: [{ label: "A", value: 4 }, { label: "B", value: 7 }, { label: "C", value: 5 }], colors: ["#0B6E5F", "#FF6A3D", "#FFB020", "#2F6FED", "#C2387E", "#4D8A12"], color: "#1F2A26", font: "Figtree", size: 20 }
   };
@@ -51,6 +55,7 @@
     o.id = typeof e.id === "string" && /^[\w-]{1,40}$/.test(e.id) ? e.id : AV.uid();
     if (typeof e.role === "string" && /^\w{1,12}$/.test(e.role)) o.role = e.role;
     const an = cleanAnim(e.anim, o.type); if (an) o.anim = an;
+    if (typeof e.group === "string" && /^[\w-]{1,40}$/.test(e.group)) o.group = e.group;
     COLOR_KEYS.forEach((k) => { if (k in o && o[k] && !isHex(o[k])) o[k] = k === "fill" || k === "stroke" ? "" : DEF[o.type][k] || "#000000"; });
     o.x = clamp(o.x, -2000, 3000); o.y = clamp(o.y, -2000, 3000); o.w = clamp(o.w, 4, 4000); o.h = clamp(o.h, 2, 4000);
     o.rot = clamp(o.rot, -360, 360); o.opacity = clamp(o.opacity, 0.05, 1); o.link = /^https?:/i.test(o.link) ? AV.safeUrl(o.link) : "";
@@ -58,7 +63,7 @@
     if (o.type === "shape" && !SHAPES.some((s) => s[0] === o.shape)) o.shape = "rect";
     if (o.type === "figure" && !DATA().FIGURES.some((f) => f.id === o.fig)) o.fig = "estrela";
     if (o.type === "sticker") o.emoji = str(o.emoji, 16) || "⭐";
-    if (o.type === "image") { o.src = okSrc(o.src); o.zoom = clamp(o.zoom, 1, 6); o.cx = clamp(o.cx, 0, 1); o.cy = clamp(o.cy, 0, 1); }
+    if (o.type === "image") { o.fb = clamp(o.fb, 0, 200); o.fc = clamp(o.fc, 0, 200); o.fs = clamp(o.fs, 0, 300); o.fbl = clamp(o.fbl, 0, 20); o.fg = clamp(o.fg, 0, 100); o.fsp = clamp(o.fsp, 0, 100); o.src = okSrc(o.src); o.zoom = clamp(o.zoom, 1, 6); o.cx = clamp(o.cx, 0, 1); o.cy = clamp(o.cy, 0, 1); }
     if (o.type === "table") {
       const rows = Array.isArray(e.rows) ? e.rows.slice(0, 14).map((r) => (Array.isArray(r) ? r.slice(0, 8).map((c) => str(c, 300)) : [])) : DEF.table.rows;
       const cols = Math.max(1, ...rows.map((r) => r.length)); o.rows = rows.length ? rows.map((r) => r.concat(Array(cols - r.length).fill(""))) : AV.clone(DEF.table.rows);
@@ -181,8 +186,15 @@
     const iw = e.iw || e.w, ih = e.ih || e.h, s0 = Math.max(e.w / iw, e.h / ih), dw = iw * s0 * e.zoom, dh = ih * s0 * e.zoom;
     return { dw, dh, left: (e.w - dw) * e.cx, top: (e.h - dh) * e.cy };
   }
+  const flipCss = (e) => (e.flipX || e.flipY ? " scale(" + (e.flipX ? -1 : 1) + "," + (e.flipY ? -1 : 1) + ")" : "");
+  /* filtros de imagem (CSS e canvas usam a mesma sintaxe); k escala o desfoque no canvas */
+  function imgFilter(e, k) {
+    const f = []; if (e.fb !== 100) f.push("brightness(" + e.fb + "%)"); if (e.fc !== 100) f.push("contrast(" + e.fc + "%)"); if (e.fs !== 100) f.push("saturate(" + e.fs + "%)");
+    if (e.fbl) f.push("blur(" + (e.fbl * (k || 1)).toFixed(1) + "px)"); if (e.fg) f.push("grayscale(" + e.fg + "%)"); if (e.fsp) f.push("sepia(" + e.fsp + "%)");
+    return f.join(" ");
+  }
   function place(d, e, sel) {
-    const st = d.style; st.left = e.x + "px"; st.top = e.y + "px"; st.width = e.w + "px"; st.height = e.h + "px"; st.transform = e.rot ? "rotate(" + e.rot + "deg)" : "";
+    const st = d.style; st.left = e.x + "px"; st.top = e.y + "px"; st.width = e.w + "px"; st.height = e.h + "px"; st.transform = ((e.rot ? "rotate(" + e.rot + "deg)" : "") + (sel ? "" : flipCss(e))).trim();
     if (!sel) { st.opacity = e.opacity < 1 ? String(e.opacity) : ""; st.filter = e.shadow ? "drop-shadow(0 10px 14px rgba(0,0,0,.28))" : ""; }
   }
   function textNode(e) {
@@ -204,10 +216,10 @@
     else if (e.type === "image") {
       if (e.src) {
         const g = imgGeom(e), box = h("div", { class: "sl-imgbox" }), im = h("img", { src: e.src, alt: e.alt || "", draggable: "false" });
-        Object.assign(im.style, { width: g.dw + "px", height: g.dh + "px", left: g.left + "px", top: g.top + "px" });
+        Object.assign(im.style, { width: g.dw + "px", height: g.dh + "px", left: g.left + "px", top: g.top + "px", filter: imgFilter(e) });
         box.style.borderRadius = e.radius + "px"; box.appendChild(im); d.appendChild(box);
         if (e.stroke && e.sw) { const b = h("div", { class: "sl-imgborder" }); Object.assign(b.style, { border: e.sw + "px solid " + e.stroke, borderRadius: e.radius + "px" }); d.appendChild(b); }
-      } else d.appendChild(h("div", { class: "sl-ph", style: { borderRadius: e.radius + "px" } }, h("span", null, AV.t("Imagem: clique duas vezes para escolher"))));
+      } else { const ic = svg("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }); ic.appendChild(svg("path", { d: "M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9.5h.01", "stroke-linecap": "round", "stroke-linejoin": "round" })); d.appendChild(h("div", { class: "sl-ph", style: { borderRadius: e.radius + "px" } }, ic, h("span", null, AV.t("Arraste uma imagem ou clique duas vezes")))); }
     } else if (e.type === "table") {
       const t = h("table", { class: "sl-table" }); Object.assign(t.style, { fontFamily: fontCss(e.font), fontSize: e.size + "px", color: e.color });
       e.rows.forEach((r, ri) => { const tr = h("tr", { style: { height: 100 / e.rows.length + "%" } }); r.forEach((c) => { const td = h(ri ? "td" : "th", null, c); Object.assign(td.style, { borderColor: e.stroke || "transparent", background: ri ? (e.fill || "transparent") : e.head, color: ri ? e.color : e.headInk }); tr.appendChild(td); }); t.appendChild(tr); });
@@ -247,6 +259,16 @@
       if (miniRO) miniRO.observe(wrap);
     }
     return wrap;
+  }
+
+  /* miniaturas preguiçosas: só desenha quando aparece na tela */
+  let lazyIO = null;
+  function lazy(w, make, bg) {
+    const box = h("div", { class: "sl-lazy", "aria-hidden": "true", style: { width: w + "px", height: (w * 9) / 16 + "px", background: bg || "#E5E7EB" } });
+    box.__make = make;
+    if (!("IntersectionObserver" in window)) { box.appendChild(make()); return box; }
+    if (!lazyIO) lazyIO = new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting && en.target.__make) { lazyIO.unobserve(en.target); const m = en.target.__make; en.target.__make = null; en.target.appendChild(m()); } }), { rootMargin: "300px" });
+    lazyIO.observe(box); return box;
   }
 
   /* ---------------- renderizador canvas (PDF, PNG e imagens do PPTX) ---------------- */
@@ -297,6 +319,7 @@
     ctx.globalAlpha = e.opacity * (st ? st.a : 1);
     ctx.translate(e.x + e.w / 2 + (st ? st.x : 0), e.y + e.h / 2 + (st ? st.y : 0)); const rr = e.rot + (st ? st.r : 0); if (rr) ctx.rotate(rr * Math.PI / 180);
     if (st && (st.s !== 1 || st.sx !== 1)) ctx.scale(Math.max(0.001, st.s * st.sx), Math.max(0.001, st.s));
+    if (e.flipX || e.flipY) ctx.scale(e.flipX ? -1 : 1, e.flipY ? -1 : 1);
     ctx.translate(-e.w / 2, -e.h / 2);
     if (st && st.blur > 0.2) ctx.filter = "blur(" + (st.blur * k).toFixed(1) + "px)";
     if (st && st.clip) { const f = clamp(st.clip.f, 0, 1), d = st.clip.from; ctx.beginPath(); if (d === "right") ctx.rect(e.w * (1 - f) - 2, -4000, e.w * f + 4004, 8000 + e.h); else if (d === "top") ctx.rect(-4000, -4000, 8000 + e.w, 4000 + e.h * f); else if (d === "bottom") ctx.rect(-4000, e.h * (1 - f), 8000 + e.w, 4000 + e.h * f); else ctx.rect(-4000, -4000, 4000 + e.w * f, 8000 + e.h); ctx.clip(); }
@@ -344,7 +367,7 @@
       if (im) {
         const clip = new Path2D(rrect(0, 0, e.w, e.h, e.radius));
         if (e.shadow) { ctx.fillStyle = "#000"; ctx.fill(clip); noShadow(ctx); }
-        ctx.save(); ctx.clip(clip); const g = imgGeom(Object.assign({}, e, { iw: e.iw || im.naturalWidth, ih: e.ih || im.naturalHeight })); ctx.drawImage(im, g.left, g.top, g.dw, g.dh); ctx.restore();
+        ctx.save(); ctx.clip(clip); const fi = imgFilter(e, k); if (fi) ctx.filter = (ctx.filter && ctx.filter !== "none" ? ctx.filter + " " : "") + fi; const g = imgGeom(Object.assign({}, e, { iw: e.iw || im.naturalWidth, ih: e.ih || im.naturalHeight })); ctx.drawImage(im, g.left, g.top, g.dw, g.dh); ctx.restore();
         if (e.stroke && e.sw) { ctx.strokeStyle = e.stroke; ctx.lineWidth = e.sw; ctx.stroke(new Path2D(rrect(e.sw / 2, e.sw / 2, e.w - e.sw, e.h - e.sw, Math.max(0, e.radius - e.sw / 2)))); }
       }
     } else if (e.type === "table") {
@@ -485,7 +508,7 @@
     const tr = []; if (S.x || S.y) tr.push("translate(" + S.x.toFixed(1) + "px," + S.y.toFixed(1) + "px)");
     const r = e.rot + S.r; if (r) tr.push("rotate(" + r.toFixed(2) + "deg)");
     if (S.s !== 1 || S.sx !== 1) tr.push("scale(" + Math.max(0.001, S.s * S.sx).toFixed(4) + "," + Math.max(0.001, S.s).toFixed(4) + ")");
-    st.transform = tr.join(" ");
+    st.transform = tr.join(" ") + flipCss(e);
     const fl = []; if (S.blur > 0.2) fl.push("blur(" + S.blur.toFixed(1) + "px)"); if (e.shadow) fl.push("drop-shadow(0 10px 14px rgba(0,0,0,.28))"); if (S.glow > 0.5) fl.push("drop-shadow(0 0 " + S.glow.toFixed(1) + "px " + (e.color || e.fill || "#FFFFFF") + ")");
     st.filter = fl.join(" ");
     if (S.clip) { const q = ((1 - clamp(S.clip.f, 0, 1)) * 100).toFixed(2) + "%"; st.clipPath = { right: "inset(0 0 0 " + q + ")", top: "inset(0 0 " + q + " 0)", bottom: "inset(" + q + " 0 0 0)" }[S.clip.from] || "inset(0 " + q + " 0 0)"; } else st.clipPath = "";
@@ -725,118 +748,203 @@
   AV.DeckStore = DeckStore;
 
   /* ---------------- construtor de layouts ---------------- */
-  const LAYOUTS = [["cover", "Capa"], ["section", "Seção"], ["text", "Título e texto"], ["list", "Lista"], ["two", "Duas colunas"], ["image", "Imagem e texto"], ["quote", "Citação"], ["compare", "Comparação"], ["timeline", "Linha do tempo"], ["quiz", "Pergunta (quiz)"], ["closing", "Encerramento"]];
+  const LAYOUTS = [["cover", "Capa"], ["section", "Seção"], ["text", "Título e texto"], ["list", "Lista em destaque"], ["two", "Duas colunas"], ["image", "Imagem e texto"], ["quote", "Citação"], ["compare", "Comparação"], ["timeline", "Linha do tempo"], ["stats", "Números (infográfico)"], ["cards", "Cartões (infográfico)"], ["mindmap", "Mapa mental"], ["quiz", "Pergunta (quiz)"], ["closing", "Encerramento"]];
   const COVERISH = ["cover", "section", "closing"];
   const bl = (arr) => (arr || []).filter((x) => x != null && String(x).trim()).map((b) => "• " + String(b).replace(/^\s*[•\-*]\s*/, "")).join("\n");
+  function mixHex(a, b, t) {
+    if (!isHex(a) || !isHex(b)) return a || b || "#888888";
+    const A = parseInt(a.slice(1), 16), B = parseInt(b.slice(1), 16), m = (s) => Math.round(((A >> s) & 255) * (1 - t) + ((B >> s) & 255) * t);
+    return "#" + ((1 << 24) + (m(16) << 16) + (m(8) << 8) + m(0)).toString(16).slice(1).toUpperCase();
+  }
+  const bgBase = (b) => (b.type === "grad" ? b.c1 : b.color || "#FFFFFF");
+  /* enfeites do estilo: discretos nos slides de conteúdo, mais presentes nas capas */
   function deco(els, th, layout) {
     const cov = COVERISH.includes(layout);
     const S = (shape, x, y, w, hh, fill, o) => { const e = mk("shape", Object.assign({ shape, x, y, w, h: hh, fill }, o || {})); e.role = "deco"; els.push(e); };
     switch (th.deco) {
-      case "band": if (cov) { S("rect", 0, 640, 1280, 80, th.accent2); S("rect", 0, 624, 1280, 16, "#FFFFFF", { opacity: 0.3 }); } else S("rect", 0, 0, 16, 720, th.accent); break;
-      case "circles": if (cov) { S("circle", 900, -170, 540, 540, "#FFFFFF", { opacity: 0.2 }); S("circle", -140, 470, 380, 380, "#FFFFFF", { opacity: 0.16 }); } else S("circle", 1110, -90, 260, 260, th.accent2, { opacity: 0.12 }); break;
-      case "bubbles": if (cov) { [[980, 80, 160], [1120, 300, 90], [1040, 520, 120], [60, 560, 70]].forEach((c) => S("circle", c[0], c[1], c[2], c[2], "#FFFFFF", { opacity: 0.12 })); } else { S("circle", 1150, 600, 90, 90, th.accent, { opacity: 0.1 }); S("circle", 1210, 560, 40, 40, th.accent, { opacity: 0.14 }); } break;
-      case "corner": if (cov) S("circle", 1040, -240, 480, 480, th.accent2, { opacity: 0.85 }); else S("rect", 0, 696, 1280, 24, th.accent, { opacity: 0.9 }); break;
-      case "line": if (cov) S("rect", 100, 190, 120, 8, th.accent); else S("rect", 80, 152, 90, 6, th.accent); break;
-      case "frame": S("rect", 26, 26, 1228, 668, "", { stroke: cov ? th.coverInk : th.accent, sw: 3, opacity: 0.55 }); break;
-      case "chalk": S("rect", 0, 0, 1280, 720, "", { stroke: "#8B5E3C", sw: 26 }); if (cov) S("rect", 200, 690, 880, 14, "#A9774D"); break;
-      case "stars": [[1100, 80, 34], [1180, 210, 20], [980, 150, 16], [70, 600, 24], [1200, 620, 28]].slice(0, cov ? 5 : 2).forEach((c) => S("star", c[0], c[1], c[2], c[2], th.accent, { opacity: 0.85 })); break;
-      case "blobs": if (cov) { S("circle", 960, -120, 440, 440, "#FFFFFF", { opacity: 0.4 }); S("circle", -100, 500, 320, 320, "#FFFFFF", { opacity: 0.35 }); } else S("circle", -90, 580, 240, 240, th.accent2, { opacity: 0.12 }); break;
-      case "confetti": [[60, 60, "rect", 0.4], [1180, 90, "circle", 0], [1120, 620, "triangle", 0.5], [90, 610, "star", 0], [640, 30, "circle", 0], [1220, 360, "rect", 1.2]].slice(0, cov ? 6 : 3).forEach((c, i) => S(c[2], c[0], c[1], 36, c[2] === "rect" ? 16 : 36, [th.accent, th.accent2, "#FFC83D"][i % 3], { rot: c[3] * 57, opacity: cov ? 0.9 : 0.75 })); break;
-      case "stripes": if (cov) { S("rect", 0, 600, 1280, 22, th.accent2); S("rect", 0, 634, 1280, 22, "#FFFFFF", { opacity: 0.5 }); S("rect", 0, 668, 1280, 22, th.accent2, { opacity: 0.6 }); } else { S("rect", 0, 0, 1280, 10, th.accent); S("rect", 0, 14, 1280, 6, th.accent2); } break;
-      case "hex": if (cov) { [[1000, 60, 200], [1120, 260, 140], [950, 420, 120]].forEach((c) => S("hexagon", c[0], c[1], c[2], c[2] * 0.87, "", { stroke: "#FFFFFF", sw: 4, opacity: 0.3 })); } else S("hexagon", 1140, 30, 110, 96, "", { stroke: th.accent, sw: 4, opacity: 0.25 }); break;
+      case "band": if (cov) { S("rect", 0, 660, 1280, 60, th.accent2); S("rect", 0, 648, 1280, 12, "#FFFFFF", { opacity: 0.25 }); } else S("rect", 0, 0, 14, 720, th.accent); break;
+      case "circles": if (cov) { S("circle", 920, -190, 560, 560, "#FFFFFF", { opacity: 0.16 }); S("circle", -160, 480, 400, 400, "#FFFFFF", { opacity: 0.12 }); } else S("circle", 1130, -110, 260, 260, th.accent2, { opacity: 0.1 }); break;
+      case "bubbles": if (cov) { [[1000, 70, 150], [1130, 290, 84], [1050, 500, 118], [70, 590, 64]].forEach((c) => S("circle", c[0], c[1], c[2], c[2], "#FFFFFF", { opacity: 0.1 })); } else { S("circle", 1160, 610, 84, 84, th.accent, { opacity: 0.09 }); S("circle", 1220, 570, 36, 36, th.accent, { opacity: 0.14 }); } break;
+      case "corner": if (cov) S("circle", 1060, -250, 480, 480, th.accent2, { opacity: 0.8 }); else S("rect", 0, 704, 1280, 16, th.accent, { opacity: 0.9 }); break;
+      case "line": if (!cov) break; S("rect", 88, 180, 96, 6, th.accent); break;
+      case "frame": S("rect", 28, 28, 1224, 664, "", { stroke: cov ? th.coverInk : th.accent, sw: 2, opacity: 0.45 }); break;
+      case "chalk": S("rect", 0, 0, 1280, 720, "", { stroke: "#7A5236", sw: 24 }); if (cov) S("round", 220, 694, 840, 12, "#9C6E49", { radius: 6 }); break;
+      case "stars": [[1110, 70, 30], [1190, 200, 18], [990, 140, 14], [80, 610, 22], [1210, 630, 26]].slice(0, cov ? 5 : 2).forEach((c) => S("star", c[0], c[1], c[2], c[2], th.accent, { opacity: 0.85 })); break;
+      case "blobs": if (cov) { S("circle", 980, -140, 440, 440, "#FFFFFF", { opacity: 0.35 }); S("circle", -110, 520, 320, 320, "#FFFFFF", { opacity: 0.3 }); } else S("circle", -100, 600, 230, 230, th.accent2, { opacity: 0.1 }); break;
+      case "confetti": [[64, 56, "round", 0.4], [1190, 84, "circle", 0], [1130, 630, "triangle", 0.5], [96, 620, "star", 0], [660, 26, "circle", 0], [1226, 372, "round", 1.2]].slice(0, cov ? 6 : 3).forEach((c, i) => S(c[2], c[0], c[1], c[2] === "round" ? 40 : 30, c[2] === "round" ? 14 : 30, [th.accent, th.accent2, "#F6B93B"][i % 3], { rot: c[3] * 57, opacity: cov ? 0.9 : 0.7, radius: 7 })); break;
+      case "stripes": if (cov) { S("rect", 0, 610, 1280, 18, th.accent2); S("rect", 0, 640, 1280, 18, "#FFFFFF", { opacity: 0.45 }); S("rect", 0, 670, 1280, 18, th.accent2, { opacity: 0.6 }); } else { S("rect", 0, 0, 1280, 8, th.accent); S("rect", 0, 12, 1280, 4, th.accent2); } break;
+      case "hex": if (cov) { [[1010, 60, 190], [1130, 260, 130], [960, 420, 112]].forEach((c) => S("hexagon", c[0], c[1], c[2], c[2] * 0.87, "", { stroke: "#FFFFFF", sw: 3, opacity: 0.28 })); } else S("hexagon", 1150, 34, 96, 84, "", { stroke: th.accent, sw: 3, opacity: 0.22 }); break;
     }
   }
   const T = (text, x, y, w, hh, o) => mk("text", Object.assign({ text: str(text), x, y, w, h: hh }, o));
   function build(layout, c, th, notes) {
     th = typeof th === "string" ? theme(th) : th; c = c || {};
     const els = [], add = (e, role) => { e.role = role; els.push(e); return e; };
-    const ttl = (text, o) => add(T(text, 80, 56, 1120, 92, Object.assign({ font: th.fontT, size: 50, bold: true, color: th.ink, lh: 1.1 }, o)), "title");
-    const body = (text, x, y, w, hh, role, o) => add(T(text, x, y, w, hh, Object.assign({ font: th.fontB, size: 28, color: th.ink, lh: 1.4 }, o)), role || "body");
-    const sticker = (x, y, s, rot) => { if (c.sticker) add(mk("sticker", { emoji: str(c.sticker, 16), x, y, w: s, h: s, rot: rot || 0 }), "sticker"); };
-    const L = LAYOUTS.some((l) => l[0] === layout) ? layout : "text";
-    deco(els, th, L);
+    const soft = th.soft || mixHex(th.accent, bgBase(th.bg), 0.86), line = mixHex(th.ink, bgBase(th.bg), 0.84), onAcc = inkOn(th.accent), onAcc2 = inkOn(th.accent2);
+    const S = (shape, x, y, w, hh, o, role) => add(mk("shape", Object.assign({ shape, x, y, w, h: hh }, o)), role || "deco");
+    const head = (text, o) => { const t = add(T(text, 88, 60, 1104, 80, Object.assign({ font: th.fontT, size: 46, bold: true, color: th.ink, lh: 1.1 }, o)), "title"); if (!o || o.bar !== false) S("round", t.x, 150, 64, 7, { fill: th.accent, radius: 4 }); return t; };
+    const body = (text, x, y, w, hh, role, o) => add(T(text, x, y, w, hh, Object.assign({ font: th.fontB, size: 28, color: th.ink, lh: 1.45 }, o)), role || "body");
+    const sticker = (x, y, s, rot, role) => { if (c.sticker) add(mk("sticker", { emoji: str(c.sticker, 16), x, y, w: s, h: s, rot: rot || 0 }), role || "sticker"); };
+    const card = (x, y, w, hh, o) => S("round", x, y, w, hh, Object.assign({ fill: th.card, radius: 26, stroke: line, sw: 2 }, o), "card");
+    const L = LAYOUTS.some((l) => l[0] === layout) ? layout : "text", cv = th.cv || "left";
     const left = c.left || {}, right = c.right || {};
+    if (!(COVERISH.includes(L) && cv === "split")) deco(els, th, L);
+    const items = (n, d) => (c.items && c.items.length ? c.items : d).slice(0, n);
     switch (L) {
-      case "cover":
-        add(T(c.title || "Título da apresentação", 100, 220, c.sticker ? 840 : 1080, 190, { font: th.fontT, size: 76, bold: true, color: th.coverInk, lh: 1.05 }), "title");
-        add(T(c.subtitle || "", 100, 430, c.sticker ? 840 : 1080, 70, { font: th.fontB, size: 30, color: th.coverInk }), "subtitle");
-        sticker(980, 230, 220, 8); break;
+      case "cover": case "closing": {
+        const isC = L === "cover", t = c.title || (isC ? "Título da apresentação" : "Obrigado!");
+        if (cv === "split") {
+          S("rect", 780, 0, 500, 720, { fill: th.accent2 });
+          S("circle", 860, 190, 340, 340, { fill: "#FFFFFF", opacity: 0.92 });
+          if (c.sticker) sticker(925, 255, 210, isC ? 6 : -6); else S("star", 960, 290, 140, 140, { fill: th.accent2, opacity: 0.85 });
+          S("round", 88, isC ? 214 : 250, 72, 7, { fill: th.accent2, radius: 4 });
+          add(T(t, 88, isC ? 244 : 280, 640, 200, { font: th.fontT, size: isC ? 70 : 76, bold: true, color: th.coverInk, lh: 1.04 }), "title");
+          add(T(c.subtitle || "", 88, isC ? 470 : 470, 640, 80, { font: th.fontB, size: 28, color: th.coverInk, lh: 1.3, opacity: 0.92 }), "subtitle");
+        } else if (cv === "center" || !isC) {
+          sticker(570, 82, 140, isC ? 0 : -4);
+          add(T(t, 140, 248, 1000, 160, { font: th.fontT, size: isC ? 74 : 80, bold: true, color: th.coverInk, align: "center", lh: 1.05 }), "title");
+          S("round", 604, 424, 72, 6, { fill: th.accent2, radius: 3 });
+          add(T(c.subtitle || "", 160, 452, 960, 80, { font: th.fontB, size: 28, color: th.coverInk, align: "center", lh: 1.3, opacity: 0.92 }), "subtitle");
+        } else {
+          if (c.sticker) { S("circle", 900, 150, 330, 330, { fill: "#FFFFFF", opacity: 0.16 }); sticker(960, 210, 210, 8); }
+          add(T(t, 100, 210, c.sticker ? 780 : 1080, 200, { font: th.fontT, size: 76, bold: true, color: th.coverInk, lh: 1.04 }), "title");
+          add(T(c.subtitle || "", 100, 440, c.sticker ? 780 : 1080, 70, { font: th.fontB, size: 30, color: th.coverInk, lh: 1.3, opacity: 0.92 }), "subtitle");
+        }
+        break;
+      }
       case "section":
-        add(T(c.title || "Nova seção", 140, 250, 1000, 140, { font: th.fontT, size: 66, bold: true, color: th.coverInk, align: "center", lh: 1.08 }), "title");
-        add(T(c.subtitle || "", 140, 410, 1000, 60, { font: th.fontB, size: 28, color: th.coverInk, align: "center" }), "subtitle");
-        sticker(580, 90, 120); break;
-      case "text":
-        ttl(c.title || "Título do slide"); body(c.text || bl(c.bullets) || "Clique duas vezes para escrever.", 80, 186, c.sticker ? 960 : 1120, 460); sticker(1080, 540, 130, -6); break;
+        add(T(c.kicker || "Parte", 140, 196, 1000, 40, { font: th.fontB, size: 22, bold: true, ls: 4, color: th.coverInk, align: "center", opacity: 0.8 }), "kicker");
+        add(T(c.title || "Nova seção", 140, 250, 1000, 150, { font: th.fontT, size: 70, bold: true, color: th.coverInk, align: "center", lh: 1.05 }), "title");
+        add(T(c.subtitle || "", 160, 430, 960, 70, { font: th.fontB, size: 28, color: th.coverInk, align: "center", opacity: 0.9 }), "subtitle");
+        break;
+      case "text": {
+        const side = !!c.sticker;
+        head(c.title || "Título do slide");
+        body(c.text || bl(c.bullets) || "Clique duas vezes para escrever.", 88, 196, side ? 690 : 1104, 450, "body", { size: 29, lh: 1.5 });
+        if (side) { card(850, 196, 342, 420, { fill: soft, stroke: "", sw: 0, radius: 32 }); sticker(926, 300, 190, -4); }
+        break;
+      }
       case "list":
-        ttl(c.title || "Tópicos"); body(bl(c.bullets) || "• Primeiro item\n• Segundo item\n• Terceiro item", 80, 186, c.sticker ? 960 : 1100, 480, "body", { size: 30, lh: 1.55 }); sticker(1080, 540, 130, -6); break;
+        S("rect", 0, 0, 440, 720, { fill: th.accent });
+        S("circle", 300, 540, 260, 260, { fill: "#FFFFFF", opacity: 0.1 });
+        add(T(c.title || "Tópicos", 64, 200, 330, 300, { font: th.fontT, size: 46, bold: true, color: onAcc, lh: 1.1 }), "title");
+        S("round", 64, 168, 56, 7, { fill: onAcc, radius: 4, opacity: 0.85 });
+        body(bl(c.bullets) || "• Primeiro item\n• Segundo item\n• Terceiro item", 520, 130, 680, 470, "body", { size: 30, lh: 1.7 });
+        sticker(70, 560, 110, -6);
+        break;
       case "two":
-        ttl(c.title || "Duas colunas");
-        add(T(left.title || "Coluna 1", 80, 190, 540, 50, { font: th.fontT, size: 32, bold: true, color: th.accent }), "h1");
-        body(bl(left.bullets) || left.text || "", 80, 252, 540, 400, "b1", { size: 26 });
-        add(T(right.title || "Coluna 2", 660, 190, 540, 50, { font: th.fontT, size: 32, bold: true, color: th.accent }), "h2");
-        body(bl(right.bullets) || right.text || "", 660, 252, 540, 400, "b2", { size: 26 }); break;
+        head(c.title || "Duas colunas");
+        card(88, 196, 532, 450); card(660, 196, 532, 450);
+        S("round", 88, 196, 532, 10, { fill: th.accent, radius: 5 }); S("round", 660, 196, 532, 10, { fill: th.accent2, radius: 5 });
+        add(T(left.title || "Coluna 1", 124, 232, 460, 50, { font: th.fontT, size: 32, bold: true, color: th.accent }), "h1");
+        body(bl(left.bullets) || left.text || "", 124, 296, 460, 330, "b1", { size: 26 });
+        add(T(right.title || "Coluna 2", 696, 232, 460, 50, { font: th.fontT, size: 32, bold: true, color: th.accent2 }), "h2");
+        body(bl(right.bullets) || right.text || "", 696, 296, 460, 330, "b2", { size: 26 });
+        break;
       case "image": {
-        ttl(c.title || "Imagem e texto", { x: 80, y: 70, w: 540, h: 130, size: 44 });
-        body(c.text || bl(c.bullets) || "", 80, 222, 540, 420, "body", { size: 26 });
         const im = c.image && okSrc(c.image.src) ? c.image : null;
-        if (im) { add(mk("image", { src: im.src, iw: im.iw || 0, ih: im.ih || 0, x: 680, y: 70, w: 520, h: 520, radius: 24, alt: str(im.caption || c.imageQuery || c.title, 200) }), "img"); add(T(im.credit || "", 680, 600, 520, 60, { font: th.fontB, size: 14, color: th.muted, lh: 1.3 }), "credit"); }
-        else if (c.sticker) { add(mk("shape", { shape: "round", x: 680, y: 90, w: 520, h: 520, fill: th.card, radius: 40, stroke: th.accent, sw: 3 }), "card"); sticker(790, 200, 300); }
-        else add(mk("image", { x: 680, y: 90, w: 520, h: 520, radius: 24 }), "img");
+        add(T(c.title || "Imagem e texto", 88, 120, 500, 170, { font: th.fontT, size: 46, bold: true, color: th.ink, lh: 1.1 }), "title");
+        S("round", 88, 300, 64, 7, { fill: th.accent, radius: 4 });
+        body(c.text || bl(c.bullets) || "", 88, 336, 500, 300, "body", { size: 26 });
+        if (im) { add(mk("image", { src: im.src, iw: im.iw || 0, ih: im.ih || 0, x: 660, y: 0, w: 620, h: 720, alt: str(im.caption || c.imageQuery || c.title, 200) }), "img"); add(T(im.credit || "", 88, 670, 540, 30, { font: th.fontB, size: 13, color: th.muted, lh: 1.25 }), "credit"); }
+        else if (c.sticker) { S("rect", 660, 0, 620, 720, { fill: soft }, "card"); S("circle", 790, 180, 360, 360, { fill: "#FFFFFF", opacity: 0.7 }); sticker(860, 250, 220); }
+        else add(mk("image", { x: 660, y: 0, w: 620, h: 720 }), "img");
         break;
       }
       case "quote":
-        add(T("“", 110, 40, 200, 200, { font: "Georgia", size: 220, color: th.accent, lh: 1 }), "qmark");
-        add(T(c.quote || c.text || "Escreva aqui uma frase marcante.", 160, 210, 960, 260, { font: th.fontT, size: 46, italic: true, align: "center", color: th.ink, lh: 1.25 }), "quote");
-        add(T(c.author ? "— " + c.author : "", 160, 500, 960, 50, { font: th.fontB, size: 26, align: "center", color: th.muted }), "author"); break;
+        S("round", 88, 92, 1104, 536, { fill: soft, radius: 36 });
+        add(T("“", 140, 70, 200, 200, { font: "Georgia", size: 220, color: th.accent, lh: 1 }), "qmark");
+        add(T(c.quote || c.text || "Escreva aqui uma frase marcante.", 180, 220, 920, 240, { font: th.fontT, size: 46, italic: true, align: "center", color: th.ink, lh: 1.25 }), "quote");
+        add(T(c.author ? "— " + c.author : "", 180, 500, 920, 50, { font: th.fontB, size: 26, bold: true, align: "center", color: th.accent }), "author");
+        break;
       case "compare":
-        ttl(c.title || "Comparação");
-        add(mk("shape", { shape: "round", x: 80, y: 180, w: 520, h: 470, fill: th.card, radius: 28, stroke: th.accent, sw: 3 }), "card");
-        add(mk("shape", { shape: "round", x: 680, y: 180, w: 520, h: 470, fill: th.card, radius: 28, stroke: th.accent2, sw: 3 }), "card");
-        add(T(left.title || "Lado A", 112, 206, 456, 50, { font: th.fontT, size: 32, bold: true, color: th.accent }), "h1");
-        body(bl(left.bullets) || "", 112, 270, 456, 360, "b1", { size: 25, color: th.ink });
-        add(T(right.title || "Lado B", 712, 206, 456, 50, { font: th.fontT, size: 32, bold: true, color: th.accent2 }), "h2");
-        body(bl(right.bullets) || "", 712, 270, 456, 360, "b2", { size: 25, color: th.ink });
-        add(mk("shape", { shape: "circle", x: 596, y: 371, w: 88, h: 88, fill: th.accent2 }), "vs");
-        add(T("VS", 596, 396, 88, 40, { font: th.fontT, size: 30, bold: true, align: "center", color: inkOn(th.accent2) }), "vst"); break;
+        head(c.title || "Comparação");
+        card(88, 196, 512, 452); card(680, 196, 512, 452);
+        S("round", 88, 196, 512, 78, { fill: th.accent, radius: 26 }); S("round", 680, 196, 512, 78, { fill: th.accent2, radius: 26 });
+        add(T(left.title || "Lado A", 120, 216, 448, 44, { font: th.fontT, size: 30, bold: true, color: onAcc, align: "center" }), "h1");
+        body(bl(left.bullets) || "", 124, 300, 444, 320, "b1", { size: 25 });
+        add(T(right.title || "Lado B", 712, 216, 448, 44, { font: th.fontT, size: 30, bold: true, color: onAcc2, align: "center" }), "h2");
+        body(bl(right.bullets) || "", 716, 300, 444, 320, "b2", { size: 25 });
+        S("circle", 598, 380, 84, 84, { fill: th.ink }, "vs");
+        add(T("VS", 598, 404, 84, 40, { font: th.fontT, size: 28, bold: true, align: "center", color: inkOn(th.ink) }), "vst");
+        break;
       case "timeline": {
-        ttl(c.title || "Linha do tempo");
-        const items = (c.items && c.items.length ? c.items : [{ t: "Etapa 1", d: "" }, { t: "Etapa 2", d: "" }, { t: "Etapa 3", d: "" }]).slice(0, 6), sp = 1080 / items.length;
-        add(mk("shape", { shape: "round", x: 100, y: 392, w: 1080, h: 8, fill: th.accent, radius: 4 }), "tline");
-        items.forEach((it, i) => {
-          const cx = 100 + sp * (i + 0.5);
-          add(mk("shape", { shape: "circle", x: cx - 20, y: 376, w: 40, h: 40, fill: i % 2 ? th.accent2 : th.accent, stroke: th.card, sw: 5 }), "dot");
-          add(T(it.t || "", cx - sp / 2 + 8, 300, sp - 16, 64, { font: th.fontT, size: items.length > 4 ? 24 : 28, bold: true, color: th.accent, align: "center", lh: 1.1 }), "t" + i);
-          add(T(it.d || "", cx - sp / 2 + 8, 440, sp - 16, 200, { font: th.fontB, size: items.length > 4 ? 19 : 22, color: th.ink, align: "center", lh: 1.3 }), "d" + i);
+        head(c.title || "Linha do tempo");
+        const it = items(6, [{ t: "Etapa 1", d: "" }, { t: "Etapa 2", d: "" }, { t: "Etapa 3", d: "" }]), sp = 1104 / it.length;
+        S("round", 88, 404, 1104, 6, { fill: line, radius: 3 }, "tline");
+        it.forEach((x, i) => {
+          const cx = 88 + sp * (i + 0.5), col = i % 2 ? th.accent2 : th.accent;
+          S("circle", cx - 16, 391, 32, 32, { fill: col, stroke: bgBase(th.bg), sw: 6 }, "dot");
+          S("round", cx - Math.min(sp - 20, 190) / 2, 300, Math.min(sp - 20, 190), 62, { fill: col, radius: 31 }, "pill");
+          add(T(x.t || "", cx - Math.min(sp - 20, 190) / 2, 314, Math.min(sp - 20, 190), 36, { font: th.fontT, size: it.length > 4 ? 21 : 24, bold: true, color: inkOn(col), align: "center", lh: 1.1 }), "t" + i);
+          add(T(x.d || "", cx - sp / 2 + 10, 446, sp - 20, 200, { font: th.fontB, size: it.length > 4 ? 19 : 22, color: th.ink, align: "center", lh: 1.35 }), "d" + i);
         });
         break;
       }
+      case "stats": {
+        head(c.title || "Em números");
+        const it = items(4, [{ t: "70%", d: "da superfície da Terra é água" }, { t: "97%", d: "dessa água é salgada" }, { t: "3%", d: "é água doce" }]), sp = 1104 / it.length;
+        it.forEach((x, i) => {
+          const x0 = 88 + sp * i;
+          card(x0 + 10, 220, sp - 20, 400, { fill: i % 2 ? th.card : soft, stroke: i % 2 ? line : "", sw: i % 2 ? 2 : 0 });
+          add(T(x.t || "", x0 + 24, 280, sp - 48, 110, { font: th.fontT, size: it.length > 3 ? 66 : 80, bold: true, color: i % 2 ? th.accent2 : th.accent, align: "center", lh: 1 }), "t" + i);
+          S("round", x0 + sp / 2 - 24, 404, 48, 5, { fill: line, radius: 3 });
+          add(T(x.d || "", x0 + 30, 428, sp - 60, 170, { font: th.fontB, size: 24, color: th.ink, align: "center", lh: 1.35 }), "d" + i);
+        });
+        break;
+      }
+      case "cards": {
+        head(c.title || "Pontos principais");
+        const it = items(4, [{ t: "Ideia 1", d: "Explique em uma frase.", e: "💡" }, { t: "Ideia 2", d: "Explique em uma frase.", e: "📚" }, { t: "Ideia 3", d: "Explique em uma frase.", e: "🌱" }]), sp = 1104 / it.length;
+        it.forEach((x, i) => {
+          const x0 = 88 + sp * i, col = i % 2 ? th.accent2 : th.accent;
+          card(x0 + 10, 210, sp - 20, 430);
+          S("circle", x0 + sp / 2 - 54, 244, 108, 108, { fill: mixHex(col, bgBase(th.bg), 0.82) }, "dot");
+          add(mk("sticker", { emoji: str(x.e || "⭐", 16), x: x0 + sp / 2 - 38, y: 260, w: 76, h: 76 }), "i" + i);
+          add(T(x.t || "", x0 + 30, 380, sp - 60, 50, { font: th.fontT, size: 28, bold: true, color: col, align: "center", lh: 1.1 }), "t" + i);
+          add(T(x.d || "", x0 + 30, 440, sp - 60, 180, { font: th.fontB, size: 21, color: th.ink, align: "center", lh: 1.4 }), "d" + i);
+        });
+        break;
+      }
+      case "mindmap": {
+        const it = items(6, [{ t: "Ideia 1" }, { t: "Ideia 2" }, { t: "Ideia 3" }, { t: "Ideia 4" }]), n = it.length, cx = 640, cy = 370;
+        it.forEach((x, i) => {
+          const a = -Math.PI / 2 + (i * Math.PI * 2) / n + (n % 2 ? 0 : Math.PI / n), nx = cx + Math.cos(a) * 430, ny = cy + Math.sin(a) * 250, len = Math.hypot(nx - cx, ny - cy);
+          S("line", (cx + nx) / 2 - len / 2, (cy + ny) / 2 - 10, len, 20, { stroke: i % 2 ? th.accent2 : th.accent, sw: 5, fill: "", rot: Math.round((a * 180) / Math.PI * 10) / 10 }, "link");
+        });
+        it.forEach((x, i) => {
+          const a = -Math.PI / 2 + (i * Math.PI * 2) / n + (n % 2 ? 0 : Math.PI / n), nx = cx + Math.cos(a) * 430, ny = cy + Math.sin(a) * 250, col = i % 2 ? th.accent2 : th.accent;
+          card(nx - 140, ny - 54, 280, 108, { stroke: col, sw: 3, radius: 54 });
+          add(T(x.t || "", nx - 124, ny - 20, 248, 40, { font: th.fontT, size: 24, bold: true, color: th.ink, align: "center", lh: 1.15 }), "t" + i);
+        });
+        S("circle", cx - 150, cy - 95, 300, 190, { fill: th.accent }, "hub");
+        add(T(c.title || "Tema central", cx - 130, cy - 34, 260, 70, { font: th.fontT, size: 32, bold: true, color: onAcc, align: "center", lh: 1.1 }), "title");
+        break;
+      }
       case "quiz": {
-        add(T(c.title || c.question || "Pergunta?", 80, 64, 1120, 150, { font: th.fontT, size: 44, bold: true, color: th.ink, align: "center", lh: 1.15 }), "title");
+        S("round", 88, 56, 1104, 150, { fill: soft, radius: 30 });
+        add(T(c.title || c.question || "Pergunta?", 128, 88, 1024, 100, { font: th.fontT, size: 42, bold: true, color: th.ink, align: "center", lh: 1.15 }), "title");
         const opts = (c.options && c.options.length ? c.options : ["Alternativa A", "Alternativa B", "Alternativa C", "Alternativa D"]).slice(0, 4), two = opts.length <= 2;
         opts.forEach((o, i) => {
-          const col = i % 2, row = Math.floor(i / 2), x = 100 + col * 560, y = two ? 300 : 250 + row * 200, bw = 520, bh = two ? 220 : 170;
-          add(mk("shape", { shape: "round", x, y, w: bw, h: bh, fill: th.card, radius: 24, stroke: col ? th.accent2 : th.accent, sw: 3 }), "card");
-          add(mk("shape", { shape: "circle", x: x + 24, y: y + bh / 2 - 38, w: 76, h: 76, fill: col ? th.accent2 : th.accent }), "dot");
-          add(T("ABCD"[i], x + 24, y + bh / 2 - 22, 76, 44, { font: th.fontT, size: 34, bold: true, align: "center", color: inkOn(col ? th.accent2 : th.accent) }), "l" + i);
-          add(T(o, x + 118, y + bh / 2 - 19, bw - 140, 80, { font: th.fontB, size: 30, color: th.ink, lh: 1.2 }), "o" + i);
+          const col = i % 2, row = Math.floor(i / 2), x = 88 + col * 564, y = two ? 290 : 250 + row * 200, bw = 540, bh = two ? 220 : 172, cc = col ? th.accent2 : th.accent;
+          card(x, y, bw, bh, { stroke: cc, sw: 3, radius: 24 });
+          S("circle", x + 26, y + bh / 2 - 38, 76, 76, { fill: cc }, "dot");
+          add(T("ABCD"[i], x + 26, y + bh / 2 - 22, 76, 44, { font: th.fontT, size: 34, bold: true, align: "center", color: inkOn(cc) }), "l" + i);
+          add(T(o, x + 124, y + bh / 2 - 19, bw - 150, 80, { font: th.fontB, size: 30, color: th.ink, lh: 1.2 }), "o" + i);
         });
         if (typeof c.answer === "number" && opts[c.answer] != null && !/resposta|answer|respuesta/i.test(notes || c.notes || "")) notes = ((notes || c.notes || "") + "\nResposta: " + "ABCD"[c.answer] + ") " + opts[c.answer]).trim();
         break;
       }
-      case "closing":
-        sticker(570, 70, 140);
-        add(T(c.title || "Obrigado!", 140, 240, 1000, 150, { font: th.fontT, size: 80, bold: true, color: th.coverInk, align: "center", lh: 1.05 }), "title");
-        add(T(c.subtitle || "", 140, 410, 1000, 80, { font: th.fontB, size: 30, color: th.coverInk, align: "center" }), "subtitle"); break;
     }
-    return { id: AV.uid(), layout: L, bg: AV.clone(COVERISH.includes(L) ? th.cover : th.bg), els, notes: str(notes != null ? notes : c.notes || ""), transition: "none" };
+    return { id: AV.uid(), layout: L, bg: AV.clone(COVERISH.includes(L) ? th.cover : th.bg), els, notes: str(notes != null ? notes : c.notes || ""), transition: "none", tdur: 0.7, order: [] };
   }
   function extract(s) {
     const by = (r) => s.els.find((e) => e.role === r), tx = (r) => ((by(r) || {}).text || "").trim();
     const unb = (t) => String(t || "").split("\n").map((x) => x.replace(/^\s*[•\-*]\s*/, "").trim()).filter(Boolean);
-    const c = { title: tx("title"), subtitle: tx("subtitle"), text: tx("body"), quote: tx("quote"), author: tx("author").replace(/^—\s*/, ""), notes: s.notes };
+    const c = { title: tx("title"), subtitle: tx("subtitle"), kicker: tx("kicker"), text: tx("body"), quote: tx("quote"), author: tx("author").replace(/^—\s*/, ""), notes: s.notes };
     c.bullets = unb(c.text);
     c.left = { title: tx("h1"), bullets: unb(tx("b1")) }; c.right = { title: tx("h2"), bullets: unb(tx("b2")) };
-    c.items = []; for (let i = 0; i < 6; i++) if (by("t" + i)) c.items.push({ t: tx("t" + i), d: tx("d" + i) });
+    c.items = []; for (let i = 0; i < 6; i++) if (by("t" + i)) c.items.push({ t: tx("t" + i), d: tx("d" + i), e: (by("i" + i) || {}).emoji });
     c.options = []; for (let i = 0; i < 4; i++) if (by("o" + i)) c.options.push(tx("o" + i));
     const img = by("img"); if (img && img.src) c.image = { src: img.src, iw: img.iw, ih: img.ih, credit: tx("credit"), caption: img.alt };
     const st = by("sticker"); if (st) c.sticker = st.emoji;
@@ -895,7 +1003,7 @@
   function pickFile(cb) { const inp = h("input", { type: "file", accept: "image/png,image/jpeg,image/gif,image/webp", style: { display: "none" }, onchange: () => { const f = inp.files && inp.files[0]; inp.remove(); if (f) cb(f); } }); document.body.appendChild(inp); inp.click(); }
 
   /* ---------------- IA ---------------- */
-  const AI_LAYOUTS = ["cover", "section", "text", "list", "two", "image", "quote", "compare", "timeline", "quiz", "closing"];
+  const AI_LAYOUTS = ["cover", "section", "text", "list", "two", "image", "quote", "compare", "timeline", "stats", "cards", "quiz", "closing"];
   function bnccText(codes) { return (codes || []).map((c) => AV.BNCC && AV.BNCC.get(c)).filter(Boolean).map((r) => "- " + r[0] + ": " + r[4]).join("\n"); }
   function normalizeAI(out, n, quizOk) {
     const list = Array.isArray(out && out.slides) ? out.slides : Array.isArray(out) ? out : [];
@@ -907,28 +1015,70 @@
       let layout = AI_LAYOUTS.includes(x.layout) ? x.layout : x.options ? "quiz" : x.items ? "timeline" : x.left ? "two" : x.quote ? "quote" : x.bullets ? "list" : "text";
       if (layout === "quiz" && !quizOk) layout = "list";
       const c = { layout, title: S(x.title, 140), subtitle: S(x.subtitle, 200), text: S(x.text || x.body, 900), bullets: arr(x.bullets, 6), left: col(x.left), right: col(x.right), quote: S(x.quote, 300), author: S(x.author, 100), notes: S(x.notes || x.speakerNotes, 2000), imageQuery: S(x.imageQuery, 80), sticker: "" };
-      c.items = (Array.isArray(x.items) ? x.items : []).slice(0, 6).map((it) => (typeof it === "string" ? { t: S(it, 40), d: "" } : { t: S(it && (it.t || it.title || it.year), 40), d: S(it && (it.d || it.text || it.description), 120) }));
+      c.items = (Array.isArray(x.items) ? x.items : []).slice(0, 6).map((it) => (typeof it === "string" ? { t: S(it, 40), d: "" } : { e: S(it && it.e, 8), t: S(it && (it.t || it.title || it.year), 40), d: S(it && (it.d || it.text || it.description), 120) }));
       c.options = arr(x.options, 4); c.answer = typeof x.answer === "number" ? x.answer : null;
       if (layout === "quiz" && !c.options.length) c.layout = "list";
       if (layout === "quiz" && c.options.length && !c.title) c.title = S(x.question, 160);
       return c;
     });
     if (out2.length) { out2[0].layout = "cover"; if (out2.length > 2) out2[out2.length - 1].layout = "closing"; }
+    /* slide não é apostila: texto longo vira tópicos; listas longas encurtam; evita o mesmo layout três vezes seguidas */
+    out2.forEach((c, i) => {
+      if (["text", "image"].includes(c.layout) && c.text.length > 200) { const parts = c.text.split(/(?<=[.!?;])\s+/).map((x) => x.trim()).filter(Boolean); if (parts.length > 1) { c.bullets = parts.slice(0, 5).map((x) => x.replace(/[.;]$/, "")); c.text = ""; if (c.layout === "text") c.layout = "list"; } }
+      c.bullets = c.bullets.slice(0, 5);
+      if (["stats", "cards", "timeline"].includes(c.layout) && c.items.length < 2) { if (c.bullets.length) c.items = c.bullets.slice(0, 4).map((b) => { const k = b.search(/[:–—]/); return k > 0 ? { t: b.slice(0, k).trim(), d: b.slice(k + 1).trim() } : { t: b, d: "" }; }); else c.layout = "text"; }
+      if (["stats", "cards", "timeline"].includes(c.layout) && c.items.length < 2) c.layout = c.bullets.length ? "list" : "text";
+      const p1 = out2[i - 1], p2 = out2[i - 2];
+      if (p1 && p2 && p1.layout === c.layout && p2.layout === c.layout && c.layout === "list" && c.bullets.length >= 2 && c.bullets.length <= 4) { c.layout = "cards"; c.items = c.bullets.map((b) => { const k = b.search(/[:–—]/); return k > 0 ? { t: b.slice(0, k).trim(), d: b.slice(k + 1).trim() } : { t: b, d: "" }; }); }
+      else if (p1 && p2 && p1.layout === c.layout && p2.layout === c.layout && c.layout === "text") c.layout = "quote", c.quote = c.text;
+    });
     return out2.slice(0, Math.max(n + 2, 5));
   }
   const AUTO_THEME = (subject, level) => { const s = String(subject || "").toLowerCase(), l = String(level || "").toLowerCase(); if (/infantil/.test(l)) return "giz"; if (/ciên|cien|biolog|quím|fís/.test(s)) return "laboratorio"; if (/hist/.test(s)) return "kraft"; if (/geog/.test(s)) return "retro"; if (/matem/.test(s)) return "caderno"; if (/ingl|espan|língua estrangeira/.test(s)) return "festa"; if (/arte/.test(s)) return "pastel"; if (/portugu/.test(s)) return "caderno"; return "oceano"; };
-  async function aiDeck(req, signal, step) {
+  /* JSON parcial do streaming: devolve os slides que já chegaram completos */
+  function partialSlides(raw) {
+    const t = String(raw || ""), k = t.indexOf('"slides"'); if (k < 0) return [];
+    let i = t.indexOf("[", k); if (i < 0) return [];
+    const out = []; let depth = 0, start = -1, inStr = false, esc = false;
+    for (i = i + 1; i < t.length; i++) {
+      const ch = t[i];
+      if (inStr) { if (esc) esc = false; else if (ch === "\\") esc = true; else if (ch === '"') inStr = false; continue; }
+      if (ch === '"') { inStr = true; continue; }
+      if (ch === "{") { if (!depth) start = i; depth++; }
+      else if (ch === "}") { depth--; if (!depth && start >= 0) { try { out.push(JSON.parse(t.slice(start, i + 1))); } catch (e) {} start = -1; } }
+      else if (ch === "]" && !depth) break;
+    }
+    return out;
+  }
+  /* painel ao vivo: etapas, texto chegando e miniaturas dos slides aparecendo um a um */
+  function liveDeckPanel(title, stages, themeId) {
+    const lp = typeof AV.liveProgress === "function" ? AV.liveProgress(stages, { title }) : null;
+    const thumbs = h("div", { class: "sl-livethumbs", "aria-label": "Slides prontos até agora" });
+    const el = h("div", { class: "sl-live-wrap" }, lp ? lp.el : null, thumbs);
+    let shown = 0;
+    return {
+      el, stage: (k) => lp && lp.stage(k), done: (m) => lp && lp.done && lp.done(m), fail: (m) => lp && lp.fail && lp.fail(m),
+      text(raw) {
+        lp && lp.text(raw);
+        const arr = partialSlides(raw); if (arr.length <= shown) return;
+        const specs = normalizeAI({ slides: arr }, 99, true);
+        for (; shown < arr.length; shown++) { const c = specs[shown]; if (!c) continue; if (shown === 0) c.layout = "cover"; else if (c.layout === "closing" && shown < arr.length - 1) c.layout = "text"; thumbs.appendChild(h("figure", { class: "sl-lt" }, mini(build(c.layout, c, theme(themeId)), 150), h("figcaption", { class: "small muted" }, (shown + 1) + ". " + (c.title || "").slice(0, 34)))); }
+      }
+    };
+  }
+  async function aiDeck(req, signal, step, live) {
     const quizOk = /quiz|pergunt|quest(ã|a)o|quest(õ|o)es|exerc|desafio|teste|jogo|gincana|question|pregunta/i.test(req.extra + " " + req.topic);
     const bn = bnccText(req.codes);
-    const spec = '{"title":string,"slides":[{"layout":um de ["cover","section","text","list","two","image","quote","compare","timeline"' + (quizOk ? ',"quiz"' : "") + ',"closing"],"title":string curto,"subtitle":string (capa/seção/encerramento),"text":parágrafo curto (layouts text/image),"bullets":[até 6 itens curtos] (layout list ou image),"left":{"title":string,"bullets":[...]},"right":{"title":string,"bullets":[...]} (layouts two/compare),"items":[{"t":rótulo curto,"d":descrição curta}] (layout timeline, 3 a 5 itens em ordem),"quote":string,"author":string (layout quote),' + (quizOk ? '"options":[4 alternativas],"answer":índice 0-3 (layout quiz),' : "") + '"notes":notas do apresentador (2 a 4 frases: o que o professor explica, exemplos e perguntas para a turma),"imageQuery":2 a 4 palavras em inglês para buscar uma foto ou ilustração na Wikimedia Commons, ou ""}]}';
+    const spec = '{"title":string,"slides":[{"layout":um de ["cover","section","text","list","two","image","quote","compare","timeline","stats","cards"' + (quizOk ? ',"quiz"' : "") + ',"closing"],"title":título curto (até 8 palavras),"subtitle":string (capa/seção/encerramento),"text":no máximo 2 frases curtas (layouts text/image),"bullets":[3 a 5 itens de até 10 palavras] (layout list ou image),"left":{"title":string,"bullets":[...]},"right":{"title":string,"bullets":[...]} (layouts two/compare),"items":[{"t":rótulo curto,"d":descrição curta (até 10 palavras),"e":um emoji}] (timeline: 3 a 5 etapas em ordem; stats: 2 a 4 números grandes com o que significam, só com dados corretos; cards: 3 ou 4 ideias-chave com emoji),"quote":string,"author":string (layout quote),' + (quizOk ? '"options":[4 alternativas],"answer":índice 0-3 (layout quiz),' : "") + '"notes":notas do apresentador (2 a 4 frases: o que o professor explica, exemplos e perguntas para a turma),"imageQuery":2 a 4 palavras em inglês para buscar uma foto ou ilustração com licença livre, ou ""}]}';
     const prompt = "Crie uma apresentação de slides para a aula sobre: " + req.topic + ".\nTurma: " + (req.level || "não informada") + ". Componente: " + (req.subject || "não informado") + "." +
       (bn ? "\nHABILIDADES DA BNCC (obrigatórias, texto oficial):\n" + bn + "\nTodo o conteúdo deve desenvolver SOMENTE essas habilidades, no nível do ano indicado. Não cite outros códigos da BNCC." : "") +
-      "\nREGRAS: exatamente " + req.count + " slides. O primeiro é a capa (layout \"cover\") e o último é o encerramento (\"closing\"). Varie os layouts conforme o conteúdo (lista, duas colunas, comparação, linha do tempo, citação, imagem e texto). Conteúdo rico, correto, atualizado e adequado à faixa etária; textos curtos nos slides (listas de até 6 itens com no máximo 12 palavras cada) e a explicação completa nas notas do apresentador. " +
+      "\nREGRAS: exatamente " + req.count + " slides. O primeiro é a capa (layout \"cover\") e o último é o encerramento (\"closing\"). Escolha o layout pelo conteúdo e VARIE (nunca o mesmo layout três vezes seguidas): seção para abrir partes, lista para tópicos, duas colunas ou comparação para contrastes, linha do tempo para processos e datas, números (stats) para dados, cartões para ideias-chave, citação para frases marcantes, imagem e texto para algo que se vê. Slide não é apostila: pouco texto, frases curtas e palavras-chave; a explicação completa vai nas notas do apresentador. Conteúdo correto, atualizado e adequado à faixa etária. " +
       (quizOk ? "Inclua slides de quiz (layout \"quiz\") com 4 alternativas e a resposta correta, como o professor pediu. " : "Não inclua perguntas, exercícios nem quiz. ") +
       "Use \"imageQuery\" nos slides que ficam melhores com uma foto ou ilustração real (prefira o layout \"image\" nesses slides)." +
       (req.extra ? "\nPedidos do professor: " + req.extra : "") + "\nFormato JSON: " + spec;
-    step("Escrevendo os slides com a IA…", 0.12);
-    const out = await AV.AI.json(prompt, { tier: "complex", lang: req.lang, signal });
+    step("Escrevendo os slides com a IA…", 0.12); live && live.stage("plan");
+    let wrote = false;
+    const out = await AV.AI.json(prompt, { tier: "complex", lang: req.lang, signal, onText: live ? (u) => { if (!wrote) { wrote = true; live.stage("write"); } live.text(u && u.text != null ? u.text : u); } : undefined });
     const specs = normalizeAI(out, req.count, quizOk);
     if (specs.length < 2) throw Object.assign(new Error("A IA não montou os slides. Tente de novo."), { code: "empty" });
     const th = theme(req.theme);
@@ -936,20 +1086,20 @@
       const want = specs.filter((c) => c.imageQuery && !COVERISH.includes(c.layout)).slice(0, 10);
       for (let i = 0; i < want.length; i++) {
         if (signal.aborted) throw Object.assign(new Error("Geração cancelada."), { name: "AbortError" });
-        step("Buscando imagens com fonte " + (i + 1) + "/" + want.length + "…", 0.5 + (0.4 * i) / want.length);
+        step("Buscando imagens com fonte " + (i + 1) + "/" + want.length + "…", 0.5 + (0.4 * i) / want.length); if (!i && live) live.stage("img");
         try {
           const res = await AV.findImages(want[i].imageQuery, 1, signal), im = res && res[0];
           if (im && okSrc(im.data)) {
             const sz = await imgSize(im.data), c = want[i];
             const credit = ["Imagem: " + str(im.credit || "autor desconhecido", 120), str(im.license, 60), "Wikimedia Commons"].filter(Boolean).join(" · ");
-            c.image = { src: im.data, iw: sz.iw, ih: sz.ih, credit, caption: str(im.caption, 200) };
+            c.image = { src: im.data, iw: sz.iw, ih: sz.ih, credit, caption: str(im.title || im.caption, 200) };
             if (!["image"].includes(c.layout)) { if (!c.text) c.text = bl(c.bullets) || bl(c.left.bullets.concat(c.right.bullets)); c.layout = "image"; }
-            c.notes = (c.notes ? c.notes + "\n\n" : "") + "Fonte da imagem: " + [im.caption, im.credit, im.license].filter(Boolean).map((x) => str(x, 200)).join(" — ") + (im.source && /^https?:/i.test(im.source) ? " (" + AV.safeUrl(im.source) + ")" : "");
+            c.notes = (c.notes ? c.notes + "\n\n" : "") + "Fonte da imagem: " + [im.title || im.caption, im.credit, im.license].filter(Boolean).map((x) => str(x, 200)).join(" — ") + (im.source && /^https?:/i.test(im.source) ? " (" + AV.safeUrl(im.source) + ")" : "");
           }
         } catch (e) { if (signal.aborted || (e && e.name === "AbortError")) throw e; }
       }
     }
-    step("Montando a apresentação…", 0.95);
+    step("Montando a apresentação…", 0.95); live && live.stage("design");
     const deck = newDeck(req.theme, str(out && out.title, 160) || req.topic);
     deck.lang = req.lang; deck.bncc = req.codes || []; deck.level = req.level || ""; deck.subject = req.subject || "";
     deck.slides = specs.map((c) => { if (c.layout === "image" && !c.image) c.image = null; return build(c.layout, c, th, c.notes); });
@@ -1039,43 +1189,73 @@
       if (!preset && reopen) { const d = DeckStore.get(reopen); if (d) openEditor(d); else AV.LS.del("deckOpen"); }
 
       function drawGallery() {
-        root.textContent = "";
-        root.append(AV.pageHead("Slides e apresentações", "Monte apresentações bonitas para a aula: comece com a IA, com um modelo pronto ou em branco. Edite tudo no estúdio, apresente em tela cheia e exporte para PowerPoint, PDF ou imagem.", "slides", "violet"),
-          h("div", { class: "row" }, h("button", { class: "btn", onclick: () => { const d = newDeck("minimal", "Minha apresentação"); d.slides = [build("cover", { title: "Título da apresentação", subtitle: "Subtítulo" }, theme("minimal"))]; DeckStore.save(d); openEditor(d); } }, AV.icon("plus"), "Apresentação em branco"),
-            h("button", { class: "btn ghost", onclick: () => { const s = root.querySelector("section[aria-label='Modelos prontos']"); s && s.scrollIntoView({ behavior: "smooth" }); } }, AV.icon("grid"), "Ver modelos prontos")));
+        clearBox(root);
+        const blank = () => { const d = newDeck("minimal", "Minha apresentação"); d.slides = [build("cover", { title: "Título da apresentação", subtitle: "Subtítulo" }, theme("minimal"))]; DeckStore.save(d); openEditor(d); };
+        root.append(AV.pageHead("Slides e apresentações", "Apresentações bonitas para a aula: comece com a IA, com um modelo pronto ou em branco. Edite no estúdio, anime, apresente em tela cheia e exporte para PowerPoint, PDF, imagem ou vídeo.", "slides", "violet"),
+          h("div", { class: "sl-quick" },
+            h("button", { class: "sl-qcard", onclick: () => { const f = document.getElementById("sl-topic"); f && (f.scrollIntoView({ block: "center" }), f.focus()); } }, h("span", { class: "sl-qi a" }, ico(IC.ia)), h("b", null, "Criar com IA"), h("span", null, "Tema + turma, a IA monta tudo")),
+            h("button", { class: "sl-qcard", onclick: blank }, h("span", { class: "sl-qi b" }, AV.icon("plus")), h("b", null, "Apresentação em branco"), h("span", null, "Comece do zero")),
+            h("button", { class: "sl-qcard", onclick: () => { const s = root.querySelector("section[aria-label='Modelos prontos']"); s && s.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth" }); } }, h("span", { class: "sl-qi c" }, ico(IC.tpl)), h("b", null, "Ver modelos prontos"), h("span", null, (AV.SLIDE_MODELOS || []).length + " modelos com design profissional"))));
         root.append(aiCard());
         const mine = DeckStore.list();
-        if (mine.length) root.append(h("section", { class: "sl-sec", "aria-label": "Minhas apresentações" }, h("h2", null, "Minhas apresentações"), h("div", { class: "grid wide sl-grid" }, mine.map((d) => mineCard(cleanDeck(d))))));
+        if (mine.length) root.append(h("section", { class: "sl-sec", "aria-label": "Minhas apresentações" }, h("div", { class: "sl-sechead" }, h("h2", null, "Minhas apresentações"), h("span", { class: "chip" }, String(mine.length))), h("div", { class: "sl-grid sl-mine" }, mine.map((d) => mineCard(cleanDeck(d))))));
         const cats = ["Todos"].concat([...new Set((AV.SLIDE_MODELOS || []).map((t) => t.cat))]);
-        const grid = h("div", { class: "grid wide sl-grid" });
-        const chips = h("div", { class: "chips", role: "group", "aria-label": "Filtrar modelos" }, cats.map((c, i) => h("button", { type: "button", class: "chip", "aria-pressed": i === 0 ? "true" : "false", onclick: (e) => { chips.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === e.currentTarget))); fill(c); } }, c)));
-        const fill = (cat) => { grid.textContent = ""; (AV.SLIDE_MODELOS || []).filter((t) => cat === "Todos" || t.cat === cat).forEach((t) => grid.appendChild(tplCard(t))); };
-        fill("Todos");
-        root.append(h("section", { class: "sl-sec", "aria-label": "Modelos prontos" }, h("h2", null, "Modelos prontos"), h("p", { class: "muted" }, (AV.SLIDE_MODELOS || []).length + " modelos com conteúdo de exemplo e estilo visual próprio. Abra, troque os textos e apresente."), chips, grid));
+        const grid = h("div", { class: "sl-grid sl-tpls" });
+        const q = h("input", { class: "in sl-search", id: "sl-search", type: "search", placeholder: "Buscar modelos: revisão, mapa mental, quiz…", "aria-label": "Buscar modelos prontos" });
+        let cat = "Todos";
+        const chips = h("div", { class: "chips sl-chips", role: "group", "aria-label": "Categorias de modelos" }, cats.map((c, i) => h("button", { type: "button", class: "chip", "aria-pressed": i === 0 ? "true" : "false", onclick: (e) => { chips.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === e.currentTarget))); cat = c; fill(); } }, c)));
+        const count = h("p", { class: "small muted", "aria-live": "polite" });
+        const fill = () => {
+          clearBox(grid); const k = q.value.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+          const list = (AV.SLIDE_MODELOS || []).filter((t) => (cat === "Todos" || t.cat === cat) && (!k || (t.title + " " + t.desc + " " + t.cat).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").includes(k)));
+          list.forEach((t) => grid.appendChild(tplCard(t)));
+          count.textContent = list.length ? list.length + " " + AV.t(list.length > 1 ? "modelos" : "modelo") : AV.t("Nenhum modelo encontrado. Tente outra palavra.");
+        };
+        q.addEventListener("input", AV.debounce(fill, 150));
+        fill();
+        root.append(h("section", { class: "sl-sec", "aria-label": "Modelos prontos" }, h("div", { class: "sl-sechead" }, h("h2", null, "Modelos prontos"), h("span", { class: "spacer" }), q), chips, count, grid));
+      }
+      /* miniatura responsiva e preguiçosa */
+      function fluid(make, bg) {
+        const box = h("div", { class: "sl-mini sl-fluid", "aria-hidden": "true", style: { background: bg || "#E5E7EB" } });
+        const go = () => { const m = make(); box.replaceWith(m); m.style.background = bg || ""; };
+        if (!("IntersectionObserver" in window)) { setTimeout(go); return box; }
+        const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); go(); } }, { rootMargin: "300px" }); io.observe(box);
+        return box;
       }
       function tplCard(t) {
         const use = () => { const d = fromTemplate(t); DeckStore.save(d); openEditor(d); };
-        return h("article", { class: "tile sl-card" },
-          h("button", { class: "sl-thumbbtn", "aria-label": "Usar o modelo " + t.title, onclick: use }, mini(tplCover(t))),
-          h("h3", null, t.title), h("p", null, t.desc), h("p", { class: "small muted" }, t.slides.length + " slides · estilo " + theme(t.theme).name),
-          h("div", { class: "row" }, h("button", { class: "btn sm pri", onclick: use }, "Usar modelo"),
-            h("button", { class: "btn sm", onclick: () => previewTpl(t, use) }, AV.icon("eye"), "Ver slides")));
+        return h("article", { class: "sl-card" },
+          h("button", { class: "sl-thumbbtn", "aria-label": "Visualizar o modelo " + t.title, onclick: () => previewTpl(t, use) }, fluid(() => mini(tplCover(t)), bgBase(theme(t.theme).cover)), h("span", { class: "sl-cnt" }, t.slides.length + " slides"), t.anim ? h("span", { class: "sl-cnt sl-canim" }, ico(IC.anim), "animado") : null),
+          h("div", { class: "sl-cbody" }, h("span", { class: "sl-ccat" }, t.cat), h("h3", null, t.title), h("p", null, t.desc),
+            h("div", { class: "row" }, h("button", { class: "btn sm pri", onclick: use }, "Usar modelo"), h("button", { class: "btn sm ghost", onclick: () => previewTpl(t, use) }, AV.icon("eye"), "Visualizar"))));
       }
       function previewTpl(t, use) {
-        const d = fromTemplate(t);
-        const dlg = AV.dialog(t.title, h("div", { style: { display: "grid", gap: "14px" } },
-          h("p", { class: "muted" }, t.desc),
-          h("div", { class: "sl-prevgrid" }, d.slides.map((s, i) => h("figure", null, mini(s), h("figcaption", { class: "small muted" }, (i + 1) + ". " + (LAYOUTS.find((l) => l[0] === s.layout) || ["", ""])[1])))),
-          h("div", { class: "row end" }, h("button", { class: "btn", onclick: () => dlg.close() }, "Fechar"), h("button", { class: "btn pri", onclick: () => { dlg.close(); use(); } }, "Usar este modelo"))), { large: true });
+        const d = fromTemplate(t); let i = 0;
+        const big = h("div", { class: "sl-pvbig" }), cap = h("p", { class: "small muted", "aria-live": "polite" });
+        const strip2 = h("div", { class: "sl-pvstrip", role: "list" });
+        const show = (k) => { i = clamp(k, 0, d.slides.length - 1); clearBox(big); big.appendChild(mini(d.slides[i])); cap.textContent = "Slide " + (i + 1) + " de " + d.slides.length + " · " + ((LAYOUTS.find((l) => l[0] === d.slides[i].layout) || ["", ""])[1]); strip2.querySelectorAll("button").forEach((b, n) => b.setAttribute("aria-current", String(n === i))); };
+        d.slides.forEach((s, k) => strip2.appendChild(h("button", { role: "listitem", "aria-label": "Slide " + (k + 1), onclick: () => show(k) }, lazy(120, () => mini(s, 120), bgBase(s.bg)))));
+        const dlg = AV.dialog(t.title, h("div", { class: "sl-pvwrap" },
+          h("div", { class: "sl-pvmain" }, h("button", { class: "btn icon sl-pvnav", "aria-label": "Slide anterior", onclick: () => show(i - 1) }, ico("M15 6l-6 6 6 6")), big, h("button", { class: "btn icon sl-pvnav", "aria-label": "Próximo slide", onclick: () => show(i + 1) }, ico("M9 6l6 6-6 6"))),
+          cap, strip2,
+          h("div", { class: "sl-pvfoot" }, h("div", null, h("span", { class: "sl-ccat" }, t.cat), h("p", { class: "muted" }, t.desc), h("p", { class: "small muted" }, "Estilo " + theme(t.theme).name + (t.anim ? " · com animações" : ""))),
+            h("div", { class: "row end" }, h("button", { class: "btn", onclick: () => dlg.close() }, "Fechar"), h("button", { class: "btn pri", onclick: () => { dlg.close(); use(); } }, "Usar este modelo")))), { large: true });
+        dlg.el.classList.add("sl-pvdlg");
+        dlg.el.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") show(i + 1); else if (e.key === "ArrowLeft") show(i - 1); });
+        show(0);
       }
       function mineCard(d) {
         const open = () => openEditor(d);
-        return h("article", { class: "tile sl-card" },
-          h("button", { class: "sl-thumbbtn", "aria-label": "Abrir " + d.title, onclick: open }, mini(d.slides[0])),
-          h("h3", { "data-notr": "" }, d.title), h("p", { class: "small muted" }, d.slides.length + " slides · " + AV.fmtDate(d.updated)),
-          h("div", { class: "row" }, h("button", { class: "btn sm pri", onclick: open }, "Abrir"),
-            h("button", { class: "btn sm", "aria-label": "Duplicar " + d.title, onclick: () => { const c = cleanDeck(AV.clone(d)); c.id = AV.uid(); c.title = d.title + " (cópia)"; c.created = Date.now(); DeckStore.save(c); drawGallery(); AV.toast("Cópia criada."); } }, AV.icon("copy"), "Duplicar"),
-            h("button", { class: "btn sm ghost danger icon", "aria-label": "Excluir " + d.title, onclick: async () => { if (await AV.confirm("Excluir apresentação?", "\"" + d.title + "\" será apagada deste navegador.", "Excluir")) { DeckStore.remove(d.id); drawGallery(); } } }, AV.icon("trash"))));
+        const menu = h("details", { class: "sl-cmenu" }, h("summary", { class: "btn sm icon ghost", "aria-label": "Mais ações para " + d.title }, ico(IC.more)),
+          h("div", { class: "sl-popm" },
+            h("button", { class: "btn sm ghost", onclick: open }, "Abrir"),
+            h("button", { class: "btn sm ghost", onclick: () => { const c = cleanDeck(AV.clone(d)); c.id = AV.uid(); c.title = d.title + " (cópia)"; c.created = Date.now(); DeckStore.save(c); drawGallery(); AV.toast("Cópia criada."); } }, "Duplicar"),
+            h("button", { class: "btn sm ghost", onclick: () => { const inp = h("input", { class: "in", value: d.title, "aria-label": "Novo nome", "data-notr": "" }); const dl = AV.dialog("Renomear apresentação", h("div", { style: { display: "grid", gap: "12px" } }, inp, h("div", { class: "row end" }, h("button", { class: "btn", onclick: () => dl.close() }, "Cancelar"), h("button", { class: "btn pri", onclick: () => { d.title = str(inp.value.trim(), 200) || d.title; DeckStore.save(d); dl.close(); drawGallery(); } }, "Salvar")))); } }, "Renomear"),
+            h("button", { class: "btn sm ghost danger", onclick: async () => { if (await AV.confirm("Excluir apresentação?", "\"" + d.title + "\" será apagada deste navegador.", "Excluir")) { DeckStore.remove(d.id); drawGallery(); } } }, "Excluir")));
+        return h("article", { class: "sl-card sl-mcard2" },
+          h("button", { class: "sl-thumbbtn", "aria-label": "Abrir " + d.title, onclick: open }, fluid(() => mini(d.slides[0]), bgBase(d.slides[0].bg)), h("span", { class: "sl-cnt" }, d.slides.length + " slides")),
+          h("div", { class: "sl-cbody row" }, h("div", { style: { flex: 1, minWidth: 0 } }, h("h3", { "data-notr": "" }, d.title), h("p", { class: "small muted" }, AV.t("Editado em") + " " + AV.fmtDate(d.updated))), menu));
       }
       function aiCard() {
         const pre = preset || {};
@@ -1092,16 +1272,21 @@
         const status = h("p", { class: "small", "aria-live": "polite" });
         const bar = h("div", { class: "sl-prog" }, h("i"));
         const cancel = h("button", { class: "btn sm", type: "button", onclick: () => ctrl && ctrl.abort() }, AV.icon("x"), "Cancelar");
-        const prog = h("div", { class: "sl-progbox", hidden: true }, status, bar, cancel);
+        const liveBox = h("div", { class: "sl-livebox", hidden: true, "aria-live": "polite" });
+        const prog = h("div", { class: "sl-progbox", hidden: true }, status, bar, liveBox, cancel);
         const go = h("button", { class: "btn pri", id: "sl-go", onclick: () => run() }, AV.icon("sparkle"), "Criar apresentação com IA");
-        const card = h("section", { class: "feature-card sl-ai", id: "sl-ai", "aria-labelledby": "sl-ai-h" },
-          h("div", { style: { display: "grid", gap: "12px", minWidth: 0 } },
-            h("h2", { id: "sl-ai-h" }, AV.icon("sparkle"), " Criar apresentação com IA"),
-            h("p", { class: "muted" }, "Diga o tema e a turma. A IA escreve os slides alinhados às habilidades da BNCC escolhidas, com notas do apresentador, e monta tudo com o estilo visual que você preferir."),
+        const showcase = ["mapa-seres-vivos", "infografico-agua"].map((id) => (AV.SLIDE_MODELOS || []).find((t) => t.id === id)).filter(Boolean);
+        const card = h("section", { class: "sl-ai", id: "sl-ai", "aria-labelledby": "sl-ai-h" },
+          h("div", { class: "sl-aiart", "aria-hidden": "true" }, showcase.map((t, i) => h("div", { class: "sl-aist s" + i }, fluid(() => mini(fromTemplate(t).slides[1]), bgBase(theme(t.theme).bg)))),
+            h("ul", { class: "sl-aiul" }, ["Layouts variados e textos enxutos", "Alinhada às habilidades da BNCC", "Notas do apresentador em cada slide", "Imagens com crédito"].map((x) => h("li", null, ico("M5 12l4 4 10-10"), x)))),
+          h("div", { class: "sl-aiform" },
+            h("span", { class: "sl-kick" }, ico(IC.ia), "Estúdio com IA"),
+            h("h2", { id: "sl-ai-h" }, "Criar apresentação com IA"),
+            h("p", { class: "muted" }, "Diga o tema e a turma. A IA escreve slides enxutos alinhados às habilidades da BNCC escolhidas, com notas do apresentador, e monta tudo com o estilo visual que você preferir."),
             h("label", { class: "f" }, "Tema da apresentação *", topic),
             picker ? picker.el : null,
             h("div", { class: "form" }, h("label", { class: "f" }, "Número de slides", count), h("label", { class: "f" }, "Estilo visual", style), h("label", { class: "f" }, "Idioma", lang)),
-            h("label", { class: "check" }, imgs, hasImg ? "Buscar imagens com fonte automaticamente (Wikimedia Commons, licenças livres)" : "Buscar imagens com fonte (indisponível nesta versão: envie suas imagens no editor)"),
+            h("label", { class: "check" }, imgs, hasImg ? "Buscar imagens com crédito automaticamente (licenças livres)" : "Buscar imagens com crédito (indisponível nesta versão: envie suas imagens no editor)"),
             h("label", { class: "f" }, "Pedidos extras (opcional)", extra),
             h("div", { class: "row" }, go), prog));
         if (preset) setTimeout(() => { card.scrollIntoView({ block: "start" }); (topic.value ? go : topic).focus(); }, 60);
@@ -1114,22 +1299,24 @@
           if (!r.ok) { AV.toast(r.error); return; }
           const req = { topic: t, level: r.level, subject: r.subject, codes: r.codes, count: +count.value, theme: style.value === "auto" ? AUTO_THEME(r.subject, r.level) : style.value, lang: lang.value, images: imgs.checked, extra: extra.value.trim() };
           ctrl = new AbortController(); go.disabled = true; prog.hidden = false;
+          const live = liveDeckPanel("Criando sua apresentação", [["plan", "Planejando os slides"], ["write", "Escrevendo o texto"], ["img", "Buscando imagens com fonte"], ["design", "Montando o design"]], req.theme);
+          clearBox(liveBox); liveBox.appendChild(live.el); liveBox.hidden = false;
           const step = (msg, f) => { status.textContent = AV.t(msg); bar.firstChild.style.width = Math.round(f * 100) + "%"; };
           try {
-            const deck = await aiDeck(req, ctrl.signal, step);
+            const deck = await aiDeck(req, ctrl.signal, step, live); live.done("Pronto!");
             DeckStore.save(deck);
             if (!root.isConnected) { AV.toast("Apresentação criada: está em Slides e apresentações."); return; }
             AV.toast("Apresentação criada. Revise os textos e as notas antes de apresentar.", 5000);
             openEditor(deck);
           } catch (e) { AV.toast(ctrl && ctrl.signal.aborted ? "Geração cancelada." : AV.AI.explain(e), 6000); }
-          finally { ctrl = null; go.disabled = false; prog.hidden = true; }
+          finally { ctrl = null; go.disabled = false; prog.hidden = true; liveBox.hidden = true; }
         }
         return card;
       }
       function openEditor(d) {
         if (editor) editor.destroy();
         AV.LS.set("deckOpen", d.id);
-        editor = Editor(cleanDeck(d), main, () => { editor = null; AV.LS.del("deckOpen"); drawGallery(); root.hidden = false; window.scrollTo(0, 0); });
+        editor = Editor(cleanDeck(d), main, () => { editor = null; AV.LS.del("deckOpen"); drawGallery(); root.hidden = false; window.scrollTo(0, 0); }, (id) => { const o = DeckStore.get(id); if (o) openEditor(o); });
         root.hidden = true;
       }
       return () => { if (ctrl) ctrl.abort(); if (editor) { editor.destroy(true); AV.LS.del("deckOpen"); } };
@@ -1159,7 +1346,7 @@
   const demoLines = (n) => Array.from({ length: n }, () => h("span", { class: "sl-demo-l" }));
 
   /* ================= editor ================= */
-  function Editor(deck, host, onExit) {
+  function Editor(deck, host, onExit, openOther) {
     let cur = 0, sel = [], hist = [], fut = [], base = JSON.stringify(deck), clip = null, editingId = null, scale = 0.5, tab = "modelos", asNew = false, presenting = null;
     const slide = () => deck.slides[cur];
     const th = () => theme(deck.theme);
@@ -1168,82 +1355,118 @@
     const nodeOf = (id) => stageSlide.querySelector('[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
 
     /* ---------- estrutura ---------- */
-    const status = h("span", { class: "small muted sl-status", "aria-live": "polite" }, "Salvo");
+    let zoom = "fit", gridMode = false, notesOpen = false, panelOpen = true;
+    const status = h("span", { class: "sl-status", "aria-live": "polite" }, h("span", { class: "sl-dot" }), h("span", { class: "sl-stxt" }, "Salvo"));
+    const setStatus = (t, cls) => { status.lastChild.textContent = AV.t(t); status.className = "sl-status " + (cls || ""); };
     const titleIn = h("input", { class: "sl-title", value: deck.title, "aria-label": "Título da apresentação", "data-notr": "", oninput: () => { deck.title = titleIn.value.slice(0, 200) || "Apresentação"; commitSoon(); } });
-    const undoB = h("button", { class: "btn sm icon ghost", "aria-label": "Desfazer (Ctrl+Z)", title: "Desfazer (Ctrl+Z)", onclick: () => undo() }, ico(IC.undo));
-    const redoB = h("button", { class: "btn sm icon ghost", "aria-label": "Refazer (Ctrl+Y)", title: "Refazer (Ctrl+Y)", onclick: () => redo() }, ico(IC.redo));
+    const undoB = h("button", { class: "btn sm icon ghost", "aria-label": "Desfazer (Ctrl+Z)", "data-tip": "Desfazer · Ctrl+Z", onclick: () => undo() }, ico(IC.undo));
+    const redoB = h("button", { class: "btn sm icon ghost", "aria-label": "Refazer (Ctrl+Y)", "data-tip": "Refazer · Ctrl+Y", onclick: () => redo() }, ico(IC.redo));
     const top = h("header", { class: "sl-top" },
-      h("button", { class: "btn sm icon ghost", "aria-label": "Voltar para a galeria", title: "Voltar", onclick: () => destroy() }, AV.icon("back")),
-      titleIn, status, h("span", { class: "spacer" }), undoB, redoB,
-      h("button", { class: "btn sm", onclick: () => improve() }, AV.icon("sparkle"), h("span", { class: "sl-hide-sm" }, "Melhorar com IA")),
-      h("button", { class: "btn sm", title: "Pré-visualizar as animações deste slide", "aria-label": "Pré-visualizar animações", onclick: () => previewAnims() }, ico(IC.anim), h("span", { class: "sl-hide-sm" }, "Prévia")),
+      h("button", { class: "btn sm icon ghost", "aria-label": "Voltar para a galeria", "data-tip": "Voltar à galeria", onclick: () => destroy() }, AV.icon("back")),
+      h("span", { class: "sl-brand", "aria-hidden": "true" }, AV.appIcon("slides", "violet")),
+      h("div", { class: "sl-file" }, titleIn, status),
+      h("span", { class: "spacer" }), undoB, redoB, h("span", { class: "sl-vsep" }),
+      h("button", { class: "btn sm ghost", "aria-label": "Atalhos do teclado (?)", "data-tip": "Atalhos · ?", onclick: () => shortcuts() }, h("b", { class: "sl-kbd" }, "?")),
+      h("button", { class: "btn sm ghost", title: "Pré-visualizar as animações deste slide", "aria-label": "Pré-visualizar animações", onclick: () => previewAnims() }, ico(IC.anim), h("span", { class: "sl-hide-sm" }, "Prévia")),
       h("button", { class: "btn sm", onclick: () => { endEdit(); stopPreview(); presenting = present(deck, cur, host); } }, AV.icon("play"), h("span", { class: "sl-hide-sm" }, "Apresentar")),
-      h("button", { class: "btn sm pri", onclick: () => exportDialog() }, AV.icon("download"), h("span", { class: "sl-hide-sm" }, "Exportar")));
-    const TABS = [["modelos", "Modelos", ico(IC.layers)], ["elementos", "Elementos", ico(IC.shapes)], ["texto", "Texto", AV.icon("type")], ["imagens", "Imagens", AV.icon("image")], ["fundo", "Fundo", ico(IC.bg)], ["dados", "Tabelas e gráficos", ico(IC.table)], ["animar", "Animar", ico(IC.anim)]];
-    const tabBar = h("div", { class: "sl-tabs", role: "tablist", "aria-label": "Ferramentas", "aria-orientation": "vertical" });
-    const panel = h("div", { class: "sl-panel", role: "tabpanel", id: "sl-panel", tabindex: "0" });
+      h("button", { class: "btn sm pri sl-share", onclick: () => exportDialog() }, AV.icon("share"), h("span", { class: "sl-hide-sm" }, "Compartilhar e exportar")));
+    const TABS = [["ia", "IA", ico(IC.ia), "Criar e melhorar slides com IA"], ["modelos", "Modelos", ico(IC.tpl), "Layouts, estilos e modelos prontos"], ["elementos", "Elementos", ico(IC.shapes), "Formas, figuras e adesivos"], ["texto", "Texto", ico(IC.text), "Títulos, textos e fontes"], ["imagens", "Imagens", ico(IC.img), "Envie ou busque imagens"], ["fundo", "Fundo", ico(IC.palette), "Cores, degradês e padrões"], ["dados", "Gráficos", ico(IC.chart), "Tabelas e gráficos"], ["animar", "Animar", ico(IC.anim), "Animações e transições"], ["meus", "Meus slides", ico(IC.stack), "Slides e apresentações"]];
+    const tabBar = h("nav", { class: "sl-tabs", role: "tablist", "aria-label": "Ferramentas", "aria-orientation": "vertical" });
+    const panelTitle = h("h2", { class: "sl-ptitle", id: "sl-ptitle" });
+    const panelBody = h("div", { class: "sl-pbody" });
+    const panel = h("div", { class: "sl-panel", role: "tabpanel", id: "sl-panel", tabindex: "-1", "aria-labelledby": "sl-ptitle" },
+      h("div", { class: "sl-phead" }, panelTitle, h("button", { class: "btn sm icon ghost", "aria-label": "Recolher painel", "data-tip": "Recolher painel", onclick: () => togglePanel(false) }, ico(IC.collapse))), panelBody);
     const tools = h("div", { class: "sl-tools", role: "toolbar", "aria-label": "Propriedades do elemento" });
     const stageSlide = h("div", { class: "sl-slide sl-live", "data-notr": "" });
     const selLayer = h("div", { class: "sl-selayer" });
     const guideV = h("div", { class: "sl-guide v", hidden: true }), guideH = h("div", { class: "sl-guide h", hidden: true });
+    const gapA = h("div", { class: "sl-gap", hidden: true }), gapB = h("div", { class: "sl-gap", hidden: true });
     const stage = h("div", { class: "sl-stage" }, stageSlide);
-    const viewport = h("div", { class: "sl-viewport", role: "region", "aria-label": "Palco do slide: clique para selecionar, arraste para mover, clique duas vezes para editar o texto" }, stage);
-    const notes = h("textarea", { class: "in sl-notes", rows: 2, placeholder: "Notas do apresentador (aparecem só para você ao apresentar)", "aria-label": "Notas do apresentador", "data-notr": "", oninput: () => { slide().notes = notes.value.slice(0, 6000); commitSoon(); } });
+    const floatMenu = h("div", { class: "sl-float", role: "toolbar", "aria-label": "Ações rápidas", hidden: true });
+    const viewport = h("div", { class: "sl-viewport", role: "region", "aria-label": "Palco do slide: clique para selecionar, arraste para mover ou para selecionar vários, clique duas vezes para editar o texto. Solte imagens aqui." }, stage, floatMenu);
+    const gridView = h("div", { class: "sl-gridview", hidden: true, role: "region", "aria-label": "Todos os slides" });
+    const notes = h("textarea", { class: "in sl-notes", rows: 3, placeholder: "Notas do apresentador (aparecem só para você ao apresentar)", "aria-label": "Notas do apresentador", "data-notr": "", oninput: () => { slide().notes = notes.value.slice(0, 6000); commitSoon(); } });
     const trans = h("select", { class: "in sl-trans", "aria-label": "Transição do slide", onchange: () => { slide().transition = trans.value; commit(); if (tab === "animar") drawPanel(); } }, TRANSITIONS.map(([v, l]) => h("option", { value: v }, l)));
     const tdurSel = h("select", { class: "in sl-trans", "aria-label": "Duração da transição", onchange: () => { slide().tdur = +tdurSel.value; commit(); } }, [[0.4, "Rápida"], [0.7, "Normal"], [1.2, "Lenta"]].map(([v, l]) => h("option", { value: v }, l)));
-    const under = h("div", { class: "sl-under" }, h("div", { class: "sl-tl" }, h("span", null, "Transição"), trans, tdurSel),
-      h("button", { class: "btn sm ghost", onclick: () => { deck.slides.forEach((s) => { s.transition = slide().transition; s.tdur = slide().tdur; }); commit(); AV.toast("Transição aplicada a todos os slides."); } }, "Aplicar a todos"), notes);
-    const thumbs = h("div", { class: "sl-thumbs", role: "list", "aria-label": "Slides" });
-    const side = h("aside", { class: "sl-side", "aria-label": "Lista de slides" }, thumbs,
-      h("button", { class: "btn sm sl-add", onclick: () => addSlide() }, AV.icon("plus"), "Adicionar slide"));
+    const under = h("div", { class: "sl-under", hidden: true }, notes, h("div", { class: "sl-tl" }, h("span", null, "Transição"), trans, tdurSel,
+      h("button", { class: "btn sm ghost", onclick: () => { deck.slides.forEach((s) => { s.transition = slide().transition; s.tdur = slide().tdur; }); commit(); AV.toast("Transição aplicada a todos os slides."); } }, "Aplicar a todos")));
+    const strip = h("div", { class: "sl-strip", role: "list", "aria-label": "Slides" });
+    const counter = h("span", { class: "sl-counter", "aria-live": "polite" });
+    const zoomLbl = h("button", { class: "btn sm ghost sl-zoomv", "aria-label": "Ajustar o slide à tela", "data-tip": "Ajustar à tela · Ctrl+0", onclick: () => setZoom("fit") }, "100%");
+    const notesB = h("button", { class: "btn sm ghost", "aria-pressed": "false", "aria-label": "Notas do apresentador e transição", onclick: () => toggleNotes() }, ico(IC.notes), h("span", { class: "sl-hide-sm" }, "Notas"));
+    const gridB = h("button", { class: "btn sm ghost icon", "aria-pressed": "false", "aria-label": "Ver todos os slides em grade", "data-tip": "Grade de slides", onclick: () => toggleGrid() }, ico(IC.grid));
+    const bottom = h("div", { class: "sl-bottom" }, notesB, strip, h("div", { class: "sl-bright" }, gridB, counter,
+      h("div", { class: "sl-zoom", role: "group", "aria-label": "Zoom" },
+        h("button", { class: "btn sm icon ghost", "aria-label": "Diminuir zoom", "data-tip": "Diminuir zoom · Ctrl −", onclick: () => stepZoom(-1) }, ico("M5 12h14")), zoomLbl,
+        h("button", { class: "btn sm icon ghost", "aria-label": "Aumentar zoom", "data-tip": "Aumentar zoom · Ctrl +", onclick: () => stepZoom(1) }, ico("M12 5v14M5 12h14")))));
     const narrow = h("div", { class: "sl-narrow", role: "note" }, h("span", null, "O estúdio funciona melhor em telas maiores (computador ou tablet deitado). Você pode continuar editando aqui."), h("button", { class: "btn sm ghost icon", "aria-label": "Fechar aviso", onclick: () => narrow.remove() }, AV.icon("x")));
-    const root = h("div", { class: "sl-ed", role: "region", "aria-label": "Estúdio de slides" }, top, narrow,
-      h("div", { class: "sl-body" }, tabBar, panel, h("section", { class: "sl-center", "aria-label": "Edição" }, tools, viewport, under), side));
+    const body = h("div", { class: "sl-body" }, tabBar, panel, h("section", { class: "sl-center", "aria-label": "Edição" }, tools, viewport, gridView, under, bottom));
+    const root = h("div", { class: "sl-ed", role: "region", "aria-label": "Estúdio de slides" }, top, narrow, body);
     host.appendChild(root);
     document.documentElement.classList.add("sl-lock");
 
-    TABS.forEach(([id, label, ic]) => tabBar.appendChild(h("button", { role: "tab", id: "sl-tab-" + id, "aria-controls": "sl-panel", "aria-selected": String(id === tab), tabindex: id === tab ? "0" : "-1", class: "sl-tab", onclick: () => setTab(id), onkeydown: (e) => { if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); const i = TABS.findIndex((t) => t[0] === tab), n = TABS[(i + (e.key === "ArrowDown" ? 1 : TABS.length - 1)) % TABS.length][0]; setTab(n); document.getElementById("sl-tab-" + n).focus(); } } }, ic, h("span", null, label))));
-    function setTab(id) { tab = id; tabBar.querySelectorAll("[role=tab]").forEach((b) => { const on = b.id === "sl-tab-" + id; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; }); panel.setAttribute("aria-labelledby", "sl-tab-" + id); drawPanel(); }
+    TABS.forEach(([id, label, ic, tip]) => tabBar.appendChild(h("button", { role: "tab", id: "sl-tab-" + id, "aria-controls": "sl-panel", "aria-selected": String(id === tab), tabindex: id === tab ? "0" : "-1", class: "sl-tab", "data-tip": tip,
+      onclick: () => { if (id === tab && panelOpen) togglePanel(false); else setTab(id); },
+      onkeydown: (e) => { if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); const i = TABS.findIndex((t) => t[0] === tab), n = TABS[(i + (e.key === "ArrowDown" ? 1 : TABS.length - 1)) % TABS.length][0]; setTab(n); document.getElementById("sl-tab-" + n).focus(); } } },
+      h("span", { class: "sl-tabi" }, ic), h("span", { class: "sl-tabl" }, label))));
+    function setTab(id) {
+      tab = id; togglePanel(true, true);
+      tabBar.querySelectorAll("[role=tab]").forEach((b) => { const on = b.id === "sl-tab-" + id; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; });
+      const T0 = TABS.find((t) => t[0] === id) || [, "", , ""]; panelTitle.textContent = T0[1]; panelTitle.title = T0[3]; drawPanel();
+    }
+    function togglePanel(on, quiet) { panelOpen = on; body.classList.toggle("nopanel", !on); if (!on) tabBar.querySelectorAll("[role=tab]").forEach((b) => b.setAttribute("aria-selected", "false")); if (!quiet) requestAnimationFrame(fit); else requestAnimationFrame(fit); }
+    function toggleNotes() { notesOpen = !notesOpen; under.hidden = !notesOpen; notesB.setAttribute("aria-pressed", String(notesOpen)); requestAnimationFrame(fit); if (notesOpen) notes.focus(); }
+    function toggleGrid(on) { gridMode = on == null ? !gridMode : on; gridView.hidden = !gridMode; viewport.hidden = gridMode; tools.hidden = gridMode; gridB.setAttribute("aria-pressed", String(gridMode)); if (gridMode) { stopPreview(); drawGrid(); } else requestAnimationFrame(fit); }
 
-    /* ---------- escala do palco ---------- */
+    /* ---------- escala do palco e zoom ---------- */
+    const ZOOMS = [25, 50, 75, 100, 125, 150, 200];
     function fit() {
-      const r = viewport.getBoundingClientRect(); if (!r.width) return;
-      scale = Math.max(0.1, Math.min((r.width - 32) / W, (r.height - 32) / H));
+      const r = viewport.getBoundingClientRect(); if (!r.width || viewport.hidden) return;
+      const fitS = Math.max(0.1, Math.min((r.width - 48) / W, (r.height - 48) / H));
+      scale = zoom === "fit" ? fitS : zoom / 100;
+      viewport.classList.toggle("zoomed", zoom !== "fit" && scale > fitS);
       stage.style.width = W * scale + "px"; stage.style.height = H * scale + "px";
       stageSlide.style.transform = "scale(" + scale + ")"; stageSlide.style.setProperty("--k", String(1 / scale));
+      zoomLbl.textContent = Math.round(scale * 100) + "%"; zoomLbl.setAttribute("aria-label", "Zoom " + Math.round(scale * 100) + "%: ajustar à tela");
+      placeFloat();
     }
+    function setZoom(z) { zoom = z === "fit" ? "fit" : clamp(Math.round(z), 25, 200); fit(); }
+    function stepZoom(d) { const curP = Math.round(scale * 100), next = d > 0 ? ZOOMS.find((z) => z > curP + 1) || 200 : [...ZOOMS].reverse().find((z) => z < curP - 1) || 25; setZoom(next); }
     const ro = "ResizeObserver" in window ? new ResizeObserver(() => fit()) : null; ro && ro.observe(viewport);
     window.addEventListener("resize", fit);
+    viewport.addEventListener("wheel", (ev) => { if (!(ev.ctrlKey || ev.metaKey)) return; ev.preventDefault(); stepZoom(ev.deltaY < 0 ? 1 : -1); }, { passive: false });
 
     /* ---------- histórico e salvamento ---------- */
-    const saveSoon = AV.debounce(() => { status.textContent = AV.t(DeckStore.save(deck) ? "Salvo" : "Não salvo"); }, 500);
+    const saveSoon = AV.debounce(() => { const ok = DeckStore.save(deck); setStatus(ok ? "Salvo" : "Não salvo", ok ? "" : "bad"); }, 500);
+    const dirty = new Set();
     function commit() {
       const j = JSON.stringify(deck); if (j === base) return;
       hist.push(base); if (hist.length > 40) hist.shift(); base = j; fut = [];
-      status.textContent = AV.t("Salvando…"); saveSoon(); thumbsSoon(); updUndo();
+      if (slide()) dirty.add(slide().id);
+      setStatus("Salvando…", "busy"); saveSoon(); thumbsSoon(); updUndo();
     }
     const commitSoon = AV.debounce(commit, 350);
-    function restore(j) { deck = cleanDeck(JSON.parse(j)); base = j; cur = clamp(cur, 0, deck.slides.length - 1); sel = sel.filter((id) => find(id)); titleIn.value = deck.title; drawAll(); saveSoon(); updUndo(); }
+    function restore(j) { deck = cleanDeck(JSON.parse(j)); base = j; thumbCache.clear(); cur = clamp(cur, 0, deck.slides.length - 1); sel = sel.filter((id) => find(id)); titleIn.value = deck.title; drawAll(); saveSoon(); updUndo(); }
     function undo() { endEdit(); commitSoon.cancel(); commit(); if (!hist.length) return; fut.push(base); restore(hist.pop()); }
     function redo() { endEdit(); if (!fut.length) return; hist.push(base); restore(fut.pop()); }
     function updUndo() { undoB.disabled = !hist.length; redoB.disabled = !fut.length; }
 
     /* ---------- desenho ---------- */
-    function drawAll() { drawStage(); drawThumbs(); drawTools(); drawPanel(); syncSlideFields(); }
-    function syncSlideFields() { notes.value = slide().notes || ""; trans.value = slide().transition || "none"; const td = slide().tdur || 0.7; tdurSel.value = String([0.4, 0.7, 1.2].reduce((a, b) => (Math.abs(b - td) < Math.abs(a - td) ? b : a))); }
+    function drawAll() { drawStage(); drawThumbs(); drawTools(); drawPanel(); syncSlideFields(); if (gridMode) drawGrid(); }
+    function syncSlideFields() { notes.value = slide().notes || ""; trans.value = slide().transition || "none"; const td = slide().tdur || 0.7; tdurSel.value = String([0.4, 0.7, 1.2].reduce((a, b) => (Math.abs(b - td) < Math.abs(a - td) ? b : a))); counter.textContent = AV.t("Página") + " " + (cur + 1) + " / " + deck.slides.length; }
     function drawStage() {
       /* fecha a edição de texto antes de redesenhar: tirar o elemento focado do palco dispara o blur no meio da troca */
       if (editingId) endEdit();
       const s = slide(); clearBox(stageSlide); applyBg(stageSlide, s.bg);
       s.els.forEach((e) => { const n = renderEl(e); if (e.locked) n.classList.add("locked"); stageSlide.appendChild(n); });
-      stageSlide.append(guideV, guideH, selLayer); drawSel();
+      stageSlide.append(guideV, guideH, gapA, gapB, selLayer); drawSel();
     }
     function rerender(e) { const old = nodeOf(e.id); if (!old) return; const n = renderEl(e); if (e.locked) n.classList.add("locked"); old.replaceWith(n); }
     function drawSel() {
       clearBox(selLayer);
       const els = selected();
       els.forEach((e) => {
-        const b = h("div", { class: "sl-sel" + (e.locked ? " lk" : "") + (editingId === e.id ? " ed" : "") }); place(b, e, true);
+        const b = h("div", { class: "sl-sel" + (e.locked ? " lk" : "") + (editingId === e.id ? " ed" : "") + (e.group ? " grp" : "") }); place(b, e, true);
         if (els.length === 1 && !e.locked && editingId !== e.id) {
           const hs = e.type === "shape" && e.shape === "line" ? ["e", "w"] : ["nw", "n", "ne", "e", "se", "s", "sw", "w"];
           hs.forEach((k) => b.appendChild(h("div", { class: "sl-hd sl-hd-" + k, "data-hd": k })));
@@ -1251,29 +1474,80 @@
         }
         selLayer.appendChild(b);
       });
+      if (els.length > 1) { const bb = bbox(els), g = h("div", { class: "sl-sel grpbox" }); place(g, Object.assign({ rot: 0 }, bb), true); selLayer.appendChild(g); }
+      placeFloat();
     }
-    let thumbT = null;
-    function thumbsSoon() { clearTimeout(thumbT); thumbT = setTimeout(drawThumbs, 300); }
-    let dragFrom = null;
+    /* menu flutuante junto da seleção */
+    function placeFloat() {
+      const els = selected();
+      if (!els.length || editingId || dragging || gridMode) { floatMenu.hidden = true; return; }
+      const bb = bbox(els), vr = viewport.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+      const x = sr.left - vr.left + viewport.scrollLeft + (bb.x + bb.w / 2) * scale, y = sr.top - vr.top + viewport.scrollTop + bb.y * scale;
+      if (floatMenu.dataset.key !== sel.join(",") + (els[0].locked ? "L" : "")) {
+        floatMenu.dataset.key = sel.join(",") + (els[0].locked ? "L" : "");
+        clearBox(floatMenu);
+        floatMenu.append(
+          h("button", { class: "btn sm icon ghost", "aria-label": "Duplicar (Ctrl+D)", "data-tip": "Duplicar", onclick: () => dupSel() }, AV.icon("copy")),
+          h("button", { class: "btn sm icon ghost", "aria-label": els[0].locked ? "Desbloquear" : "Bloquear", "data-tip": els[0].locked ? "Desbloquear" : "Bloquear", onclick: () => { const v = !els[0].locked; selected().forEach((x) => (x.locked = v)); commit(); drawStage(); drawTools(); } }, ico(els[0].locked ? IC.lock : IC.unlock)),
+          h("button", { class: "btn sm icon ghost", "aria-label": "Excluir (Delete)", "data-tip": "Excluir", onclick: () => removeSel() }, AV.icon("trash")),
+          h("button", { class: "btn sm icon ghost", "aria-label": "Mais opções", "data-tip": "Posição e camadas", onclick: () => { const p = tools.querySelector(".sl-pop.r"); if (p) { p.open = true; p.querySelector("summary").focus(); } } }, ico(IC.more)));
+      }
+      floatMenu.hidden = false;
+      floatMenu.style.left = Math.round(x) + "px"; floatMenu.style.top = Math.round(Math.max(8, y - 54)) + "px";
+    }
+    /* ---------- faixa de páginas (miniaturas preguiçosas) e grade ---------- */
+    let thumbT = null, dragFrom = null, dragging = false;
+    const thumbCache = new Map();
+    const thumbIO = "IntersectionObserver" in window ? new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) { thumbIO.unobserve(en.target); fillThumb(en.target); } }), { rootMargin: "200px" }) : null;
+    function fillThumb(box) {
+      const s = deck.slides.find((x) => x.id === box.dataset.sid); if (!s) return;
+      const w = +box.dataset.w; let m = thumbCache.get(s.id + ":" + w);
+      if (!m || dirty.has(s.id) || m.__slide !== s) { m = mini(s, w); m.__slide = s; thumbCache.set(s.id + ":" + w, m); }
+      clearBox(box); box.appendChild(m.isConnected ? m.cloneNode(true) : m);
+    }
+    function lazyThumb(s, w) {
+      const box = h("div", { class: "sl-lazy", "data-sid": s.id, "data-w": w, style: { width: w + "px", height: (w * 9) / 16 + "px", background: bgBase(s.bg) } });
+      if (thumbIO) thumbIO.observe(box); else fillThumb(box);
+      return box;
+    }
+    function thumbsSoon() { clearTimeout(thumbT); thumbT = setTimeout(() => { drawThumbs(); if (gridMode) drawGrid(); }, 300); }
+    function dndProps(i, item) {
+      return { draggable: "true",
+        ondragstart: (e) => { dragFrom = i; e.dataTransfer.effectAllowed = "move"; try { e.dataTransfer.setData("text/plain", String(i)); } catch (x) {} },
+        ondragover: (e) => { if (dragFrom != null) { e.preventDefault(); item().classList.add("drop"); } },
+        ondragleave: () => item().classList.remove("drop"),
+        ondrop: (e) => { e.preventDefault(); item().classList.remove("drop"); if (dragFrom != null && dragFrom !== i) moveSlide(dragFrom, i); dragFrom = null; },
+        ondragend: () => { dragFrom = null; } };
+    }
     function drawThumbs() {
-      clearBox(thumbs);
+      const keepScroll = strip.scrollLeft; clearBox(strip);
       deck.slides.forEach((s, i) => {
-        const item = h("div", { class: "sl-th" + (i === cur ? " on" : ""), role: "listitem", draggable: "true",
-          ondragstart: (e) => { dragFrom = i; e.dataTransfer.effectAllowed = "move"; try { e.dataTransfer.setData("text/plain", String(i)); } catch (x) {} },
-          ondragover: (e) => { if (dragFrom != null) { e.preventDefault(); item.classList.add("drop"); } },
-          ondragleave: () => item.classList.remove("drop"),
-          ondrop: (e) => { e.preventDefault(); item.classList.remove("drop"); if (dragFrom != null && dragFrom !== i) moveSlide(dragFrom, i); dragFrom = null; },
-          ondragend: () => { dragFrom = null; } },
-          h("button", { class: "sl-thb", "aria-label": "Slide " + (i + 1) + (i === cur ? " (atual)" : "") + (hasAnim(s) ? ", com animações" : ""), "aria-current": i === cur ? "true" : "false", onclick: () => goSlide(i) }, h("span", { class: "sl-thn" }, String(i + 1)), hasAnim(s) ? h("span", { class: "sl-thanim", title: "Com animações" }, ico(IC.anim)) : null, mini(s, 136)),
+        let item = null;
+        item = h("div", Object.assign({ class: "sl-th" + (i === cur ? " on" : "") }, dndProps(i, () => item)),
+          h("button", { class: "sl-thb", "aria-label": "Slide " + (i + 1) + (i === cur ? " (atual)" : "") + (hasAnim(s) ? ", com animações" : ""), "aria-current": i === cur ? "true" : "false", onclick: () => goSlide(i) },
+            lazyThumb(s, 128), hasAnim(s) ? h("span", { class: "sl-thanim", title: "Com animações" }, ico(IC.anim)) : null),
+          h("span", { class: "sl-thn", "aria-hidden": "true" }, String(i + 1)),
           h("div", { class: "sl-tha" },
-            h("button", { class: "btn sm icon ghost", "aria-label": "Mover slide " + (i + 1) + " para cima", disabled: i === 0, onclick: () => moveSlide(i, i - 1) }, AV.icon("up")),
-            h("button", { class: "btn sm icon ghost", "aria-label": "Mover slide " + (i + 1) + " para baixo", disabled: i === deck.slides.length - 1, onclick: () => moveSlide(i, i + 1) }, AV.icon("down")),
+            h("button", { class: "btn sm icon ghost", "aria-label": "Mover slide " + (i + 1) + " para a esquerda", disabled: i === 0, onclick: () => moveSlide(i, i - 1) }, ico("M15 6l-6 6 6 6")),
             h("button", { class: "btn sm icon ghost", "aria-label": "Duplicar slide " + (i + 1), onclick: () => dupSlide(i) }, AV.icon("copy")),
-            h("button", { class: "btn sm icon ghost danger", "aria-label": "Excluir slide " + (i + 1), disabled: deck.slides.length < 2, onclick: () => delSlide(i) }, AV.icon("trash"))));
-        thumbs.appendChild(item);
+            h("button", { class: "btn sm icon ghost", "aria-label": "Excluir slide " + (i + 1), disabled: deck.slides.length < 2, onclick: () => delSlide(i) }, AV.icon("trash")),
+            h("button", { class: "btn sm icon ghost", "aria-label": "Mover slide " + (i + 1) + " para a direita", disabled: i === deck.slides.length - 1, onclick: () => moveSlide(i, i + 1) }, ico("M9 6l6 6-6 6"))));
+        strip.appendChild(h("div", { class: "sl-thw", role: "listitem" }, item, h("button", { class: "sl-ins", "aria-label": "Inserir slide depois do " + (i + 1), "data-tip": "Inserir slide", onclick: () => { cur = i; addSlide(); } }, ico("M12 5v14M5 12h14"))));
       });
+      dirty.clear();
+      strip.scrollLeft = keepScroll;
+      const on = strip.querySelector(".sl-th.on"); if (on && on.scrollIntoView) { const r = on.getBoundingClientRect(), sr = strip.getBoundingClientRect(); if (r.left < sr.left || r.right > sr.right) strip.scrollLeft += r.left - sr.left - sr.width / 2 + r.width / 2; }
+      syncSlideFields();
     }
-    function goSlide(i) { endEdit(); stopPreview(); cur = clamp(i, 0, deck.slides.length - 1); sel = []; drawStage(); drawThumbs(); drawTools(); syncSlideFields(); if (tab === "fundo" || tab === "animar") drawPanel(); }
+    function drawGrid() {
+      clearBox(gridView);
+      gridView.append(h("div", { class: "sl-gridhead" }, h("h2", null, "Todos os slides"), h("span", { class: "small muted" }, deck.slides.length + " slides · arraste para reordenar"), h("span", { class: "spacer" }), h("button", { class: "btn sm", onclick: () => toggleGrid(false) }, AV.icon("x"), "Fechar grade")));
+      const g = h("div", { class: "sl-gridlist", role: "list" });
+      deck.slides.forEach((s, i) => { let it = null; it = h("div", Object.assign({ class: "sl-gcard" + (i === cur ? " on" : ""), role: "listitem" }, dndProps(i, () => it)), h("button", { class: "sl-thb", "aria-label": "Abrir slide " + (i + 1), onclick: () => { toggleGrid(false); goSlide(i); } }, lazyThumb(s, 240)), h("span", { class: "small" }, (i + 1) + " · " + ((LAYOUTS.find((l) => l[0] === s.layout) || [, "Slide"])[1]))); g.appendChild(it); });
+      g.appendChild(h("button", { class: "sl-gadd", "aria-label": "Adicionar slide no fim", onclick: () => { cur = deck.slides.length - 1; addSlide(); } }, ico("M12 5v14M5 12h14"), "Adicionar slide"));
+      gridView.appendChild(g);
+    }
+    function goSlide(i) { endEdit(); stopPreview(); cur = clamp(i, 0, deck.slides.length - 1); sel = []; drawStage(); strip.querySelectorAll(".sl-th").forEach((t, k) => { t.classList.toggle("on", k === cur); const b = t.querySelector(".sl-thb"); b.setAttribute("aria-current", String(k === cur)); }); drawTools(); syncSlideFields(); if (tab === "fundo" || tab === "animar" || tab === "meus") drawPanel(); }
     function addSlide(s) { endEdit(); deck.slides.splice(cur + 1, 0, s || blankSlide(deck.theme)); cur++; sel = []; commit(); drawAll(); }
     function dupSlide(i) { const c = AV.clone(deck.slides[i]); c.id = AV.uid(); c.els.forEach((e) => (e.id = AV.uid())); deck.slides.splice(i + 1, 0, c); cur = i + 1; sel = []; commit(); drawAll(); }
     function delSlide(i) { if (deck.slides.length < 2) return; deck.slides.splice(i, 1); cur = clamp(cur > i ? cur - 1 : cur, 0, deck.slides.length - 1); sel = []; commit(); drawAll(); AV.toast("Slide excluído. Ctrl+Z desfaz."); }
@@ -1282,28 +1556,43 @@
     /* ---------- interação no palco ---------- */
     function pt(ev) { const r = stageSlide.getBoundingClientRect(); return { x: (ev.clientX - r.left) / scale, y: (ev.clientY - r.top) / scale }; }
     function drag(onMove, onUp) {
+      dragging = true; floatMenu.hidden = true;
       const mv = (e) => onMove(pt(e), e);
-      const up = (e) => { window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up); onUp && onUp(e); };
+      const up = (e) => { window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up); dragging = false; onUp && onUp(e); placeFloat(); };
       window.addEventListener("pointermove", mv); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
     }
     function bbox(els) { const x0 = Math.min(...els.map((e) => e.x)), y0 = Math.min(...els.map((e) => e.y)), x1 = Math.max(...els.map((e) => e.x + e.w)), y1 = Math.max(...els.map((e) => e.y + e.h)); return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }; }
-    function guides(v, hz) { guideV.hidden = !v; guideH.hidden = !hz; }
+    function guides(v, hz) { guideV.hidden = v == null || v === false; guideH.hidden = hz == null || hz === false; if (typeof v === "number") guideV.style.left = v + "px"; if (typeof hz === "number") guideH.style.top = hz + "px"; }
+    const withGroup = (ids) => { const s = slide(), gs = new Set(s.els.filter((e) => ids.includes(e.id) && e.group).map((e) => e.group)); return gs.size ? [...new Set(ids.concat(s.els.filter((e) => gs.has(e.group)).map((e) => e.id)))] : ids; };
     viewport.addEventListener("pointerdown", (ev) => {
       if (ev.button !== 0) return;
       tools.querySelectorAll("details[open]").forEach((o) => { o.open = false; });
+      if (ev.target.closest(".sl-float")) return;
       if (editingId && ev.target.closest(".sl-txt[contenteditable]")) return;
       const hd = ev.target.closest("[data-hd]");
       if (hd) { ev.preventDefault(); startHandle(ev, hd.dataset.hd); return; }
       const node = ev.target.closest(".sl-el");
       if (editingId && (!node || node.dataset.id !== editingId)) endEdit();
-      if (!node || !stageSlide.contains(node)) { if (!ev.shiftKey) { sel = []; drawSel(); drawTools(); } return; }
+      if (!node || !stageSlide.contains(node)) { ev.preventDefault(); startMarquee(ev); return; }
       ev.preventDefault();
-      const id = node.dataset.id, wasSel = sel.includes(id);
-      if (ev.shiftKey) sel = wasSel ? sel.filter((x) => x !== id) : sel.concat(id);
-      else if (!wasSel) sel = [id];
+      const id = node.dataset.id, wasSel = sel.includes(id), grp = withGroup([id]);
+      if (ev.shiftKey) sel = wasSel ? sel.filter((x) => !grp.includes(x)) : [...new Set(sel.concat(grp))];
+      else if (!wasSel) sel = grp;
       drawSel(); drawTools();
       if (sel.includes(id)) startMove(ev, id, wasSel);
     });
+    function startMarquee(ev) {
+      const p0 = pt(ev), base0 = ev.shiftKey ? sel.slice() : [];
+      const box = h("div", { class: "sl-marquee" }); let moved = false;
+      drag((p) => {
+        if (!moved && Math.hypot(p.x - p0.x, p.y - p0.y) * scale < 4) return;
+        if (!moved) { moved = true; selLayer.appendChild(box); }
+        const r = { x: Math.min(p.x, p0.x), y: Math.min(p.y, p0.y), w: Math.abs(p.x - p0.x), h: Math.abs(p.y - p0.y) };
+        Object.assign(box.style, { left: r.x + "px", top: r.y + "px", width: r.w + "px", height: r.h + "px" });
+        const hit = slide().els.filter((e) => e.x < r.x + r.w && e.x + e.w > r.x && e.y < r.y + r.h && e.y + e.h > r.y && !(e.role === "deco" && e.w >= W && e.h >= H)).map((e) => e.id);
+        sel = withGroup([...new Set(base0.concat(hit))]); drawSel(); selLayer.appendChild(box);
+      }, () => { box.remove(); if (!moved && !ev.shiftKey) sel = []; drawSel(); drawTools(); });
+    }
     viewport.addEventListener("dblclick", (ev) => {
       const node = ev.target.closest(".sl-el"); if (!node) return;
       const e = find(node.dataset.id); if (!e || e.locked) return;
@@ -1312,25 +1601,49 @@
       else if (e.type === "table") tableDialog(e);
       else if (e.type === "chart") chartDialog(e);
     });
+    /* soltar imagens do computador direto no palco */
+    viewport.addEventListener("dragover", (ev) => { if (ev.dataTransfer && [...ev.dataTransfer.types].includes("Files")) { ev.preventDefault(); viewport.classList.add("dropping"); } });
+    viewport.addEventListener("dragleave", () => viewport.classList.remove("dropping"));
+    viewport.addEventListener("drop", (ev) => {
+      viewport.classList.remove("dropping");
+      const files = [...((ev.dataTransfer && ev.dataTransfer.files) || [])].filter((f) => /^image\//.test(f.type)); if (!files.length) return;
+      ev.preventDefault(); const p = pt(ev);
+      files.slice(0, 6).forEach((f, i) => readImage(f).then((im) => insertImage(Object.assign(im, { alt: f.name.replace(/\.[a-z0-9]+$/i, "") }), null, { x: p.x + i * 30, y: p.y + i * 30 })).catch((x) => AV.toast(x.message)));
+    });
+    /* guias inteligentes: bordas e centros de outros elementos, do slide, e espaçamento igual */
+    function snapTargets(ids) {
+      const xs = [0, W / 2, W], ys = [0, H / 2, H], rects = [];
+      slide().els.forEach((e) => { if (ids.includes(e.id) || (e.role === "deco" && e.w >= W - 40)) return; xs.push(e.x, e.x + e.w / 2, e.x + e.w); ys.push(e.y, e.y + e.h / 2, e.y + e.h); rects.push(e); });
+      return { xs, ys, rects };
+    }
+    function snapAxis(vals, targets, T) { let best = null; vals.forEach((v, i) => targets.forEach((t) => { const d = t - v; if (Math.abs(d) < T && (!best || Math.abs(d) < Math.abs(best.d))) best = { d, t, i }; })); return best; }
     function startMove(ev, id, wasSel) {
       const p0 = pt(ev), items = selected().filter((e) => !e.locked).map((e) => ({ e, x: e.x, y: e.y }));
       if (!items.length) return;
-      const bb = bbox(items.map((i) => i.e)); let moved = false;
-      drag((p) => {
+      const bb = bbox(items.map((i) => i.e)), tg = snapTargets(items.map((i) => i.e.id)); let moved = false;
+      drag((p, me) => {
         let dx = p.x - p0.x, dy = p.y - p0.y;
         if (!moved && Math.hypot(dx, dy) * scale < 3) return; moved = true;
-        const Tn = 8 / Math.max(scale, 0.3) * 0.6;
-        if (Math.abs(bb.x + dx) < Tn) dx = -bb.x; else if (Math.abs(bb.x + bb.w + dx - W) < Tn) dx = W - bb.x - bb.w;
-        if (Math.abs(bb.y + dy) < Tn) dy = -bb.y; else if (Math.abs(bb.y + bb.h + dy - H) < Tn) dy = H - bb.y - bb.h;
-        const cx = bb.x + bb.w / 2 + dx, cy = bb.y + bb.h / 2 + dy; let gv = false, gh = false;
-        if (Math.abs(cx - W / 2) < Tn) { dx += W / 2 - cx; gv = true; }
-        if (Math.abs(cy - H / 2) < Tn) { dy += H / 2 - cy; gh = true; }
+        if (me.shiftKey) { if (Math.abs(dx) > Math.abs(dy)) dy = 0; else dx = 0; }
+        const Tn = 6 / Math.max(scale, 0.3);
+        const sx = me.altKey ? null : snapAxis([bb.x + dx, bb.x + bb.w / 2 + dx, bb.x + bb.w + dx], tg.xs, Tn);
+        const sy = me.altKey ? null : snapAxis([bb.y + dy, bb.y + bb.h / 2 + dy, bb.y + bb.h + dy], tg.ys, Tn);
+        if (sx) dx += sx.d; if (sy) dy += sy.d;
+        /* espaçamento igual entre vizinhos na horizontal */
+        let gap = null;
+        if (!sx && !me.altKey) {
+          const nx = bb.x + dx, ny = bb.y + dy, ov = (e) => e.y < ny + bb.h && e.y + e.h > ny;
+          const L = tg.rects.filter((e) => ov(e) && e.x + e.w <= nx + 1).sort((a, b) => b.x + b.w - (a.x + a.w))[0], R = tg.rects.filter((e) => ov(e) && e.x >= nx + bb.w - 1).sort((a, b) => a.x - b.x)[0];
+          if (L && R) { const gl = nx - (L.x + L.w), gr = R.x - (nx + bb.w); if (Math.abs(gl - gr) < Tn * 1.5) { const g2 = (R.x - (L.x + L.w) - bb.w) / 2; dx = L.x + L.w + g2 - bb.x; gap = { y: ny + bb.h / 2, a: [L.x + L.w, L.x + L.w + g2], b: [L.x + L.w + g2 + bb.w, R.x] }; } }
+        }
         items.forEach((i) => { i.e.x = Math.round(i.x + dx); i.e.y = Math.round(i.y + dy); const n = nodeOf(i.e.id); n && place(n, i.e); });
-        guides(gv, gh); drawSel();
+        guides(sx ? sx.t : null, sy ? sy.t : null);
+        [gapA, gapB].forEach((g, k) => { if (!gap) { g.hidden = true; return; } const seg = k ? gap.b : gap.a; g.hidden = false; Object.assign(g.style, { left: seg[0] + "px", width: Math.max(0, seg[1] - seg[0]) + "px", top: gap.y + "px" }); });
+        drawSel();
       }, () => {
-        guides(false, false);
+        guides(null, null); gapA.hidden = gapB.hidden = true;
         if (moved) { commit(); drawTools(); }
-        else if (!ev.shiftKey && sel.length > 1 && wasSel) { sel = [id]; drawSel(); drawTools(); }
+        else if (!ev.shiftKey && sel.length > 1 && wasSel) { sel = withGroup([id]); drawSel(); drawTools(); }
       });
     }
     function startHandle(ev, k) {
@@ -1345,25 +1658,30 @@
         return;
       }
       const sx = k.includes("e") ? 1 : k.includes("w") ? -1 : 0, sy = k.includes("s") ? 1 : k.includes("n") ? -1 : 0;
-      const corner = sx && sy, keep = corner && (e.type !== "shape" || ev.shiftKey) || e.type === "sticker";
+      const corner = sx && sy, keepDefault = (corner && e.type !== "shape") || e.type === "sticker";
       const th0 = s0.rot * Math.PI / 180, cs = Math.cos(th0), sn = Math.sin(th0);
       drag((p, me) => {
         const dx = p.x - p0.x, dy = p.y - p0.y, lx = dx * cs + dy * sn, ly = -dx * sn + dy * cs;
         let nw = Math.max(12, s0.w + sx * lx), nh = Math.max(e.type === "shape" && e.shape === "line" ? s0.h : 12, s0.h + sy * ly);
         if (!sy) nh = s0.h; if (!sx) nw = s0.w;
-        if (keep || (corner && me.shiftKey)) { const r = Math.max(nw / s0.w, nh / s0.h); nw = Math.max(12, s0.w * r); nh = Math.max(12, s0.h * r); }
-        if (e.type === "sticker" && !corner) { const r = sx ? nw / s0.w : nh / s0.h; nw = s0.w * r; nh = s0.h * r; }
+        /* Shift trava (ou destrava) a proporção */
+        const keep = me.shiftKey ? !keepDefault || !corner ? true : false : keepDefault;
+        if (keep && corner) { const r = Math.max(nw / s0.w, nh / s0.h); nw = Math.max(12, s0.w * r); nh = Math.max(12, s0.h * r); }
+        else if (keep && e.type !== "text") { const r = sx ? nw / s0.w : nh / s0.h; nw = Math.max(12, s0.w * r); nh = Math.max(12, s0.h * r); }
         const ox = sx ? sx * (nw - s0.w) / 2 : 0, oy = sy ? sy * (nh - s0.h) / 2 : 0;
         const gx = ox * cs - oy * sn, gy = ox * sn + oy * cs, ncx = cx0 + gx, ncy = cy0 + gy;
         e.w = Math.round(nw); e.h = Math.round(nh); e.x = Math.round(ncx - nw / 2); e.y = Math.round(ncy - nh / 2);
-        if (e.type === "text" && corner) e.size = clamp(Math.round(s0.size * nw / s0.w * 10) / 10, 6, 400);
+        if (e.type === "text" && corner && keep) e.size = clamp(Math.round(s0.size * nw / s0.w * 10) / 10, 6, 400);
         rerender(e); drawSel();
-      }, () => { if (e.type === "text") fitText(e); commit(); drawSel(); drawTools(); });
+      }, () => { if (e.type === "text") { if (sy && !sx) fitFont(e); else fitText(e); } commit(); drawSel(); drawTools(); });
     }
-    function fitText(e) {
-      const n = nodeOf(e.id), t = n && n.querySelector(".sl-txt"); if (!t) return;
-      t.style.minHeight = "0"; const need = Math.ceil(t.offsetHeight); t.style.minHeight = "";
-      if (need > e.h) { e.h = need; place(n, e); }
+    function measureText(e) { const n = nodeOf(e.id), t = n && n.querySelector(".sl-txt"); if (!t) return 0; t.style.minHeight = "0"; const v = Math.ceil(t.offsetHeight); t.style.minHeight = ""; return v; }
+    function fitText(e) { const need = measureText(e); if (need > e.h) { e.h = need; const n = nodeOf(e.id); n && place(n, e); } }
+    /* texto se ajusta à altura da caixa: diminui ou aumenta a fonte */
+    function fitFont(e) {
+      let lo = 6, hi = Math.min(400, e.size * 3), best = e.size;
+      for (let i = 0; i < 12; i++) { const mid = (lo + hi) / 2; e.size = mid; rerender(e); if (measureText(e) <= e.h) { best = mid; lo = mid; } else hi = mid; }
+      e.size = Math.round(best * 10) / 10; rerender(e);
     }
     function startEdit(id) {
       const e = find(id); if (!e || e.type !== "text" || e.locked) return;
@@ -1395,16 +1713,32 @@
       if (e.type === "text") requestAnimationFrame(() => { fitText(e); drawSel(); });
       return e;
     }
+    const fresh = (e, dx) => { const c = Object.assign(AV.clone(e), { id: AV.uid(), x: e.x + dx, y: e.y + dx, locked: false }); delete c.role; return c; };
+    function regroup(arr) { const map = {}; arr.forEach((e) => { if (e.group) e.group = map[e.group] || (map[e.group] = AV.uid()); }); return arr; }
     function removeSel() { if (!sel.length) return; const s = slide(); s.els = s.els.filter((e) => !sel.includes(e.id) || e.locked); sel = sel.filter((id) => find(id)); commit(); drawStage(); drawTools(); }
-    function dupSel() { const s = slide(), add = selected().map((e) => Object.assign(AV.clone(e), { id: AV.uid(), x: e.x + 24, y: e.y + 24, locked: false, role: undefined })); if (!add.length) return; s.els.push(...add); sel = add.map((e) => e.id); commit(); drawStage(); drawTools(); }
+    function dupSel() { const s = slide(), add = regroup(selected().map((e) => fresh(e, 24))); if (!add.length) return; s.els.push(...add); sel = add.map((e) => e.id); commit(); drawStage(); drawTools(); }
     function copySel() { if (sel.length) { clip = AV.clone(selected()); AV.toast(clip.length > 1 ? clip.length + " elementos copiados." : "Elemento copiado."); } }
-    function pasteClip() { if (!clip) return false; const s = slide(), add = clip.map((e) => Object.assign(AV.clone(e), { id: AV.uid(), x: e.x + 20, y: e.y + 20, role: undefined })); clip = AV.clone(add); s.els.push(...add); sel = add.map((e) => e.id); commit(); drawStage(); drawTools(); return true; }
+    function pasteClip() { if (!clip) return false; const s = slide(), add = regroup(clip.map((e) => fresh(e, 20))); clip = AV.clone(add); s.els.push(...add); sel = add.map((e) => e.id); commit(); drawStage(); drawTools(); return true; }
+    function groupSel(on) {
+      const els = selected(); if (on && els.length < 2) return;
+      const g = AV.uid(); els.forEach((e) => { if (on) e.group = g; else delete e.group; });
+      commit(); drawSel(); drawTools(); AV.toast(on ? "Elementos agrupados." : "Grupo desfeito.");
+    }
     function nudge(dx, dy) { const els = selected().filter((e) => !e.locked); if (!els.length) return; els.forEach((e) => { e.x += dx; e.y += dy; const n = nodeOf(e.id); n && place(n, e); }); drawSel(); commitSoon(); }
     function align(how) {
-      selected().filter((e) => !e.locked).forEach((e) => {
-        if (how === "l") e.x = 0; else if (how === "c") e.x = Math.round((W - e.w) / 2); else if (how === "r") e.x = W - e.w;
-        else if (how === "t") e.y = 0; else if (how === "m") e.y = Math.round((H - e.h) / 2); else if (how === "b") e.y = H - e.h;
+      const els = selected().filter((e) => !e.locked), multi = els.length > 1 && !els.every((e) => e.group && e.group === els[0].group), bb = multi ? bbox(els) : { x: 0, y: 0, w: W, h: H };
+      els.forEach((e) => {
+        if (how === "l") e.x = bb.x; else if (how === "c") e.x = Math.round(bb.x + (bb.w - e.w) / 2); else if (how === "r") e.x = bb.x + bb.w - e.w;
+        else if (how === "t") e.y = bb.y; else if (how === "m") e.y = Math.round(bb.y + (bb.h - e.h) / 2); else if (how === "b") e.y = bb.y + bb.h - e.h;
       });
+      if (!multi && els.length > 1) { const g = bbox(els), ddx = how === "l" ? -g.x : how === "c" ? Math.round((W - g.w) / 2) - g.x : how === "r" ? W - g.w - g.x : 0, ddy = how === "t" ? -g.y : how === "m" ? Math.round((H - g.h) / 2) - g.y : how === "b" ? H - g.h - g.y : 0; els.forEach((e) => { e.x = e.x + ddx; e.y = e.y + ddy; }); }
+      commit(); drawStage();
+    }
+    function distribute(axis) {
+      const els = selected().filter((e) => !e.locked); if (els.length < 3) { AV.toast("Selecione 3 ou mais elementos para distribuir."); return; }
+      const k = axis === "h" ? "x" : "y", d = axis === "h" ? "w" : "h", s = els.slice().sort((a, b) => a[k] - b[k]);
+      const total = s.reduce((a, e) => a + e[d], 0), span = s[s.length - 1][k] + s[s.length - 1][d] - s[0][k], gap = (span - total) / (s.length - 1);
+      let acc = s[0][k]; s.forEach((e) => { e[k] = Math.round(acc); acc += e[d] + gap; });
       commit(); drawStage();
     }
     function layer(how) {
@@ -1417,14 +1751,22 @@
     function tog(fn) { return () => { upd(fn); drawTools(); }; }
     function upd(fn, live) { selected().forEach((e) => { fn(e); rerender(e); }); drawSel(); if (live) commitSoon(); else commit(); }
 
-    /* ---------- teclado e colar ---------- */
+    /* ---------- teclado, colar e atalhos ---------- */
+    const SHORTCUTS = [["Ctrl + Z / Ctrl + Y", "Desfazer / refazer"], ["Ctrl + C / Ctrl + V", "Copiar / colar elementos"], ["Ctrl + D", "Duplicar"], ["Delete", "Excluir seleção"], ["Ctrl + A", "Selecionar tudo"], ["Ctrl + G / Ctrl + Shift + G", "Agrupar / desagrupar"], ["Setas (Shift = 10 px)", "Mover a seleção"], ["Shift + arrastar", "Mover reto ou travar a proporção"], ["Alt + arrastar", "Mover sem guias"], ["Enter / duplo clique", "Editar o texto"], ["Esc", "Sair da edição / limpar seleção"], ["Ctrl + roda do mouse, Ctrl + / Ctrl −", "Zoom"], ["Ctrl + 0", "Ajustar à tela"], ["Page Up / Page Down", "Slide anterior / próximo"], ["?", "Mostrar estes atalhos"]];
+    function shortcuts() { AV.dialog("Atalhos do teclado", h("dl", { class: "sl-keys" }, SHORTCUTS.map(([k, d]) => [h("dt", null, h("kbd", null, k)), h("dd", null, d)]))); }
     const onKey = (ev) => {
       if (!root.isConnected || (presenting && document.querySelector(".sl-present")) || document.querySelector(".ovl")) return;
       const t = ev.target, typing = t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName), mod = ev.ctrlKey || ev.metaKey, k = ev.key;
       if (typing) { if (k === "Escape" && editingId) { ev.preventDefault(); t.blur(); } return; }
       if (t.closest && t.closest("[role=tablist],[role=list],.sl-pop") && k.startsWith("Arrow")) return;
+      if (k === "?" && !mod) { ev.preventDefault(); shortcuts(); return; }
+      if (mod && (k === "=" || k === "+")) { ev.preventDefault(); stepZoom(1); return; }
+      if (mod && k === "-") { ev.preventDefault(); stepZoom(-1); return; }
+      if (mod && k === "0") { ev.preventDefault(); setZoom("fit"); return; }
+      if (k === "PageDown" || k === "PageUp") { ev.preventDefault(); goSlide(cur + (k === "PageDown" ? 1 : -1)); return; }
       if (mod && k.toLowerCase() === "z") { ev.preventDefault(); ev.shiftKey ? redo() : undo(); return; }
       if (mod && k.toLowerCase() === "y") { ev.preventDefault(); redo(); return; }
+      if (mod && k.toLowerCase() === "g") { ev.preventDefault(); groupSel(!ev.shiftKey); return; }
       if (mod && k.toLowerCase() === "d") { ev.preventDefault(); dupSel(); return; }
       if (mod && k.toLowerCase() === "c") { if (sel.length) { ev.preventDefault(); copySel(); } return; }
       if (mod && k.toLowerCase() === "v") { if (clip) { ev.preventDefault(); pasteClip(); } return; }
@@ -1432,19 +1774,23 @@
       if (k === "Delete" || k === "Backspace") { if (sel.length) { ev.preventDefault(); removeSel(); } return; }
       if (k.startsWith("Arrow") && sel.length) { ev.preventDefault(); const d = ev.shiftKey ? 10 : 1; nudge(k === "ArrowLeft" ? -d : k === "ArrowRight" ? d : 0, k === "ArrowUp" ? -d : k === "ArrowDown" ? d : 0); return; }
       if (k === "Escape" && sel.length) { sel = []; drawSel(); drawTools(); return; }
+      if (k === "Escape" && gridMode) { toggleGrid(false); return; }
       if (k === "Enter" && sel.length === 1) { const e = selected()[0]; if (e.type === "text") { ev.preventDefault(); startEdit(e.id); } }
     };
     const onPaste = (ev) => {
-      if (!root.isConnected || document.querySelector(".ovl")) return;
+      if (!root.isConnected || document.querySelector(".ovl") || gridMode) return;
       const t = ev.target; if (t.isContentEditable || /^(INPUT|TEXTAREA)$/.test(t.tagName)) return;
       const f = [...((ev.clipboardData && ev.clipboardData.files) || [])].find((x) => /^image\//.test(x.type));
-      if (f) { ev.preventDefault(); insertFile(f); }
+      if (f) { ev.preventDefault(); insertFile(f); return; }
+      const tx = ev.clipboardData && ev.clipboardData.getData("text/plain");
+      if (tx && tx.trim()) { ev.preventDefault(); const th0 = th(), long = tx.length > 80; addEl(mk("text", { text: str(tx.trim(), 4000), font: th0.fontB, color: th0.ink, size: long ? 24 : 36, lh: 1.4, w: long ? 900 : 700, h: 60 })); }
     };
     document.addEventListener("keydown", onKey); document.addEventListener("paste", onPaste);
 
     /* ---------- barra de propriedades ---------- */
     const tbBtn = (label, content, fn, pressed) => h("button", { class: "btn sm" + (content instanceof Node && !(typeof content === "string") ? " icon" : ""), type: "button", "aria-label": label, title: label, "aria-pressed": pressed == null ? null : String(!!pressed), onclick: fn }, content);
     const tbColor = (label, val, fn) => h("label", { class: "sl-color", title: label }, h("input", { type: "color", value: isHex(val) ? val.toLowerCase() : "#000000", "aria-label": label, oninput: (e) => fn(e.target.value, true), onchange: (e) => fn(e.target.value, false) }));
+    const tbStep = (label, val, min, max, fn) => { const inp = h("input", { class: "in sl-num", type: "number", min, max, step: 1, value: Math.round(val * 10) / 10, "aria-label": label, onchange: () => { const v = clamp(+inp.value || min, min, max); inp.value = v; fn(v); } }); const st = (d) => { const v = clamp(Math.round((+inp.value || val) + d), min, max); inp.value = v; fn(v); }; return h("div", { class: "sl-step", role: "group", "aria-label": label }, h("button", { class: "btn sm icon ghost", type: "button", "aria-label": "Diminuir " + label.toLowerCase(), onclick: () => st(-(val > 40 ? 4 : 2)) }, ico("M5 12h14")), inp, h("button", { class: "btn sm icon ghost", type: "button", "aria-label": "Aumentar " + label.toLowerCase(), onclick: () => st(val > 40 ? 4 : 2) }, ico("M12 5v14M5 12h14"))); };
     const tbNum = (label, val, min, max, step, fn, cls) => h("input", { class: "in sl-num " + (cls || ""), type: "number", min, max, step, value: val, "aria-label": label, title: label, onchange: (e) => { const v = clamp(+e.target.value || min, min, max); e.target.value = v; fn(v); } });
     const tbRange = (label, val, min, max, step, fn) => h("label", { class: "sl-rng", title: label }, h("span", null, label), h("input", { type: "range", min, max, step, value: val, "aria-label": label, oninput: (e) => fn(+e.target.value, true), onchange: (e) => fn(+e.target.value, false) }));
     const put = (...xs) => xs.forEach((x) => { if (x) tools.appendChild(x); });
@@ -1454,80 +1800,100 @@
       const els = selected();
       if (!els.length) {
         if (tab === "animar" && animKey !== cur + ":") drawPanel();
-        put(h("span", { class: "small muted sl-hint" }, "Slide " + (cur + 1) + " de " + deck.slides.length + " · clique em um elemento para editar, dê dois cliques para escrever"),
+        const s = slide();
+        put(h("span", { class: "sl-ctx" }, "Slide " + (cur + 1)),
+          h("button", { class: "btn sm", onclick: () => setTab("modelos") }, ico(IC.tpl), "Layout"),
+          h("label", { class: "sl-color sl-colorlbl", title: "Cor de fundo" }, h("input", { type: "color", value: s.bg.type === "solid" ? s.bg.color.toLowerCase() : "#ffffff", "aria-label": "Cor de fundo do slide", onchange: (ev) => { slide().bg = cleanBg({ type: "solid", color: ev.target.value }); commit(); drawStage(); } }), h("span", null, "Fundo")),
+          h("button", { class: "btn sm", onclick: () => setTab("animar") }, ico(IC.anim), "Animar slide"),
+          h("button", { class: "btn sm", onclick: () => setTab("ia") }, ico(IC.ia), "Melhorar com IA"),
           h("span", { class: "spacer" }),
-          h("button", { class: "btn sm", onclick: () => setTab("modelos") }, ico(IC.layers), "Layout"),
-          h("button", { class: "btn sm", onclick: () => setTab("fundo") }, ico(IC.bg), "Fundo"));
+          h("span", { class: "small muted sl-hint" }, "Clique para selecionar · arraste no vazio para selecionar vários · ? mostra os atalhos"));
         return;
       }
       const e = els[0], all = (t) => els.every((x) => x.type === t);
+      const flipPop = () => pop("Virar", ico(IC.flip), h("div", { class: "sl-col" }, h("button", { class: "btn sm ghost", "aria-pressed": String(!!e.flipX), onclick: tog((x) => { x.flipX = !e.flipX; }) }, "Virar na horizontal"), h("button", { class: "btn sm ghost", "aria-pressed": String(!!e.flipY), onclick: tog((x) => { x.flipY = !e.flipY; }) }, "Virar na vertical")));
       if (all("text")) {
         const fontSel = h("select", { class: "in sl-font", "aria-label": "Fonte", onchange: () => upd((x) => { x.font = fontSel.value; }) }, DATA().FONTS.map((f) => h("option", { value: f, selected: f === e.font, style: { fontFamily: fontCss(f) } }, f)));
-        put(fontSel, tbNum("Tamanho da fonte", e.size, 6, 400, 1, (v) => upd((x) => { x.size = v; })),
+        fontSel.style.fontFamily = fontCss(e.font);
+        const isList = e.text.split("\n").filter((l) => l.trim()).every((l) => /^\s*•\s/.test(l));
+        put(fontSel, tbStep("Tamanho da fonte", e.size, 6, 400, (v) => upd((x) => { x.size = v; fitText(x); })),
           tbColor("Cor do texto", e.color, (v, live) => upd((x) => { x.color = v; }, live)),
           tbBtn("Negrito", h("b", null, "B"), tog((x) => { x.bold = !e.bold; }), e.bold),
           tbBtn("Itálico", h("i", null, "I"), tog((x) => { x.italic = !e.italic; }), e.italic),
           tbBtn("Sublinhado", h("u", null, "U"), tog((x) => { x.underline = !e.underline; }), e.underline),
           (() => { const A = [["left", "à esquerda", IC.tl], ["center", "centralizado", IC.tc], ["right", "à direita", IC.tr], ["justify", "justificado", IC.tj]], i = Math.max(0, A.findIndex((a) => a[0] === e.align)), nx = A[(i + 1) % 4]; return tbBtn("Alinhamento do texto: " + A[i][1] + " (clique para " + nx[1] + ")", ico(A[i][2]), tog((x) => { x.align = nx[0]; })); })(),
+          tbBtn(isList ? "Tirar marcadores de lista" : "Lista com marcadores", ico(IC.list), tog((x) => { x.text = x.text.split("\n").map((l) => (!l.trim() ? l : isList ? l.replace(/^\s*•\s?/, "") : "• " + l.replace(/^\s*[•\-*]\s*/, ""))).join("\n"); }), isList),
           pop("Espaçamento", ico("M4 6h16M4 12h16M4 18h16M20 3v18"), tbRange("Entrelinhas", e.lh, 0.8, 2.6, 0.05, (v, live) => upd((x) => { x.lh = v; }, live)), tbRange("Entre letras", e.ls, -4, 20, 0.5, (v, live) => upd((x) => { x.ls = v; }, live))),
-          pop("Caixa", ico("M4 5h16v14H4z"),
+          pop("Efeitos", ico(IC.fx),
+            h("label", { class: "check sl-chk" }, h("input", { type: "checkbox", checked: !!e.shadow, onchange: (ev) => upd((x) => { x.shadow = ev.target.checked; }) }), "Sombra suave"),
             h("label", { class: "check sl-chk" }, h("input", { type: "checkbox", checked: !!e.fill, onchange: (ev) => { upd((x) => { x.fill = ev.target.checked ? (x.fill || "#FFF3C4") : ""; x.pad = ev.target.checked ? (x.pad || 16) : 0; }); drawTools(); } }), "Fundo colorido atrás do texto"),
-            e.fill ? h("div", { class: "row" }, h("span", { class: "small" }, "Cor"), tbColor("Cor da caixa", e.fill, (v, live) => upd((x) => { x.fill = v; }, live))) : null,
+            e.fill ? h("div", { class: "row" }, h("span", { class: "small" }, "Cor da caixa"), tbColor("Cor da caixa", e.fill, (v, live) => upd((x) => { x.fill = v; }, live))) : null,
             e.fill ? tbRange("Cantos", e.radius, 0, 60, 1, (v, live) => upd((x) => { x.radius = v; }, live)) : null,
             e.fill ? tbRange("Margem", e.pad, 0, 60, 1, (v, live) => upd((x) => { x.pad = v; }, live)) : null),
           tbBtn("Editar texto (duplo clique ou Enter)", AV.icon("pen"), () => startEdit(e.id)));
       } else if (all("shape")) {
         const line = e.shape === "line";
-        if (!line) put(h("label", { class: "check sl-chk" }, h("input", { type: "checkbox", checked: !!e.fill, onchange: (ev) => upd((x) => { x.fill = ev.target.checked ? "#0B6E5F" : ""; if (!ev.target.checked && !x.sw) { x.sw = 4; x.stroke = x.stroke || "#1F2A26"; } drawTools(); }) }), "Preencher"), e.fill ? tbColor("Cor de preenchimento", e.fill, (v, live) => upd((x) => { x.fill = v; }, live)) : null);
-        put(tbColor(line ? "Cor da linha" : "Cor da borda", e.stroke || "#1F2A26", (v, live) => upd((x) => { x.stroke = v; if (!x.sw) x.sw = line ? 6 : 3; }, live)),
-          tbRange(line ? "Espessura" : "Borda", e.sw, 0, 40, 1, (v, live) => upd((x) => { x.sw = v; if (v && !x.stroke) x.stroke = "#1F2A26"; }, live)),
-          ["rect", "round"].includes(e.shape) ? tbRange("Cantos", e.radius, 0, 200, 1, (v, live) => upd((x) => { x.radius = v; }, live)) : null);
+        if (!line) put(h("label", { class: "check sl-chk" }, h("input", { type: "checkbox", checked: !!e.fill, onchange: (ev) => upd((x) => { x.fill = ev.target.checked ? th().accent : ""; if (!ev.target.checked && !x.sw) { x.sw = 4; x.stroke = x.stroke || "#1F2A26"; } drawTools(); }) }), "Preencher"), e.fill ? tbColor("Cor de preenchimento", e.fill, (v, live) => upd((x) => { x.fill = v; }, live)) : null);
+        put(pop(line ? "Linha" : "Borda", ico("M4 4h16v16H4z"),
+          h("div", { class: "row" }, h("span", { class: "small" }, "Cor"), tbColor(line ? "Cor da linha" : "Cor da borda", e.stroke || "#1F2A26", (v, live) => upd((x) => { x.stroke = v; if (!x.sw) x.sw = line ? 6 : 3; }, live))),
+          tbRange("Espessura", e.sw, 0, 40, 1, (v, live) => upd((x) => { x.sw = v; if (v && !x.stroke) x.stroke = "#1F2A26"; }, live)),
+          ["rect", "round"].includes(e.shape) ? tbRange("Cantos", e.radius, 0, 200, 1, (v, live) => upd((x) => { x.radius = v; }, live)) : null), line ? null : flipPop());
       } else if (all("figure")) {
-        put(tbColor("Cor principal da figura", e.fill || (figById(e.fig) || {}).c || "#000000", (v, live) => upd((x) => { x.fill = v; }, live)), h("button", { class: "btn sm ghost", onclick: () => upd((x) => { x.fill = ""; }) }, "Cores originais"));
+        put(tbColor("Cor principal da figura", e.fill || (figById(e.fig) || {}).c || "#000000", (v, live) => upd((x) => { x.fill = v; }, live)), h("button", { class: "btn sm ghost", onclick: () => upd((x) => { x.fill = ""; }) }, "Cores originais"), flipPop());
+      } else if (all("sticker")) {
+        put(h("span", { class: "sl-ctx" }, "Adesivo"), flipPop());
       } else if (all("image") && els.length === 1) {
-        put(h("button", { class: "btn sm", disabled: !e.src, onclick: () => cropDialog(e) }, ico(IC.crop), "Enquadrar"),
+        const FP = [["Original", { fb: 100, fc: 100, fs: 100, fbl: 0, fg: 0, fsp: 0 }], ["P&B", { fb: 100, fc: 110, fs: 100, fbl: 0, fg: 100, fsp: 0 }], ["Sépia", { fb: 100, fc: 100, fs: 100, fbl: 0, fg: 0, fsp: 80 }], ["Vívido", { fb: 104, fc: 115, fs: 150, fbl: 0, fg: 0, fsp: 0 }], ["Suave", { fb: 108, fc: 90, fs: 85, fbl: 0, fg: 0, fsp: 0 }], ["Contraste", { fb: 95, fc: 135, fs: 110, fbl: 0, fg: 0, fsp: 0 }]];
+        const fr = (label, key, min, max) => tbRange(label, e[key], min, max, 1, (v, live) => upd((x) => { x[key] = v; }, live));
+        put(h("button", { class: "btn sm", disabled: !e.src, onclick: () => cropDialog(e) }, ico(IC.crop), "Recortar"),
           h("button", { class: "btn sm", onclick: () => replaceImage(e) }, AV.icon("image"), e.src ? "Trocar" : "Escolher imagem"),
-          tbRange("Cantos", e.radius, 0, 300, 1, (v, live) => upd((x) => { x.radius = v; }, live)),
-          tbColor("Cor da borda", e.stroke || "#FFFFFF", (v, live) => upd((x) => { x.stroke = v; if (!x.sw) x.sw = 6; }, live)),
-          tbRange("Borda", e.sw, 0, 30, 1, (v, live) => upd((x) => { x.sw = v; if (v && !x.stroke) x.stroke = "#FFFFFF"; }, live)),
-          h("input", { class: "in sl-alt", value: e.alt, placeholder: "Descrição da imagem (texto alternativo)", "aria-label": "Descrição da imagem", "data-notr": "", onchange: (ev) => upd((x) => { x.alt = str(ev.target.value, 200); }) }));
+          e.src ? pop("Filtros", ico(IC.filter), h("div", { class: "sl-fpre" }, FP.map(([n, v]) => h("button", { class: "btn sm ghost", onclick: tog((x) => Object.assign(x, v)) }, n))),
+            fr("Brilho", "fb", 0, 200), fr("Contraste", "fc", 0, 200), fr("Saturação", "fs", 0, 300), fr("Desfoque", "fbl", 0, 20), fr("Preto e branco", "fg", 0, 100), fr("Sépia", "fsp", 0, 100)) : null,
+          pop("Borda e cantos", ico("M4 4h16v16H4z"), tbRange("Cantos", e.radius, 0, 300, 1, (v, live) => upd((x) => { x.radius = v; }, live)),
+            h("div", { class: "row" }, h("span", { class: "small" }, "Cor"), tbColor("Cor da borda", e.stroke || "#FFFFFF", (v, live) => upd((x) => { x.stroke = v; if (!x.sw) x.sw = 6; }, live))),
+            tbRange("Borda", e.sw, 0, 30, 1, (v, live) => upd((x) => { x.sw = v; if (v && !x.stroke) x.stroke = "#FFFFFF"; }, live))),
+          flipPop(),
+          h("input", { class: "in sl-alt", value: e.alt, placeholder: "Descrição da imagem", "aria-label": "Descrição da imagem (texto alternativo)", "data-notr": "", onchange: (ev) => upd((x) => { x.alt = str(ev.target.value, 200); }) }));
       } else if (all("table") && els.length === 1) {
-        put(h("button", { class: "btn sm", onclick: () => tableDialog(e) }, ico(IC.table), "Editar tabela"), tbNum("Tamanho do texto", e.size, 8, 60, 1, (v) => upd((x) => { x.size = v; })),
+        put(h("button", { class: "btn sm", onclick: () => tableDialog(e) }, ico(IC.table), "Editar tabela"), tbStep("Tamanho do texto", e.size, 8, 60, (v) => upd((x) => { x.size = v; })),
           tbColor("Cor do cabeçalho", e.head, (v, live) => upd((x) => { x.head = v; x.headInk = inkOn(v); }, live)), tbColor("Cor das células", e.fill || "#FFFFFF", (v, live) => upd((x) => { x.fill = v; }, live)), tbColor("Cor do texto", e.color, (v, live) => upd((x) => { x.color = v; }, live)));
       } else if (all("chart") && els.length === 1) {
         put(h("button", { class: "btn sm", onclick: () => chartDialog(e) }, ico(IC.chart), "Editar dados"),
           h("select", { class: "in sl-font", "aria-label": "Tipo de gráfico", onchange: (ev) => upd((x) => { x.chart = ev.target.value; }) }, h("option", { value: "bar", selected: e.chart === "bar" }, "Barras"), h("option", { value: "pie", selected: e.chart === "pie" }, "Pizza")),
-          tbNum("Tamanho do texto", e.size, 8, 48, 1, (v) => upd((x) => { x.size = v; })), tbColor("Cor do texto", e.color, (v, live) => upd((x) => { x.color = v; }, live)));
-      }
-      const pos = h("details", { class: "sl-pop r" }, h("summary", { class: "btn sm", title: "Posição" }, ico(IC.layers), h("span", { class: "sl-hide-sm" }, "Posição")),
+          tbStep("Tamanho do texto", e.size, 8, 48, (v) => upd((x) => { x.size = v; })), tbColor("Cor do texto", e.color, (v, live) => upd((x) => { x.color = v; }, live)));
+      } else put(h("span", { class: "sl-ctx" }, els.length + " selecionados"));
+      const multi = els.length > 1, grouped = els.some((x) => x.group);
+      const pos = h("details", { class: "sl-pop r" }, h("summary", { class: "btn sm", title: "Posição", "aria-label": "Posição" }, ico(IC.layers), h("span", { class: "sl-lbl" }, "Posição")),
         h("div", { class: "sl-popm" },
-          h("p", { class: "small muted" }, "Alinhar no slide"),
+          h("p", { class: "small muted" }, multi ? "Alinhar entre si" : "Alinhar no slide"),
           h("div", { class: "row" }, [["l", "Alinhar à esquerda", IC.al], ["c", "Centralizar na horizontal", IC.ac], ["r", "Alinhar à direita", IC.ar], ["t", "Alinhar ao topo", IC.at], ["m", "Centralizar na vertical", IC.am], ["b", "Alinhar à base", IC.ab]].map(([v, l, d]) => tbBtn(l, ico(d), () => align(v)))),
+          multi ? h("div", { class: "row" }, h("button", { class: "btn sm ghost", onclick: () => distribute("h") }, "Distribuir na horizontal"), h("button", { class: "btn sm ghost", onclick: () => distribute("v") }, "Distribuir na vertical")) : null,
           h("p", { class: "small muted" }, "Camadas"),
           h("div", { class: "sl-col" }, [["front", "Trazer para a frente"], ["up", "Avançar uma camada"], ["down", "Recuar uma camada"], ["back", "Enviar para trás"]].map(([v, l]) => h("button", { class: "btn sm ghost", onclick: () => layer(v) }, l)))));
       put(h("span", { class: "sl-sep" }),
-        pop("Opacidade", ico("M12 3a9 9 0 1 0 0 18zM12 3a9 9 0 0 1 0 18"), tbRange("Opacidade", e.opacity, 0.05, 1, 0.05, (v, live) => upd((x) => { x.opacity = v; }, live))),
-        tbBtn("Sombra", ico(IC.shadow), tog((x) => { x.shadow = !e.shadow; }), e.shadow),
+        pop("Transparência", ico("M12 3a9 9 0 1 0 0 18zM12 3a9 9 0 0 1 0 18"), tbRange("Opacidade", e.opacity, 0.05, 1, 0.05, (v, live) => upd((x) => { x.opacity = v; }, live))),
+        e.type !== "text" ? tbBtn("Sombra", ico(IC.shadow), tog((x) => { x.shadow = !e.shadow; }), e.shadow) : null,
         h("button", { class: "btn sm" + (e.anim ? " sl-on" : ""), type: "button", "aria-pressed": String(!!e.anim), title: "Animar", onclick: () => setTab("animar") }, ico(IC.anim), h("span", { class: "sl-lbl" }, "Animar")),
         tbBtn(e.link ? "Editar link" : "Adicionar link", AV.icon("link"), () => linkDialog(), !!e.link),
         pos,
+        multi || grouped ? tbBtn(grouped && !(multi && !els.every((x) => x.group && x.group === e.group)) ? "Desagrupar (Ctrl+Shift+G)" : "Agrupar (Ctrl+G)", ico(IC.group), () => groupSel(!(grouped && els.every((x) => x.group && x.group === e.group))), grouped) : null,
         tbBtn(e.locked ? "Desbloquear" : "Bloquear", ico(e.locked ? IC.lock : IC.unlock), () => { const v = !e.locked; selected().forEach((x) => (x.locked = v)); commit(); drawStage(); drawTools(); }, e.locked),
         tbBtn("Duplicar (Ctrl+D)", AV.icon("copy"), () => dupSel()),
         tbBtn("Excluir (Delete)", AV.icon("trash"), () => removeSel()));
-      if (els.length > 1) tools.prepend(h("span", { class: "small muted" }, els.length + " selecionados"));
       if (tab === "animar" && animKey !== cur + ":" + sel.join(",")) drawPanel();
       tools.querySelectorAll("details").forEach((d) => d.addEventListener("toggle", () => { if (d.open) tools.querySelectorAll("details[open]").forEach((o) => { if (o !== d) o.open = false; }); }));
     }
 
     /* ---------- painel lateral ---------- */
-    const sec = (title, ...kids) => h("section", { class: "sl-psec" }, h("h3", null, title), ...kids);
+    const secOpen = {};
+    const sec = (title, ...kids) => { const d = h("details", { class: "sl-psec", open: secOpen[title] !== false, ontoggle: () => { secOpen[title] = d.open; } }, h("summary", null, h("h3", null, title), ico("M6 9l6 6 6-6")), h("div", { class: "sl-psecb" }, ...kids.filter(Boolean))); return d; };
     function drawPanel() {
-      const keep = panel.dataset.tab === tab ? panel.scrollTop : 0; panel.dataset.tab = tab;
-      clearBox(panel);
-      const fn = { modelos: pModelos, elementos: pElementos, texto: pTexto, imagens: pImagens, fundo: pFundo, dados: pDados, animar: pAnimar }[tab];
-      fn && fn(); panel.scrollTop = keep;
+      const keep = panelBody.dataset.tab === tab ? panelBody.scrollTop : 0; panelBody.dataset.tab = tab;
+      clearBox(panelBody);
+      const fn = { ia: pIA, modelos: pModelos, elementos: pElementos, texto: pTexto, imagens: pImagens, fundo: pFundo, dados: pDados, animar: pAnimar, meus: pMeus }[tab];
+      fn && fn(); panelBody.scrollTop = keep;
     }
-    const SAMPLE = { title: "Título", subtitle: "Subtítulo", text: "Texto do slide com uma explicação curta.", bullets: ["Primeiro", "Segundo", "Terceiro"], left: { title: "A", bullets: ["um", "dois"] }, right: { title: "B", bullets: ["um", "dois"] }, quote: "Uma frase marcante.", author: "Autor", items: [{ t: "1", d: "início" }, { t: "2", d: "meio" }, { t: "3", d: "fim" }], options: ["A", "B", "C", "D"] };
+    const SAMPLE = { title: "Título", subtitle: "Subtítulo", text: "Texto do slide com uma explicação curta.", bullets: ["Primeiro", "Segundo", "Terceiro"], left: { title: "A", bullets: ["um", "dois"] }, right: { title: "B", bullets: ["um", "dois"] }, quote: "Uma frase marcante.", author: "Autor", items: [{ t: "1", d: "início", e: "💡" }, { t: "2", d: "meio", e: "📚" }, { t: "3", d: "fim", e: "🌱" }], options: ["A", "B", "C", "D"] };
     function applyLayout(layout) {
       endEdit();
       if (asNew) { addSlide(build(layout, {}, th())); return; }
@@ -1535,14 +1901,57 @@
       n.id = s.id; n.transition = s.transition; n.els.push(...keep); deck.slides[cur] = n; sel = []; commit(); drawStage(); drawTools();
     }
     function pModelos() {
-      panel.append(sec("Layouts do slide",
-        h("label", { class: "check" }, h("input", { type: "checkbox", checked: asNew, onchange: (e) => { asNew = e.target.checked; } }), "Adicionar como novo slide"),
-        h("div", { class: "sl-lgrid" }, LAYOUTS.map(([id, label]) => h("button", { class: "sl-lay", "aria-label": "Layout: " + label, onclick: () => applyLayout(id) }, mini(build(id, SAMPLE, th()), 120), h("span", null, label))))),
+      const q = h("input", { class: "in sl-search", type: "search", placeholder: "Buscar modelos e layouts", "aria-label": "Buscar modelos e layouts" });
+      const tplBox = h("div", { class: "sl-tgrid2" });
+      const fillT = () => { clearBox(tplBox); const k = q.value.trim().toLowerCase(); (AV.SLIDE_MODELOS || []).filter((t) => !k || (t.title + " " + t.cat + " " + t.desc).toLowerCase().includes(k)).forEach((t) => tplBox.appendChild(h("button", { class: "sl-tcard", "aria-label": "Adicionar os slides do modelo " + t.title, onclick: () => { const d = fromTemplate(t); deck.slides.push(...d.slides); cur = deck.slides.length - d.slides.length; sel = []; commit(); drawAll(); AV.toast(d.slides.length + " slides adicionados."); } }, lazy(148, () => mini(tplCover(t), 148), bgBase(theme(t.theme).cover)), h("span", null, t.title)))); if (!tplBox.childNodes.length) tplBox.appendChild(h("p", { class: "small muted" }, "Nenhum modelo encontrado.")); };
+      q.addEventListener("input", AV.debounce(fillT, 150));
+      panelBody.append(q, sec("Layouts do slide",
+        h("label", { class: "check sl-chk" }, h("input", { type: "checkbox", checked: asNew, onchange: (e) => { asNew = e.target.checked; } }), "Adicionar como novo slide"),
+        h("div", { class: "sl-lgrid" }, LAYOUTS.map(([id, label]) => h("button", { class: "sl-lay", "aria-label": "Layout: " + label, onclick: () => applyLayout(id) }, lazy(140, () => mini(build(id, SAMPLE, th()), 140), bgBase(th().bg)), h("span", null, label))))),
         sec("Estilo visual da apresentação",
           h("p", { class: "small muted" }, "Troca cores, fontes e enfeites de todos os slides. Textos e imagens são mantidos."),
-          h("div", { class: "sl-themes" }, Object.keys(DATA().THEMES).map((k) => { const t = DATA().THEMES[k]; return h("button", { class: "sl-theme" + (deck.theme === k ? " on" : ""), "aria-pressed": String(deck.theme === k), "aria-label": "Estilo " + t.name, onclick: () => applyTheme(k) }, mini(build("cover", { title: t.name }, t), 120), h("span", null, t.name)); }))),
-        sec("Modelos prontos", h("p", { class: "small muted" }, "Adicione ao fim desta apresentação todos os slides de um modelo pronto."),
-          h("div", { class: "sl-col" }, (AV.SLIDE_MODELOS || []).map((t) => h("button", { class: "btn sm ghost sl-left", onclick: () => { const d = fromTemplate(t); deck.slides.push(...d.slides); cur = deck.slides.length - d.slides.length; sel = []; commit(); drawAll(); AV.toast(d.slides.length + " slides adicionados."); } }, AV.icon("plus"), t.title)))));
+          h("div", { class: "sl-themes" }, Object.keys(DATA().THEMES).map((k) => { const t = DATA().THEMES[k]; return h("button", { class: "sl-theme" + (deck.theme === k ? " on" : ""), "aria-pressed": String(deck.theme === k), "aria-label": "Estilo " + t.name, onclick: () => applyTheme(k) }, lazy(140, () => mini(build("cover", { title: t.name, subtitle: "Estilo visual" }, t), 140), bgBase(t.cover)), h("span", null, t.name)); }))),
+        sec("Modelos prontos", h("p", { class: "small muted" }, "Clique para adicionar ao fim desta apresentação todos os slides do modelo."), tplBox));
+      fillT();
+    }
+    function pIA() {
+      const st = h("div", { class: "small muted", "aria-live": "polite" });
+      const topic = h("input", { class: "in", id: "sl-ia-topic", placeholder: "Ex.: as fases da Lua", "aria-label": "Tema dos novos slides" });
+      const n = h("select", { class: "in", "aria-label": "Quantos slides" }, [2, 3, 4, 5, 6].map((k) => h("option", { value: k, selected: k === 3 }, k + " slides")));
+      const goB = h("button", { class: "btn pri", onclick: async () => {
+        const t = topic.value.trim(); if (!t) { topic.focus(); return; }
+        const ac = new AbortController(); AV.busy(goB, true, "Criando…");
+        try {
+          const made = await aiDeck({ topic: t, level: deck.level, subject: deck.subject, codes: deck.bncc, count: +n.value + 2, theme: deck.theme, lang: deck.lang, images: typeof AV.findImages === "function", extra: "Estes slides serão inseridos no meio de uma apresentação já existente chamada \"" + deck.title + "\"." }, ac.signal, (m) => { st.textContent = AV.t(m); });
+          const add = made.slides.slice(1, -1).slice(0, +n.value); deck.slides.splice(cur + 1, 0, ...add); cur += 1; sel = []; commit(); drawAll(); AV.toast(add.length + " slides criados com IA. Revise antes de apresentar.");
+        } catch (e) { AV.toast(AV.AI.explain(e), 6000); }
+        AV.busy(goB, false); st.textContent = "";
+      } }, AV.icon("sparkle"), "Criar slides");
+      const tone = h("select", { class: "in", "aria-label": "Tom do texto" }, ["mais simples para crianças", "mais divertido", "mais formal", "mais acolhedor"].map((x) => h("option", null, x)));
+      const lang = h("select", { class: "in", "aria-label": "Idioma da tradução", "data-notr": "" }, [["en", "English"], ["es", "Español"], ["pt", "Português"]].map(([v, l]) => h("option", { value: v }, l)));
+      const quick = (label, req, o) => h("button", { class: "sl-aibtn", onclick: () => quickImprove(typeof req === "function" ? req() : req, Object.assign({ status: st }, o)) }, AV.icon("sparkle"), h("span", null, label));
+      panelBody.append(
+        sec("Melhorar este slide", h("p", { class: "small muted" }, "Selecione caixas de texto para mexer só nelas, ou deixe sem seleção para o slide todo."),
+          h("div", { class: "sl-aigrid" },
+            quick("Resumir", "Resuma cada texto ao essencial: frases curtas, listas com no máximo 4 itens. Slide não é apostila."),
+            quick("Tornar mais visual", "Transforme parágrafos em tópicos curtos e escaneáveis, com uma palavra-chave no início de cada item e um emoji pertinente quando ajudar."),
+            quick("Corrigir o português", "Corrija ortografia, acentuação, pontuação e concordância sem mudar o sentido."),
+            quick("Gerar notas do apresentador", "Escreva notas do apresentador ricas (3 a 5 frases) com explicação, exemplo do dia a dia e uma pergunta para a turma. Não altere os textos.", { notesOnly: true })),
+          h("div", { class: "row sl-airow" }, tone, quick("Mudar o tom", () => "Reescreva os textos com um tom " + tone.value + ".")),
+          h("div", { class: "row sl-airow" }, lang, quick("Traduzir", () => "Traduza os textos para " + AV.contentLangName(lang.value) + ", mantendo o formato.")),
+          h("button", { class: "btn sm", onclick: () => improve() }, "Pedido livre…"), st),
+        sec("Criar slides com IA", h("p", { class: "small muted" }, "A IA escreve slides enxutos com layouts variados e os insere depois do slide atual" + (typeof AV.findImages === "function" ? ", com imagens creditadas." : ".")),
+          h("label", { class: "f" }, "Tema", topic), h("div", { class: "row" }, n, goB)),
+        sec("Apresentação nova com IA", h("p", { class: "small muted" }, "Para criar uma apresentação inteira alinhada à BNCC, use o formulário da galeria."),
+          h("button", { class: "btn sm", onclick: () => { destroy(); setTimeout(() => { const f = document.getElementById("sl-topic"); f && f.focus(); }, 50); } }, "Abrir o formulário completo")));
+    }
+    function pMeus() {
+      const g = h("div", { class: "sl-mgrid" });
+      deck.slides.forEach((s, i) => g.appendChild(h("button", { class: "sl-mcard" + (i === cur ? " on" : ""), "aria-label": "Ir para o slide " + (i + 1), "aria-current": String(i === cur), onclick: () => goSlide(i) }, lazy(140, () => mini(s, 140), bgBase(s.bg)), h("span", null, (i + 1) + ". " + ((s.els.find((e) => e.role === "title") || {}).text || (LAYOUTS.find((l) => l[0] === s.layout) || [, "Slide"])[1]).slice(0, 40)))));
+      const others = DeckStore.list().filter((d) => d.id !== deck.id).slice(0, 12);
+      panelBody.append(
+        sec("Slides desta apresentação", h("div", { class: "row" }, h("button", { class: "btn sm", onclick: () => toggleGrid(true) }, ico(IC.grid), "Ver em grade"), h("button", { class: "btn sm", onclick: () => addSlide() }, AV.icon("plus"), "Novo slide")), g),
+        sec("Minhas apresentações", others.length ? h("div", { class: "sl-col" }, others.map((d) => h("button", { class: "sl-deckrow", onclick: () => openOther && openOther(d.id) }, h("b", { "data-notr": "" }, d.title), h("span", { class: "small muted" }, (d.slides || []).length + " slides · " + AV.fmtDate(d.updated))))) : h("p", { class: "small muted" }, "Suas outras apresentações aparecem aqui.")));
     }
     async function applyTheme(k) {
       if (k === deck.theme) return;
@@ -1568,12 +1977,12 @@
         if (!box.childNodes.length) box.append(h("p", { class: "muted small" }, "Nada encontrado."));
       };
       q.addEventListener("input", AV.debounce(draw, 150)); draw();
-      panel.append(q, box);
+      panelBody.append(q, box);
     }
     function pTexto() {
       const t = th();
       const add = (o, role) => addEl(mk("text", Object.assign({ font: t.fontB, color: t.ink, w: 700, h: 60 }, o)), role);
-      panel.append(sec("Adicionar texto",
+      panelBody.append(sec("Adicionar texto",
         h("button", { class: "sl-tadd", style: { fontSize: "1.5rem", fontWeight: 800 }, onclick: () => add({ text: "Adicione um título", font: t.fontT, size: 64, bold: true, w: 900, h: 80 }) }, "Adicionar título"),
         h("button", { class: "sl-tadd", style: { fontSize: "1.15rem", fontWeight: 700 }, onclick: () => add({ text: "Adicione um subtítulo", font: t.fontT, size: 40, bold: true, w: 800, h: 56 }) }, "Adicionar subtítulo"),
         h("button", { class: "sl-tadd", onclick: () => add({ text: "Adicione um texto aqui. Clique duas vezes para editar.", size: 28, lh: 1.4, w: 700, h: 90 }) }, "Adicionar corpo de texto"),
@@ -1586,13 +1995,13 @@
             h("b", { style: { fontFamily: fontCss(p.t) } }, p.name), h("span", { style: { fontFamily: fontCss(p.b) } }, p.t + " + " + p.b)),
           h("button", { class: "btn sm ghost", "aria-label": "Usar a combinação " + p.name + " em todos os slides", title: "Usar em todos os slides", onclick: () => { deck.slides.forEach((s) => s.els.forEach((e) => { if (e.type !== "text" || e.role === "qmark") return; e.font = ["title", "h1", "h2", "t0", "t1", "t2", "t3", "t4", "t5", "quote", "vst"].includes(e.role) || e.size >= 40 ? p.t : p.b; })); commit(); drawAll(); AV.toast("Fontes aplicadas em todos os slides."); } }, "Em todos"))))));
     }
-    async function insertImage(img, credit) {
+    async function insertImage(img, credit, at) {
       const sz = img.iw ? img : Object.assign({}, img, await imgSize(img.src));
       const maxW = 640, maxH = 460, r = Math.min(maxW / (sz.iw || maxW), maxH / (sz.ih || maxH), 1.5), w = Math.round((sz.iw || maxW) * r), hh = Math.round((sz.ih || maxH) * r);
       const s = slide(), ph = selected().find((e) => e.type === "image" && !e.src) || s.els.find((e) => e.type === "image" && !e.src && e.role === "img");
       let e;
-      if (ph) { Object.assign(ph, { src: img.src, iw: sz.iw, ih: sz.ih, zoom: 1, cx: 0.5, cy: 0.5, alt: img.alt || ph.alt }); e = ph; commit(); drawStage(); sel = [e.id]; drawSel(); drawTools(); }
-      else e = addEl(mk("image", { src: img.src, iw: sz.iw, ih: sz.ih, w, h: hh, alt: img.alt || "" }));
+      if (ph && !at) { Object.assign(ph, { src: img.src, iw: sz.iw, ih: sz.ih, zoom: 1, cx: 0.5, cy: 0.5, alt: img.alt || ph.alt }); e = ph; commit(); drawStage(); sel = [e.id]; drawSel(); drawTools(); }
+      else e = addEl(mk("image", Object.assign({ src: img.src, iw: sz.iw, ih: sz.ih, w, h: hh, alt: img.alt || "" }, at ? { x: Math.round(clamp(at.x - w / 2, -w / 2, W - w / 2)), y: Math.round(clamp(at.y - hh / 2, -hh / 2, H - hh / 2)) } : {})));
       if (credit) {
         const slot = ph && ph.role === "img" ? s.els.find((x) => x.role === "credit" && !x.text.trim()) : null;
         if (slot) slot.text = credit;
@@ -1604,7 +2013,7 @@
     function insertFile(f) { readImage(f).then((im) => insertImage(Object.assign(im, { alt: f.name.replace(/\.[a-z0-9]+$/i, "") }))).catch((e) => AV.toast(e.message || "Não foi possível usar a imagem.")); }
     function replaceImage(e) { pickFile((f) => readImage(f).then((im) => { Object.assign(e, { src: im.src, iw: im.iw, ih: im.ih, zoom: 1, cx: 0.5, cy: 0.5 }); if (!e.alt) e.alt = f.name.replace(/\.[a-z0-9]+$/i, ""); commit(); drawStage(); sel = [e.id]; drawSel(); drawTools(); }).catch((x) => AV.toast(x.message))); }
     function pImagens() {
-      panel.append(sec("Enviar do computador", h("button", { class: "btn pri", onclick: () => pickFile(insertFile) }, AV.icon("upload"), "Enviar imagem"),
+      panelBody.append(sec("Enviar do computador", h("button", { class: "btn pri", onclick: () => pickFile(insertFile) }, AV.icon("upload"), "Enviar imagem"),
         h("p", { class: "small muted" }, "PNG, JPG, GIF ou WEBP. Imagens grandes são reduzidas automaticamente (até cerca de 2 MB). Também dá para colar (Ctrl+V) uma imagem copiada.")));
       if (typeof AV.findImages === "function") {
         const q = h("input", { class: "in", type: "search", placeholder: "Ex.: vulcão, célula animal, mapa do Brasil", "aria-label": "Buscar imagens com fonte" });
@@ -1622,17 +2031,17 @@
           } catch (e) { if (!(e && e.name === "AbortError")) st.textContent = AV.t("A busca de imagens não respondeu. Verifique a internet."); }
         };
         q.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
-        panel.append(sec("Imagens com fonte (Wikimedia Commons)", h("div", { class: "row" }, q, h("button", { class: "btn sm", onclick: go }, AV.icon("search"), "Buscar")), st, out,
+        panelBody.append(sec("Imagens com fonte (Wikimedia Commons)", h("div", { class: "row" }, q, h("button", { class: "btn sm", onclick: go }, AV.icon("search"), "Buscar")), st, out,
           h("p", { class: "small muted" }, "Só imagens com licença livre. O crédito entra como legenda no slide; mantenha-o ao compartilhar.")));
-      } else panel.append(sec("Imagens com fonte", h("p", { class: "small muted" }, "A busca de imagens não está disponível nesta versão. Envie imagens do computador.")));
+      } else panelBody.append(sec("Imagens com fonte", h("p", { class: "small muted" }, "A busca de imagens não está disponível nesta versão. Envie imagens do computador.")));
       const used = [...new Set(deck.slides.flatMap((s) => s.els.filter((e) => e.type === "image" && e.src).map((e) => e.src)))].slice(0, 12);
-      if (used.length) panel.append(sec("Já usadas nesta apresentação", h("div", { class: "sl-igrid" }, used.map((src) => h("button", { class: "sl-ires", "aria-label": "Inserir imagem já usada", onclick: () => insertImage({ src }) }, h("img", { src, alt: "" }))))));
+      if (used.length) panelBody.append(sec("Já usadas nesta apresentação", h("div", { class: "sl-igrid" }, used.map((src) => h("button", { class: "sl-ires", "aria-label": "Inserir imagem já usada", onclick: () => insertImage({ src }) }, h("img", { src, alt: "" }))))));
     }
     function setBg(b, all) { const bg = cleanBg(b); if (all) deck.slides.forEach((s) => (s.bg = AV.clone(bg))); else slide().bg = bg; commit(); drawStage(); drawPanel(); }
     function pFundo() {
       const b = slide().bg;
       const sw = (label, style, fn, on) => { const x = h("button", { class: "sl-sw" + (on ? " on" : ""), "aria-label": label, title: label, "aria-pressed": String(!!on), onclick: fn }); Object.assign(x.style, style); return x; };
-      panel.append(
+      panelBody.append(
         sec("Cores", h("div", { class: "sl-swgrid" }, DATA().BG_SOLIDS.map((c) => sw("Fundo " + c, { background: c }, () => setBg({ type: "solid", color: c }), b.type === "solid" && b.color.toLowerCase() === c.toLowerCase())),
           h("label", { class: "sl-sw sl-swc", title: "Outra cor" }, h("input", { type: "color", value: b.type === "solid" ? b.color.toLowerCase() : "#ffffff", "aria-label": "Escolher outra cor de fundo", onchange: (e) => setBg({ type: "solid", color: e.target.value }) })))),
         sec("Degradês", h("div", { class: "sl-swgrid" }, DATA().BG_GRADS.map((g) => sw("Degradê " + g[0] + " " + g[1], { backgroundImage: "linear-gradient(" + g[2] + "deg," + g[0] + "," + g[1] + ")" }, () => setBg({ type: "grad", c1: g[0], c2: g[1], angle: g[2] }), b.type === "grad" && b.c1 === g[0] && b.c2 === g[1]))),
@@ -1648,7 +2057,7 @@
     function pDados() {
       const rs = h("select", { class: "in", "aria-label": "Linhas" }, [2, 3, 4, 5, 6, 8, 10].map((n) => h("option", { value: n, selected: n === 4 }, n + " linhas")));
       const cs = h("select", { class: "in", "aria-label": "Colunas" }, [2, 3, 4, 5, 6].map((n) => h("option", { value: n, selected: n === 3 }, n + " colunas")));
-      panel.append(sec("Tabela", h("div", { class: "row" }, rs, cs),
+      panelBody.append(sec("Tabela", h("div", { class: "row" }, rs, cs),
         h("button", { class: "btn sm pri", onclick: () => { const r = +rs.value, c = +cs.value, rows = Array.from({ length: r }, (_, i) => Array.from({ length: c }, (_, j) => (i ? "" : "Coluna " + (j + 1)))); const t = th(); const e = addEl(mk("table", { rows, w: Math.min(1100, c * 240), h: r * 64, head: t.accent, headInk: inkOn(t.accent), color: t.ink, fill: t.card, font: t.fontB })); tableDialog(e); } }, AV.icon("plus"), "Inserir tabela"),
         h("p", { class: "small muted" }, "Dê dois cliques na tabela para editar as células.")),
         sec("Gráficos simples", h("div", { class: "sl-col" },
@@ -1702,9 +2111,9 @@
     function moveOrder(i, j) { const ids = animOrder(slide()); if (j < 0 || j >= ids.length) return; [ids[i], ids[j]] = [ids[j], ids[i]]; slide().order = ids; commit(); drawPanel(); }
     function pAnimar() {
       const s = slide(), els = selected(); animKey = cur + ":" + sel.join(",");
-      panel.append(sec("Animação mágica", h("p", { class: "small muted" }, "Escolhe sozinha animações para todos os slides: o título entra primeiro, depois o texto linha por linha, imagens com zoom suave e adesivos com pop. Dá para desfazer com Ctrl+Z."),
+      panelBody.append(sec("Animação mágica", h("p", { class: "small muted" }, "Escolhe sozinha animações para todos os slides: o título entra primeiro, depois o texto linha por linha, imagens com zoom suave e adesivos com pop. Dá para desfazer com Ctrl+Z."),
         h("button", { class: "btn pri", id: "sl-magic", onclick: () => { magic(deck); sel = []; commit(); drawAll(); AV.toast("Animação mágica aplicada em " + deck.slides.length + " slides. Use a Prévia ou Apresentar para ver."); } }, ico(IC.magic), "Animar tudo automaticamente")));
-      panel.append(sec("Animar o slide inteiro", h("p", { class: "small muted" }, "Anima todos os elementos deste slide em sequência. Passe o mouse para ver."),
+      panelBody.append(sec("Animar o slide inteiro", h("p", { class: "small muted" }, "Anima todos os elementos deste slide em sequência. Passe o mouse para ver."),
         h("div", { class: "sl-agrid" }, PAGE_PRESETS.map(presetCard)),
         h("div", { class: "row" }, h("button", { class: "btn sm", disabled: !lastPreset, onclick: () => { deck.slides.forEach((x) => applyPreset(x, lastPreset)); commit(); drawAll(); AV.toast("Estilo aplicado a todos os slides."); } }, "Aplicar a todos os slides"),
           h("button", { class: "btn sm ghost danger", disabled: !hasAnim(s), onclick: () => { s.els.forEach((e) => delete e.anim); s.order = []; commit(); drawAll(); } }, "Tirar animações do slide"))));
@@ -1724,14 +2133,14 @@
         opts.push(h("div", { class: "form sl-aform" },
           h("label", { class: "f" }, "Saída ao trocar de slide", h("select", { class: "in", onchange: (ev) => setAnim({ out: ev.target.value }) }, ANIM_OUT.map(([v, l]) => h("option", { value: v, selected: (a ? a.out : "") === v }, l)))),
           !isText ? h("label", { class: "f" }, "Ênfase contínua (em loop)", h("select", { class: "in", id: "sl-an-loop", onchange: (ev) => setAnim({ loop: ev.target.value }) }, ANIM_LOOP.map(([v, l]) => h("option", { value: v, selected: (a ? a.loop : "") === v }, l)))) : null));
-        panel.append(sec(els.length > 1 ? "Entrada dos " + els.length + " elementos" : "Entrada do elemento", h("div", { class: "sl-agrid" }, cards.map(([id, l]) => styleCard(id, l, e, a))), ...opts,
+        panelBody.append(sec(els.length > 1 ? "Entrada dos " + els.length + " elementos" : "Entrada do elemento", h("div", { class: "sl-agrid" }, cards.map(([id, l]) => styleCard(id, l, e, a))), ...opts,
           h("div", { class: "row" },
             h("button", { class: "btn sm", disabled: !hasAnim(s), onclick: () => previewAnims() }, ico(IC.anim), "Pré-visualizar"),
             h("button", { class: "btn sm ghost danger", disabled: !a, onclick: () => setAnim({ in: "", out: "", loop: "" }) }, "Remover animação"),
             h("button", { class: "btn sm", disabled: !(a && a.in), onclick: () => { const tg = animTargets(s); tg.forEach((x, i) => { x.anim = cleanAnim(Object.assign({}, a, { delay: Math.round((a.delay + i * 0.15) * 100) / 100, loop: x.type === "text" ? "" : a.loop }), x.type); }); s.order = tg.filter((x) => x.anim && x.anim.in).map((x) => x.id); commit(); drawAll(); AV.toast("Animação aplicada a " + tg.length + " elementos."); } }, "Aplicar a todos os elementos do slide"))));
-      } else panel.append(sec("Elemento", h("p", { class: "small muted" }, "Selecione um elemento no slide para escolher a entrada, a saída e a ênfase contínua.")));
+      } else panelBody.append(sec("Elemento", h("p", { class: "small muted" }, "Selecione um elemento no slide para escolher a entrada, a saída e a ênfase contínua.")));
       const sch = schedule(s);
-      panel.append(sec("Ordem das animações", sch.ids.length ? h("ol", { class: "sl-order" }, sch.ids.map((id, i) => {
+      panelBody.append(sec("Ordem das animações", sch.ids.length ? h("ol", { class: "sl-order" }, sch.ids.map((id, i) => {
         const e = s.els.find((x) => x.id === id), it = sch.items[id], lab = ANIM_IN.find((x) => x[0] === e.anim.in);
         return h("li", { class: sel.includes(id) ? "on" : "" },
           h("button", { class: "sl-ordb", onclick: () => { sel = [id]; drawSel(); drawTools(); drawPanel(); } }, h("span", { class: "chip" }, it.step ? "Clique " + it.step : "Ao entrar"), h("span", { "data-notr": "" }, elName(e)), h("small", null, (lab ? lab[1] : "") + " · " + e.anim.dur + " s")),
@@ -1739,7 +2148,7 @@
           h("button", { class: "btn sm icon ghost", "aria-label": "Animar depois", disabled: i === sch.ids.length - 1, onclick: () => moveOrder(i, i + 1) }, AV.icon("down")));
       })) : h("p", { class: "small muted" }, "Nenhum elemento animado neste slide."), sch.count > 1 ? h("p", { class: "small muted" }, "Ao apresentar, cada clique (ou seta) mostra o próximo passo antes de trocar de slide.") : null));
       const tsel = h("select", { class: "in", id: "sl-an-trans", onchange: () => { s.transition = tsel.value; commit(); syncSlideFields(); } }, TRANSITIONS.map(([v, l]) => h("option", { value: v, selected: s.transition === v }, l)));
-      panel.append(sec("Transição para este slide", h("div", { class: "form sl-aform" }, h("label", { class: "f" }, "Efeito", tsel),
+      panelBody.append(sec("Transição para este slide", h("div", { class: "form sl-aform" }, h("label", { class: "f" }, "Efeito", tsel),
         h("label", { class: "f" }, "Duração (s)", h("input", { class: "in", type: "number", min: 0.2, max: 3, step: 0.1, value: s.tdur || 0.7, onchange: (ev) => { s.tdur = clamp(+ev.target.value || 0.7, 0.2, 3); commit(); syncSlideFields(); } }))),
         h("button", { class: "btn sm", onclick: () => { deck.slides.forEach((x) => { x.transition = s.transition; x.tdur = s.tdur; }); commit(); AV.toast("Transição aplicada a todos os slides."); } }, "Aplicar a todos os slides")));
     }
@@ -1824,37 +2233,54 @@
         canRec ? item("webm1", "webm", "#7C3AED", "Vídeo do slide atual (WebM)", "Com animações; gravado em tempo real") : null,
         canRec ? item("webm", "webm", "#6D28D9", "Vídeo da apresentação (WebM)", "Todos os slides com animações e transições; demora o tempo do vídeo") : null)), { onClose: () => ac && ac.abort() });
     }
-    function improve() {
+    function improveTargets() { const s = slide(), pick = selected().filter((e) => e.type === "text"); return { pick, targets: pick.length ? pick : s.els.filter((e) => e.type === "text" && e.text.trim() && !["credit", "qmark", "vst", "kicker"].includes(e.role) && !/^l\d$/.test(e.role || "")) }; }
+    async function runImprove(ask, o) {
+      o = o || {}; endEdit();
+      const s = slide(), { targets } = improveTargets();
+      if (!targets.length && !o.notesOnly) throw Object.assign(new Error("Este slide não tem textos para melhorar."), { code: "empty" });
+      const lang = deck.lang || "pt";
+      const prompt = "Você está editando um slide de uma apresentação escolar chamada \"" + deck.title + "\"" + (deck.level ? " para " + deck.level : "") + ".\nPedido do professor: " + ask +
+        (o.notesOnly ? "\nNÃO altere os textos do slide: devolva-os iguais." : "\nReescreva os textos abaixo atendendo ao pedido. Slide não é apostila: textos enxutos. Mantenha a MESMA quantidade de textos e a função de cada um (títulos curtos continuam curtos; listas continuam com uma linha por item começando com \"• \"). Conteúdo correto e adequado à faixa etária.") +
+        "\nTextos atuais (JSON): " + JSON.stringify(targets.map((e) => e.text)) + (s.notes ? "\nNotas atuais do apresentador: " + s.notes.slice(0, 1500) : "") +
+        "\nFormato JSON: {\"texts\":[mesma quantidade de strings, na mesma ordem],\"notes\":\"notas do apresentador atualizadas (2 a 5 frases)\"}";
+      const lv = o.live; lv && lv.stage("write");
+      const out = await AV.AI.json(prompt, { tier: "complex", lang, signal: o.signal, onText: lv ? (u) => lv.text(u && u.text != null ? u.text : u) : undefined });
+      lv && lv.stage("apply");
+      const texts = Array.isArray(out && out.texts) ? out.texts : [];
+      if (!o.notesOnly) { if (!texts.length) throw Object.assign(new Error("A IA não devolveu os textos. Tente de novo."), { code: "empty" }); targets.forEach((e, i) => { if (texts[i] != null && String(texts[i]).trim()) e.text = str(texts[i], 4000); }); }
+      if ((o.notes !== false || o.notesOnly) && out && out.notes) s.notes = str(out.notes, 6000);
+      commit(); drawStage(); targets.forEach(fitText); commit(); syncSlideFields(); if (o.notesOnly && !notesOpen) toggleNotes();
+    }
+    async function quickImprove(ask, o) {
+      const lp = typeof AV.liveProgress === "function" ? AV.liveProgress([["read", "Lendo o slide"], ["write", o.notesOnly ? "Escrevendo as notas" : "Reescrevendo os textos"], ["apply", "Aplicando no slide"]], { title: "Melhorando o slide" }) : null;
+      if (o.status) { clearBox(o.status); if (lp) { o.status.appendChild(lp.el); lp.stage("read"); } else o.status.textContent = AV.t("A IA está trabalhando no slide…"); }
+      try { await runImprove(ask, Object.assign({}, o, { live: lp })); lp && lp.done && lp.done("Pronto!"); AV.toast(o.notesOnly ? "Notas do apresentador criadas." : "Slide atualizado. Ctrl+Z desfaz."); }
+      catch (e) { lp && lp.fail && lp.fail(AV.AI.explain(e)); AV.toast(AV.AI.explain(e), 6000); }
+      if (o.status) setTimeout(() => { if (o.status.isConnected) clearBox(o.status); }, 1500);
+    }
+    function improve(preset) {
       endEdit();
-      const s = slide(), pick = selected().filter((e) => e.type === "text"), targets = (pick.length ? pick : s.els.filter((e) => e.type === "text" && e.text.trim() && !["credit", "qmark", "vst"].includes(e.role) && !/^l\d$/.test(e.role || "")));
+      const { pick, targets } = improveTargets();
       if (!targets.length) { AV.toast("Este slide não tem textos para melhorar."); return; }
-      const req = h("textarea", { class: "in", rows: 3, placeholder: "Ex.: deixe mais simples para o 3º ano; acrescente um exemplo do dia a dia; resuma em tópicos" });
-      const chips = ["Deixar mais simples", "Deixar mais completo", "Corrigir português", "Tornar mais divertido", "Resumir em tópicos curtos", "Traduzir para inglês"];
+      const req = h("textarea", { class: "in", rows: 3, placeholder: "Ex.: deixe mais simples para o 3º ano; acrescente um exemplo do dia a dia; resuma em tópicos" }, preset || "");
+      const chips = ["Resumir", "Tornar mais visual", "Deixar mais simples", "Corrigir português", "Tornar mais divertido", "Traduzir para inglês"];
       const goB = h("button", { class: "btn pri", onclick: () => run() }, AV.icon("sparkle"), "Reescrever");
+      const liveSlot = h("div", { "aria-live": "polite" });
       let ac = null;
       const d = AV.dialog("Melhorar este slide com IA", h("div", { style: { display: "grid", gap: "12px" } },
         h("p", { class: "muted small" }, pick.length ? "Vou reescrever os " + targets.length + " textos selecionados." : "Vou reescrever os " + targets.length + " textos deste slide. Selecione caixas de texto antes para mexer só nelas."),
         h("div", { class: "chips" }, chips.map((c) => h("button", { type: "button", class: "chip", onclick: () => { req.value = c; } }, c))),
         h("label", { class: "f" }, "O que você quer mudar?", req),
         h("label", { class: "check" }, h("input", { type: "checkbox", id: "sl-imp-notes", checked: true }), "Atualizar também as notas do apresentador"),
+        liveSlot,
         h("div", { class: "row end" }, h("button", { class: "btn", onclick: () => d.close() }, "Cancelar"), goB)), { onClose: () => ac && ac.abort() });
       async function run() {
-        const ask = req.value.trim() || "Melhore a clareza e a qualidade do texto, mantendo o sentido.";
         ac = new AbortController(); AV.busy(goB, true, "Reescrevendo…");
-        try {
-          const lang = deck.lang || "pt";
-          const prompt = "Você está editando um slide de uma apresentação escolar chamada \"" + deck.title + "\"" + (deck.level ? " para " + deck.level : "") + ".\nPedido do professor: " + ask +
-            "\nReescreva os textos abaixo atendendo ao pedido. Mantenha a MESMA quantidade de textos e a função de cada um (títulos curtos continuam curtos; listas continuam com uma linha por item começando com \"• \"). Conteúdo correto e adequado à faixa etária." +
-            "\nTextos atuais (JSON): " + JSON.stringify(targets.map((e) => e.text)) + (s.notes ? "\nNotas atuais do apresentador: " + s.notes.slice(0, 1500) : "") +
-            "\nFormato JSON: {\"texts\":[mesma quantidade de strings, na mesma ordem],\"notes\":\"notas do apresentador atualizadas (2 a 4 frases)\"}";
-          const out = await AV.AI.json(prompt, { tier: "complex", lang, signal: ac.signal });
-          const texts = Array.isArray(out && out.texts) ? out.texts : [];
-          if (!texts.length) throw Object.assign(new Error("A IA não devolveu os textos. Tente de novo."), { code: "empty" });
-          targets.forEach((e, i) => { if (texts[i] != null && String(texts[i]).trim()) e.text = str(texts[i], 4000); });
-          const upN = document.getElementById("sl-imp-notes");
-          if (upN && upN.checked && out.notes) s.notes = str(out.notes, 6000);
-          commit(); drawStage(); targets.forEach(fitText); commit(); syncSlideFields(); d.close(); AV.toast("Slide reescrito. Ctrl+Z desfaz.");
-        } catch (e) { if (!(ac && ac.signal.aborted)) AV.toast(AV.AI.explain(e), 6000); }
+        const upN = document.getElementById("sl-imp-notes");
+        const lp = typeof AV.liveProgress === "function" ? AV.liveProgress([["read", "Lendo o slide"], ["write", "Reescrevendo os textos"], ["apply", "Aplicando no slide"]], { title: "Melhorando o slide" }) : null;
+        if (lp) { liveSlot.replaceChildren(lp.el); lp.stage("read"); }
+        try { await runImprove(req.value.trim() || "Melhore a clareza e a qualidade do texto, mantendo o sentido.", { signal: ac.signal, notes: !!(upN && upN.checked), live: lp }); d.close(); AV.toast("Slide reescrito. Ctrl+Z desfaz."); }
+        catch (e) { if (!(ac && ac.signal.aborted)) AV.toast(AV.AI.explain(e), 6000); }
         AV.busy(goB, false);
       }
     }
@@ -1865,7 +2291,7 @@
       if (destroyed) return; destroyed = true;
       endEdit(); commitSoon.cancel(); commit(); saveSoon.cancel(); DeckStore.save(deck);
       document.removeEventListener("keydown", onKey); document.removeEventListener("paste", onPaste);
-      window.removeEventListener("resize", fit); ro && ro.disconnect(); clearTimeout(thumbT);
+      window.removeEventListener("resize", fit); ro && ro.disconnect(); thumbIO && thumbIO.disconnect(); clearTimeout(thumbT);
       if (presenting) presenting.close(); stopPreview();
       document.documentElement.classList.remove("sl-lock");
       root.remove();

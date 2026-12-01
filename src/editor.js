@@ -215,15 +215,20 @@
           if (!request) { feedback.textContent = "Descreva a alteração desejada."; instruction.focus(); return; }
           baseline = JSON.stringify(doc.blocks);
           instruction.disabled = true; generate.disabled = true; apply.hidden = true;
-          preview.textContent = ""; feedback.textContent = "Preparando a proposta…";
+          preview.textContent = ""; feedback.textContent = "";
+          const wantImgs = AV.wantsImages({ extra: request });
+          const lp = AV.liveProgress([["entender", "Entendendo o pedido"], ["pesquisar", "Consultando referências"], ["escrever", "Escrevendo as alterações"]].concat(wantImgs ? [["imagens", "Buscando imagens com fonte"]] : [], [["conferir", "Conferindo e montando a prévia"]]), { title: AV.t("A IA está editando o material") });
+          preview.appendChild(lp.el);
           try {
             let summary = "";
-            proposal = await AV.AI.revise(doc, request, ctrl.signal, (message) => { summary = message; });
+            proposal = await AV.AI.revise(doc, request, ctrl.signal, (message) => { summary = message; }, lp);
+            lp.done(AV.t("Proposta pronta."));
+            preview.textContent = "";
             if (!alive || ctrl.signal.aborted) return;
             preview.appendChild(AV.renderPaper(Object.assign({}, doc, { blocks: proposal }), version));
             feedback.textContent = summary + " Confira a prévia antes de aplicar.";
             apply.hidden = false;
-          } catch (e) { if (!ctrl.signal.aborted) feedback.textContent = AV.AI.explain(e); }
+          } catch (e) { if (!ctrl.signal.aborted) { lp.fail(AV.AI.explain(e)); feedback.textContent = AV.AI.explain(e); } }
           finally { instruction.disabled = false; generate.disabled = false; }
         }
 

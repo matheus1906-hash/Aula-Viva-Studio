@@ -46,6 +46,19 @@ const srv = http.createServer((q, r) => { const f = path.join(root, "dist", deco
   ok(await p.evaluate(() => AV.Store.get(AV.LS.get("lastDoc")).blocks.every((b) => b.type !== "choice_question")), "'Remover as questões' tira as questões do material");
   await p.click(".toast-act"); await p.waitForTimeout(800);
   ok(await p.evaluate(() => AV.Store.get(AV.LS.get("lastDoc")).blocks.some((b) => b.type === "choice_question")), "desfazer devolve as questões");
+  // 9. tela inicial personalizável: esconder seção e atalho, ocultar pelo "x" com desfazer, restaurar padrão
+  await p.evaluate(() => { AV.LS.del("homeLayout"); AV.LS.del("homeTipSeen"); location.hash = "inicio"; AV.route(); }); await p.waitForTimeout(500);
+  ok(await p.locator(".home-tip").count() === 1 && await p.locator("text=Personalizar início").count() >= 1, "início avisa que dá para personalizar");
+  await p.click("text=Personalizar agora"); await p.waitForTimeout(300);
+  await p.locator(".cust-list label:has-text('Novidades') input").uncheck(); await p.locator(".cust-tiles label:has-text('Em branco') input").uncheck();
+  await p.click(".dlg button:has-text('Salvar')"); await p.waitForTimeout(500);
+  ok(await p.locator("h2:has-text('Mais jeitos de ensinar')").count() === 0 && await p.locator(".tile h3:has-text('Em branco')").count() === 0, "seção e atalho escondidos pelo professor");
+  await p.locator(".sec-t:has(h2:has-text('Continuar de onde parou')) .sec-hide").click(); await p.waitForTimeout(400);
+  ok(await p.locator("h2:has-text('Continuar de onde parou')").count() === 0, "'x' oculta a seção");
+  await p.click(".toast-act"); await p.waitForTimeout(400);
+  ok(await p.locator("h2:has-text('Continuar de onde parou')").count() === 1, "desfazer traz a seção de volta");
+  await p.click("text=Personalizar início"); await p.waitForTimeout(300); await p.click(".dlg button:has-text('Restaurar padrão')"); await p.waitForTimeout(500);
+  ok(await p.locator("h2:has-text('Mais jeitos de ensinar')").count() === 1, "restaurar padrão");
   ok(!errs.length, "sem erros de página " + JSON.stringify(errs));
   await b.close(); srv.close();
 })();

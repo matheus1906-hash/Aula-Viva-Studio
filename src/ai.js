@@ -66,7 +66,10 @@
       return AV.AI.run([{ role: "user", content: prompt + "\n\nResponda SOMENTE com JSON válido, sem comentários e sem texto fora do JSON." }], Object.assign({}, opts, { json: true, system: roleFor(opts.lang) }));
     },
     /* Gera um documento AulaViva completo, estritamente nas habilidades da BNCC escolhidas */
-    async revise(doc, request, signal, report = () => {}) {
+    async revise(doc, request, signal, report = () => {}, progress = null) {
+      const step = (k) => progress && progress.stage(k);
+      const live = progress ? (u) => progress.text(u.text) : undefined;
+      step("entender");
       const editable = new Set(["heading", "paragraph", "callout", "bullets", "table", "choice_question", "true_false", "open_question", "fill_blank", "match"]);
       const blocks = doc.blocks.map((b, index) => {
         const item = { index, type: b.type };
@@ -84,6 +87,7 @@
       const wantImgs = AV.wantsImages({ extra: request });
       let imgPlan = { images: [], otherChanges: true };
       if (wantImgs) {
+        step("imagens");
         imgPlan = await AV.AI.json("Material: " + meta.title + " (" + [meta.subject, meta.level].filter(Boolean).join(", ") + ").\nSeções (headings): " + JSON.stringify(headings) +
           "\nPedido do professor: " + request +
           '\nO professor quer imagens no material. Não escolha seções de identificação, habilidades da BNCC, objetivos, avaliação ou referências: prefira as seções de conteúdo e desenvolvimento. Responda {"images":[{"section":"texto exato de um heading da lista","query":"2 a 4 palavras em inglês que descrevam uma foto ou ilustração real e didática"}],"otherChanges":boolean}. ' +
@@ -91,10 +95,13 @@
           { signal, lang: AV.docLang(doc), validate: (o) => !!o && Array.isArray(o.images) }).catch((e) => { if (signal?.aborted) throw e; return { images: [], otherChanges: true }; });
       }
       const textAsk = wantImgs ? request.replace(MEDIA_WORDS, " ").replace(/\s+/g, " ").trim() : request;
+      step("pesquisar");
       const pack = await AV.research(textAsk, [meta.title, meta.subject, ...headings.slice(0,8)].join(" · ").slice(0,750), AV.docLang(doc), signal);
       async function finish(edited) {
+        step("conferir");
         let final = AV.placeResources(edited, pack);
         if (wantImgs) {
+          step("imagens");
           const before = final.filter((b) => b.type === "image").length;
           final = await placeSectionImages(final, imgPlan.images, { topic: meta.title }, signal, true);
           if (final.filter((b) => b.type === "image").length === before) pack.notes.push("Imagens: nenhuma imagem com licença livre foi encontrada para este tema agora. Tente descrever a imagem desejada (ex.: 'uma foto de uma floresta tropical').");
@@ -125,11 +132,12 @@
         'Retorne {"changes":[{"action":"replace" ou "insertAfter","index":índice original,"block":bloco completo}]}. Para inserir no início use insertAfter com index -1. Devolva somente alterações necessárias em ordem de leitura. Cada replace mantém o tipo do bloco original. Blocos de mídia são referências de posição e devem ser preservados. Campos e tipos permitidos: ' + JSON.stringify(patterns)
       ].join("\n");
       const expand = /\b(?:mais complet|aprofund|detalh|expand|amplie|ampliar|desenvolv|enriqu|mais rico|mais conte[uú]do|acrescent)/i.test(request);
-      let result = await AV.AI.json(prompt, { signal, lang: AV.docLang(doc), tier: "complex" });
+      step("escrever");
+      let result = await AV.AI.json(prompt, { signal, lang: AV.docLang(doc), tier: "complex", onText: live });
       /* pedido de ampliar que voltou magro: a IA é cobrada uma vez, com o motivo */
       const inserted = (r) => (Array.isArray(r?.changes) ? r.changes.filter((c) => c && c.action === "insertAfter").length : 0);
       if (expand && inserted(result) < 3) {
-        const again = await AV.AI.json(prompt + "\n\nATENÇÃO: a proposta anterior acrescentou só " + inserted(result) + " bloco(s) novo(s). O professor pediu para ampliar: acrescente de 3 a 6 blocos novos e substanciais na parte indicada (pode manter também as revisões).", { signal, lang: AV.docLang(doc), tier: "complex" }).catch(() => null);
+        const again = await AV.AI.json(prompt + "\n\nATENÇÃO: a proposta anterior acrescentou só " + inserted(result) + " bloco(s) novo(s). O professor pediu para ampliar: acrescente de 3 a 6 blocos novos e substanciais na parte indicada (pode manter também as revisões).", { signal, lang: AV.docLang(doc), tier: "complex", onText: live }).catch(() => null);
         if (inserted(again) > inserted(result)) result = again;
       }
       const invalid = () => fail("A proposta veio com alterações inválidas. Gere uma nova proposta.");

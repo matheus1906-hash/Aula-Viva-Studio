@@ -13,7 +13,7 @@ AV.BNCC.use(base);
 const byCode = new Map(base.h.map((r) => [r[0], r]));
 
 const KINDS = ["apostila", "lista", "prova", "roteiro", "plano", "atividade", "projeto"];
-const THEMES = ["Verde caderno", "Azul escolar", "Laranja giz", "Roxo ciência", "Vermelho lousa", "Grafite"];
+const THEMES = ["Verde caderno", "Azul escolar", "Laranja giz", "Roxo ciência", "Vermelho lousa", "Grafite", "Rosa chiclete", "Azul oceano", "Terracota boho", "Mostarda retrô", "Verde oliva", "Preto e branco"];
 const CALLOUTS = ["dica", "importante", "atencao", "curiosidade", "definicao", "exemplo"];
 const str = (v) => typeof v === "string" && v.trim().length > 0;
 const strs = (v, n) => Array.isArray(v) && v.length >= (n || 1) && v.every(str);

@@ -63,11 +63,58 @@
         }).catch(() => AV.aiCreateDialog(req));
       };
       const daily = AV.homePlanner();
-      const nModelos = h("b", null, "490");
+      const nModelos = h("b", null, "590");
       AV.loadModelos().then((m) => (nModelos.textContent = m.length)).catch(() => {});
-      main.appendChild(h("div", { class: "wrap" },
-        h("div", { class: "bento" },
-        h("section", { class: "hero" },
+      /* ---------- tela inicial personalizável: o professor mostra, esconde e reordena seções e atalhos ---------- */
+      const TILES = [
+          ["ia", () => tile("wand", "pink", "Criar com IA", "Escolha o tipo e o tema: a IA escreve tudo e você ajusta depois.", () => AV.aiCreateDialog())],
+          ["chat", () => tile("chat", "sky", "Chat livre", "Converse e construa um projeto do zero, do seu jeito.", null, "#chat")],
+          ["estudio", () => tile("studio", "teal", "Estúdio de fontes", "Envie textos e arquivos: resumo, quiz, mapa mental, áudio e projetos.", null, "#estudio")],
+          ["atividades", () => tile("puzzle", "rose", "Atividades prontas", "Caça-palavras, cruzadinha, ligar, contas, sílabas e mais.", null, "#atividades")],
+          ["apostila", () => tile("book", "blue", "Nova apostila", "Capa, sumário, seções, destaques e atividades.", () => AV.createAndOpen("apostila"))],
+          ["lista", () => tile("list", "orange", "Lista de exercícios", "Questões interativas com gabarito automático.", () => AV.createAndOpen("lista"))],
+          ["prova", () => tile("exam", "slate", "Avaliação / Prova", "Cabeçalho do aluno, instruções e versão com gabarito.", () => AV.createAndOpen("prova"))],
+          ["roteiro", () => tile("route", "green", "Roteiro com QR codes", "Ligue o papel a vídeos, simuladores e formulários.", () => AV.createAndOpen("roteiro"))],
+          ["plano", () => tile("calendar", "violet", "Plano de aula", "Habilidades da BNCC, objetivos, metodologia e avaliação.", () => AV.aiCreateDialog({ kind: "plano" }))],
+          ["projeto", () => tile("rocket", "cyan", "Projeto educacional", "Justificativa, objetivos, cronograma e avaliação.", () => AV.aiCreateDialog({ kind: "projeto" }))],
+          ["branco", () => tile("blank", "gray", "Em branco", "Comece do zero e monte do seu jeito.", () => AV.createAndOpen("branco"))],
+          ["biblioteca", () => tile("shelf", "amber", "Biblioteca de conteúdos", "Temas por ano e disciplina, datas comemorativas.", null, "#biblioteca")],
+        ["slides", () => tile("slides", "violet", "Slides e apresentações", "Modelos prontos, IA, animações e exportação para PowerPoint.", null, "#slides")]
+      ];
+      const layout = AV.homeLayout();
+      const hideBtn = (id) => h("button", { class: "btn ghost sm icon sec-hide", type: "button", "aria-label": AV.t("Ocultar esta seção do início"), title: AV.t("Ocultar esta seção do início"), onclick: () => {
+        const L = AV.homeLayout(); L.hidden = [...new Set(L.hidden.concat(id))]; AV.setHomeLayout(L); AV.route();
+        AV.toast(AV.t("Seção ocultada. Você pode trazê-la de volta em Personalizar início."), 6000, { label: AV.t("Desfazer"), run: () => { const M = AV.homeLayout(); M.hidden = M.hidden.filter((x) => x !== id); AV.setHomeLayout(M); AV.route(); } });
+      } }, AV.icon("x"));
+      const secTitle = (id, small, title, extra) => h("div", { class: "sec-t" }, h("div", null, h("small", null, small), h("h2", null, title)), extra || null, hideBtn(id));
+      const build = {
+        planner: () => daily.element,
+        stats: () => h("div", { class: "stats" },
+          h("div", { class: "stat" }, AV.homeIcon("folder", "amber"), h("div", null, nMat, h("span", null, "materiais seus"))),
+          h("div", { class: "stat" }, AV.homeIcon("book", "blue"), h("div", null, nModelos, h("span", null, "modelos prontos"))),
+          h("div", { class: "stat" }, AV.homeIcon("puzzle", "rose"), h("div", null, h("b", null, String((AV.atividades && AV.atividades.catalog || []).length)), h("span", null, "tipos de atividade"))),
+          h("div", { class: "stat" }, AV.homeIcon("globe", "teal"), h("div", null, h("b", null, "3"), h("span", null, "idiomas")))),
+        criar: () => [secTitle("criar", "Criar agora", "Comece um material", h("button", { class: "btn ghost sm", type: "button", onclick: () => AV.customizeHome() }, AV.icon("gear"), AV.t("Escolher atalhos"))),
+          h("div", { class: "grid" }, TILES.filter(([k]) => !layout.tilesHidden.includes(k)).map(([, make]) => make()))],
+        novidades: () => [secTitle("novidades", "Novidades", "Mais jeitos de ensinar"), h("div", { class: "news" },
+          h("a", { href: "#animacao", style: { background: AV.GRAD.rose } }, AV.appIcon("film", "transparent"), h("h3", null, "Vídeos animados"), h("p", null, "Desenhos com personagens, falas, legendas e narração para as crianças.")),
+          h("a", { href: "#acervo", style: { background: AV.GRAD.amber } }, AV.appIcon("shelf", "transparent"), h("h3", null, "Livros e e-books"), h("p", null, "Acervo comentado, busca inteligente, ABNT e bibliotecas digitais.")),
+          h("button", { class: "news-btn", onclick: () => AV.aiCreateDialog({ lang: AV.lang() === "pt" ? "en" : AV.lang() }), style: { background: AV.GRAD.teal } }, AV.appIcon("globe", "transparent"), h("h3", null, "Inglês e espanhol"), h("p", null, "Materiais e interface em português, inglês e espanhol.")))],
+        ferramentas: () => [secTitle("ferramentas", "Ferramentas", "Atalhos rápidos"), h("div", { class: "row" },
+          h("a", { class: "btn", href: "#ferramentas" }, AV.icon("qr"), "Gerar QR code"),
+          h("a", { class: "btn", href: "#ferramentas" }, AV.icon("link"), "Gerar link (WhatsApp, Drive, YouTube...)"),
+          h("button", { class: "btn", onclick: importAny }, AV.icon("upload"), "Importar Word, PowerPoint ou PDF"),
+          h("button", { class: "btn", onclick: () => AV.createAndOpen("roteiro", "Material com vídeo", [Object.assign(AV.newBlock("heading"), { text: "Assista ao vídeo" }), AV.newBlock("video"), Object.assign(AV.newBlock("open_question"), { prompt: "O que você aprendeu com o vídeo?" })]) }, AV.icon("video"), "Material com vídeo"),
+          h("a", { class: "btn", href: "#modelos" }, AV.icon("grid"), "Ver modelos prontos"),
+          h("button", { class: "btn wa", onclick: () => AV.whatsSheet(null) }, AV.icon("chat"), "WhatsApp"))],
+        recentes: () => [secTitle("recentes", "Seus materiais", "Continuar de onde parou", h("a", { href: "#materiais" }, "Ver todos")), recent]
+      };
+      const visible = (id) => !layout.hidden.includes(id);
+      const tip = !AV.LS.get("homeTipSeen") ? h("div", { class: "home-tip", role: "note" }, AV.icon("sparkle"),
+        h("div", null, h("b", null, AV.t("Deixe o início do seu jeito")), h("span", null, AV.t("Mostre, esconda e reordene as seções e escolha os atalhos que você mais usa. Também dá para deixar a rolagem mais lenta e ligar ou desligar as animações."))),
+        h("button", { class: "btn sm pri", type: "button", onclick: () => { AV.LS.set("homeTipSeen", 1); AV.customizeHome(); } }, AV.t("Personalizar agora")),
+        h("button", { class: "btn sm ghost", type: "button", onclick: (e) => { AV.LS.set("homeTipSeen", 1); e.target.closest(".home-tip").remove(); } }, AV.t("Agora não"))) : null;
+      const bento = h("div", { class: "bento" },         h("section", { class: "hero" },
           h("div", null, h("a", { class: "eyebrow", href: "planos.html" }, AV.t("14 dias gratuitos · Planos mensal e anual")), h("h1", null, AV.t(hello()) + (p.name ? ", " + p.name.split(" ")[0] : "") + "!"),
             h("p", null, "Crie aulas, atividades, provas, projetos e vídeos animados em minutos, com IA, e exporte para PDF interativo, Word e PowerPoint."),
             h("div", { class: "hero-search" }, q, h("button", { class: "btn pri", onclick: go }, AV.icon("sparkle"), "Criar")),
@@ -78,44 +125,52 @@
               h("button", { onclick: () => AV.go("slides") }, "Slides"),
               h("button", { onclick: () => AV.go("animacao") }, "Vídeo animado"),
               h("button", { onclick: () => AV.go("acervo") }, "Livros e artigos"))),
-          null),
-          daily.element,
-        h("div", { class: "stats" },
-          h("div", { class: "stat" }, AV.homeIcon("folder", "amber"), h("div", null, nMat, h("span", null, "materiais seus"))),
-          h("div", { class: "stat" }, AV.homeIcon("book", "blue"), h("div", null, nModelos, h("span", null, "modelos prontos"))),
-          h("div", { class: "stat" }, AV.homeIcon("puzzle", "rose"), h("div", null, h("b", null, String((AV.atividades && AV.atividades.catalog || []).length)), h("span", null, "tipos de atividade"))),
-          h("div", { class: "stat" }, AV.homeIcon("globe", "teal"), h("div", null, h("b", null, "3"), h("span", null, "idiomas"))))),
-        h("div", { class: "sec-t" }, h("div", null, h("small", null, "Criar agora"), h("h2", null, "Comece um material"))),
-        h("div", { class: "grid" },
-          tile("wand", "pink", "Criar com IA", "Escolha o tipo e o tema: a IA escreve tudo e você ajusta depois.", () => AV.aiCreateDialog()),
-          tile("chat", "sky", "Chat livre", "Converse e construa um projeto do zero, do seu jeito.", null, "#chat"),
-          tile("studio", "teal", "Estúdio de fontes", "Envie textos e arquivos: resumo, quiz, mapa mental, áudio e projetos.", null, "#estudio"),
-          tile("puzzle", "rose", "Atividades prontas", "Caça-palavras, cruzadinha, ligar, contas, sílabas e mais.", null, "#atividades"),
-          tile("book", "blue", "Nova apostila", "Capa, sumário, seções, destaques e atividades.", () => AV.createAndOpen("apostila")),
-          tile("list", "orange", "Lista de exercícios", "Questões interativas com gabarito automático.", () => AV.createAndOpen("lista")),
-          tile("exam", "slate", "Avaliação / Prova", "Cabeçalho do aluno, instruções e versão com gabarito.", () => AV.createAndOpen("prova")),
-          tile("route", "green", "Roteiro com QR codes", "Ligue o papel a vídeos, simuladores e formulários.", () => AV.createAndOpen("roteiro")),
-          tile("calendar", "violet", "Plano de aula", "Habilidades da BNCC, objetivos, metodologia e avaliação.", () => AV.aiCreateDialog({ kind: "plano" })),
-          tile("rocket", "cyan", "Projeto educacional", "Justificativa, objetivos, cronograma e avaliação.", () => AV.aiCreateDialog({ kind: "projeto" })),
-          tile("blank", "gray", "Em branco", "Comece do zero e monte do seu jeito.", () => AV.createAndOpen("branco")),
-          tile("shelf", "amber", "Biblioteca de conteúdos", "Temas por ano e disciplina, datas comemorativas.", null, "#biblioteca")),
-        h("div", { class: "sec-t" }, h("div", null, h("small", null, "Novidades"), h("h2", null, "Mais jeitos de ensinar"))),
-        h("div", { class: "news" },
-          h("a", { href: "#animacao", style: { background: AV.GRAD.rose } }, AV.appIcon("film", "transparent"), h("h3", null, "Vídeos animados"), h("p", null, "Desenhos com personagens, falas, legendas e narração para as crianças.")),
-          h("a", { href: "#acervo", style: { background: AV.GRAD.amber } }, AV.appIcon("shelf", "transparent"), h("h3", null, "Livros e e-books"), h("p", null, "Acervo comentado, busca inteligente, ABNT e bibliotecas digitais.")),
-          h("button", { class: "news-btn", onclick: () => AV.aiCreateDialog({ lang: AV.lang() === "pt" ? "en" : AV.lang() }), style: { background: AV.GRAD.teal } }, AV.appIcon("globe", "transparent"), h("h3", null, "Inglês e espanhol"), h("p", null, "Materiais e interface em português, inglês e espanhol."))),
-        h("div", { class: "row" },
-          h("a", { class: "btn", href: "#ferramentas" }, AV.icon("qr"), "Gerar QR code"),
-          h("a", { class: "btn", href: "#ferramentas" }, AV.icon("link"), "Gerar link (WhatsApp, Drive, YouTube...)"),
-          h("button", { class: "btn", onclick: importAny }, AV.icon("upload"), "Importar Word, PowerPoint ou PDF"),
-          h("button", { class: "btn", onclick: () => AV.createAndOpen("roteiro", "Material com vídeo", [Object.assign(AV.newBlock("heading"), { text: "Assista ao vídeo" }), AV.newBlock("video"), Object.assign(AV.newBlock("open_question"), { prompt: "O que você aprendeu com o vídeo?" })]) }, AV.icon("video"), "Material com vídeo"),
-          h("a", { class: "btn", href: "#modelos" }, AV.icon("grid"), "Ver modelos prontos"),
-          h("button", { class: "btn wa", onclick: () => AV.whatsSheet(null) }, AV.icon("chat"), "WhatsApp")),
-        h("div", { class: "sec-t" }, h("div", null, h("small", null, "Seus materiais"), h("h2", null, "Continuar de onde parou")), h("a", { href: "#materiais" }, "Ver todos")),
-        recent));
+          null), visible("planner") ? build.planner() : null, visible("stats") ? build.stats() : null);
+      const below = layout.order.filter((id) => !["planner", "stats"].includes(id) && visible(id) && build[id]).flatMap((id) => build[id]());
+      main.appendChild(h("div", { class: "wrap" },
+        h("div", { class: "home-custom" }, h("button", { class: "btn sm", type: "button", onclick: () => AV.customizeHome() }, AV.icon("gear"), AV.t("Personalizar início"))),
+        tip, bento, below));
       const unsubscribe = AV.Store.on(drawRecent);
       return () => { unsubscribe(); daily.dispose(); };
     }
+  };
+
+  /* ---------- preferências da tela inicial ---------- */
+  const HOME_DEFAULT = ["planner", "stats", "criar", "novidades", "ferramentas", "recentes"];
+  AV.HOME_SECTIONS = [["planner", "Planejador do dia"], ["stats", "Números (materiais, modelos e atividades)"], ["criar", "Criar agora (atalhos)"], ["novidades", "Novidades"], ["ferramentas", "Ferramentas rápidas"], ["recentes", "Continuar de onde parou"]];
+  AV.HOME_TILES = [["ia", "Criar com IA"], ["chat", "Chat livre"], ["estudio", "Estúdio de fontes"], ["atividades", "Atividades prontas"], ["apostila", "Nova apostila"], ["lista", "Lista de exercícios"], ["prova", "Avaliação / Prova"], ["roteiro", "Roteiro com QR codes"], ["plano", "Plano de aula"], ["projeto", "Projeto educacional"], ["branco", "Em branco"], ["biblioteca", "Biblioteca de conteúdos"], ["slides", "Slides e apresentações"]];
+  AV.homeLayout = function () {
+    const L = AV.LS.get("homeLayout", {}) || {};
+    const order = (Array.isArray(L.order) ? L.order : []).filter((x) => HOME_DEFAULT.includes(x));
+    HOME_DEFAULT.forEach((x) => { if (!order.includes(x)) order.push(x); });
+    return { order, hidden: (Array.isArray(L.hidden) ? L.hidden : []).filter((x) => HOME_DEFAULT.includes(x)), tilesHidden: (Array.isArray(L.tilesHidden) ? L.tilesHidden : []).filter((x) => typeof x === "string").slice(0, 40) };
+  };
+  AV.setHomeLayout = (L) => AV.LS.set("homeLayout", { order: L.order, hidden: L.hidden, tilesHidden: L.tilesHidden });
+  /** diálogo "Personalizar início": seções (mostrar/esconder e ordem), atalhos de criação, rolagem e animações */
+  AV.customizeHome = function () {
+    const L = AV.homeLayout();
+    const names = Object.fromEntries(AV.HOME_SECTIONS || []);
+    const secList = h("ol", { class: "cust-list" });
+    const drawSecs = () => {
+      secList.textContent = "";
+      L.order.forEach((id, i) => secList.appendChild(h("li", null,
+        h("label", { class: "check" }, h("input", { type: "checkbox", checked: !L.hidden.includes(id), onchange: (e) => { L.hidden = e.target.checked ? L.hidden.filter((x) => x !== id) : L.hidden.concat(id); } }), AV.t(names[id] || id)),
+        h("span", { class: "spacer" }),
+        h("button", { class: "btn ghost sm icon", type: "button", "aria-label": AV.t("Subir") + ": " + AV.t(names[id] || id), disabled: i === 0, onclick: () => { [L.order[i - 1], L.order[i]] = [L.order[i], L.order[i - 1]]; drawSecs(); } }, AV.icon("up")),
+        h("button", { class: "btn ghost sm icon", type: "button", "aria-label": AV.t("Descer") + ": " + AV.t(names[id] || id), disabled: i === L.order.length - 1, onclick: () => { [L.order[i + 1], L.order[i]] = [L.order[i], L.order[i + 1]]; drawSecs(); } }, AV.icon("down")))));
+    };
+    drawSecs();
+    const tiles = h("div", { class: "cust-tiles" }, (AV.HOME_TILES || []).map(([k, label]) => h("label", { class: "check" },
+      h("input", { type: "checkbox", checked: !L.tilesHidden.includes(k), onchange: (e) => { L.tilesHidden = e.target.checked ? L.tilesHidden.filter((x) => x !== k) : L.tilesHidden.concat(k); } }), label)));
+    const motion = typeof AV.motionSettingsEl === "function" ? AV.motionSettingsEl() : null;
+    const d = AV.dialog(AV.t("Personalizar início"), h("div", { style: { display: "grid", gap: "16px" } },
+      h("p", { class: "muted" }, AV.t("Deixe o início do seu jeito: marque o que quer ver, desmarque o que não usa e mude a ordem. Nada é apagado; você pode trazer tudo de volta quando quiser.")),
+      h("section", null, h("h3", null, AV.t("Seções do início")), secList),
+      h("section", null, h("h3", null, AV.t("Atalhos de criação")), tiles),
+      motion ? h("section", null, h("h3", null, AV.t("Rolagem e animações")), motion) : null,
+      h("div", { class: "row end" },
+        h("button", { class: "btn", type: "button", onclick: () => { AV.LS.del("homeLayout"); d.close(); AV.route(); AV.toast(AV.t("Início restaurado ao padrão.")); } }, AV.t("Restaurar padrão")),
+        h("button", { class: "btn pri", type: "button", onclick: () => { AV.setHomeLayout(L); AV.LS.set("homeTipSeen", 1); d.close(); if (location.hash.replace("#", "") === "inicio" || !location.hash) AV.route(); AV.toast(AV.t("Início personalizado.")); } }, AV.t("Salvar")))), { large: true });
   };
 
   /* ---------- Meus materiais ---------- */
@@ -491,6 +546,10 @@
         h("section", { class: "card", style: { display: "grid", gap: "12px" } }, h("h2", null, "Idioma e aparência"),
           h("div", { class: "seg", role: "group", "aria-label": "Idioma", "data-notr": "" }, Object.keys(AV.LANGS).map((k) => h("button", { type: "button", "aria-pressed": k === AV.lang() ? "true" : "false", onclick: () => AV.setLang(k) }, AV.LANGS[k][2] + " " + AV.LANGS[k][0]))),
           h("p", { class: "muted small" }, "O idioma muda a interface e é o idioma padrão dos novos materiais. Cada material pode ter o seu idioma."), theme),
+        h("section", { class: "card", id: "cfg-tela", style: { display: "grid", gap: "12px" } }, h("h2", null, AV.t("Tela inicial, rolagem e animações")),
+          h("p", { class: "muted small" }, AV.t("Escolha o que aparece no início, a ordem das seções, a velocidade da rolagem e se o site usa animações.")),
+          typeof AV.motionSettingsEl === "function" ? AV.motionSettingsEl() : null,
+          h("div", { class: "row" }, h("button", { class: "btn", type: "button", onclick: () => AV.customizeHome() }, AV.icon("gear"), AV.t("Personalizar início")))),
         h("section", { class: "card", id: "cfg-ia", style: { display: "grid", gap: "12px" } }, h("h2", null, "Inteligência artificial"), AV.aiSettingsPanel()),
         AV.securityPanel ? AV.securityPanel() : null,
         h("section", { class: "card", style: { display: "grid", gap: "12px" } }, h("h2", null, "Seus dados (LGPD)"),

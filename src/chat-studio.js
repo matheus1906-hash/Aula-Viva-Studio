@@ -170,12 +170,11 @@
       }
       async function askSources() {
         const q = ask.value.trim(), cp = corpus(); if (!q) return; if (!cp) { AV.toast("Adicione e marque ao menos uma fonte."); return; }
-        ask.value = ""; const body = h("div", { class: "out" }, "Lendo as fontes..."); const c = card(q, body);
+        ask.value = ""; const lp = AV.liveProgress([["ler", "Lendo as fontes"], ["escrever", "Escrevendo a resposta"]], { title: AV.t("A IA está consultando as fontes") }); const body = lp.el; const c = card(q, body);
         try {
-          let last = 0;
-          const out = await AV.AI.text(STUDY + "Responda à pergunta usando SOMENTE as fontes abaixo, de forma completa e bem organizada: comece pela resposta direta, depois explique o porquê com os detalhes e exemplos das fontes. Cite as fontes no formato [Fonte n] após cada informação. Se a resposta não estiver nas fontes, diga isso claramente e diga o que as fontes trazem de mais próximo.\n\nPergunta: " + q + "\n\n" + cp, { onText: (u) => { const n = performance.now(); if (n - last > 150) { last = n; body.textContent = u.text; } } });
+          const out = await AV.AI.text(STUDY + "Responda à pergunta usando SOMENTE as fontes abaixo, de forma completa e bem organizada: comece pela resposta direta, depois explique o porquê com os detalhes e exemplos das fontes. Cite as fontes no formato [Fonte n] após cada informação. Se a resposta não estiver nas fontes, diga isso claramente e diga o que as fontes trazem de mais próximo.\n\nPergunta: " + q + "\n\n" + cp, { onText: (u) => { lp.stage("escrever"); lp.text(u.text); } });
           c.replaceWith(card(q, AV.richText(out), out));
-        } catch (e) { body.textContent = AV.AI.explain(e); }
+        } catch (e) { lp.fail(AV.AI.explain(e)); }
       }
       async function make(o, btn) {
         const cp = corpus(); if (!cp) { AV.toast("Adicione e marque ao menos uma fonte."); return; }
@@ -188,6 +187,11 @@
           return;
         }
         AV.busy(btn, true, "Gerando...");
+        /* andamento ao vivo: etapas e o texto aparecendo, no lugar da bolinha girando */
+        const lp = AV.liveProgress([["ler", "Lendo as fontes"], ["escrever", "Escrevendo " + String(o[1] || "").toLowerCase()], ["montar", "Montando o resultado"]], { title: AV.t("A IA está estudando as fontes") });
+        const lpCard = card(o[1], lp.el);
+        const live = (u) => { lp.stage("escrever"); lp.text(u.text); };
+        setTimeout(() => lp.stage("escrever"), 900);
         try {
           if (o[3] === "text") {
             const ask = {
@@ -197,22 +201,22 @@
               linha: "uma linha do tempo completa em ordem cronológica (formato: - data: fato e por que ele importa), com todos os marcos citados nas fontes",
               glossario: "um glossário em ordem alfabética com todos os termos importantes das fontes, cada um com uma definição clara e um exemplo de uso"
             }[o[0]];
-            const out = await AV.AI.text(STUDY + "Com base SOMENTE nas fontes, crie " + ask + who + ". Use títulos com # e cite [Fonte n] depois de cada informação.\n\n" + cp);
-            card(o[1], AV.richText(out), out);
+            const out = await AV.AI.text(STUDY + "Com base SOMENTE nas fontes, crie " + ask + who + ". Use títulos com # e cite [Fonte n] depois de cada informação.\n\n" + cp, { onText: live });
+            lp.stage("montar"); lpCard.remove(); card(o[1], AV.richText(out), out);
           } else if (o[3] === "quiz") {
-            const j = await AV.AI.json(STUDY + "Com base nas fontes, crie um quiz" + who + " com 8 questões que cubram todo o conteúdo, da mais fácil à mais difícil (lembrar, compreender, aplicar, analisar). Alternativas incorretas plausíveis (erros comuns), a correta em posições variadas e uma explicação que diga por que ela está certa, citando [Fonte n]. Formato: {\"questions\":[{\"prompt\":\"\",\"options\":[\"\",\"\",\"\",\"\"],\"correct\":0,\"explanation\":\"\"}]}\n\n" + cp);
-            quiz(j.questions || []);
+            const j = await AV.AI.json(STUDY + "Com base nas fontes, crie um quiz" + who + " com 8 questões que cubram todo o conteúdo, da mais fácil à mais difícil (lembrar, compreender, aplicar, analisar). Alternativas incorretas plausíveis (erros comuns), a correta em posições variadas e uma explicação que diga por que ela está certa, citando [Fonte n]. Formato: {\"questions\":[{\"prompt\":\"\",\"options\":[\"\",\"\",\"\",\"\"],\"correct\":0,\"explanation\":\"\"}]}\n\n" + cp, { onText: live });
+            lp.stage("montar"); lpCard.remove(); quiz(j.questions || []);
           } else if (o[3] === "cards") {
-            const j = await AV.AI.json(STUDY + "Com base nas fontes, crie 12 flashcards" + who + " cobrindo os conceitos mais importantes; o verso traz a resposta curta e precisa. Formato: {\"cards\":[{\"front\":\"pergunta ou termo\",\"back\":\"resposta curta\"}]}\n\n" + cp, { tier: "quick" });
-            cards(j.cards || []);
+            const j = await AV.AI.json(STUDY + "Com base nas fontes, crie 12 flashcards" + who + " cobrindo os conceitos mais importantes; o verso traz a resposta curta e precisa. Formato: {\"cards\":[{\"front\":\"pergunta ou termo\",\"back\":\"resposta curta\"}]}\n\n" + cp, { tier: "quick", onText: live });
+            lp.stage("montar"); lpCard.remove(); cards(j.cards || []);
           } else if (o[3] === "mind") {
-            const j = await AV.AI.json(STUDY + "Com base nas fontes, crie um mapa mental que organize TODO o conteúdo em categorias lógicas (sem repetir ideias entre ramos). Formato: {\"center\":\"tema\",\"branches\":[{\"label\":\"\",\"children\":[\"\",\"\"]}]} com 4 a 7 ramos e até 4 filhos curtos cada.\n\n" + cp, { tier: "quick" });
-            mind(j);
+            const j = await AV.AI.json(STUDY + "Com base nas fontes, crie um mapa mental que organize TODO o conteúdo em categorias lógicas (sem repetir ideias entre ramos). Formato: {\"center\":\"tema\",\"branches\":[{\"label\":\"\",\"children\":[\"\",\"\"]}]} com 4 a 7 ramos e até 4 filhos curtos cada.\n\n" + cp, { tier: "quick", onText: live });
+            lp.stage("montar"); lpCard.remove(); mind(j);
           } else if (o[3] === "audio") {
-            const j = await AV.AI.json("Escreva o roteiro de um resumo em áudio, como um podcast curto (3 a 4 minutos), em que dois apresentadores, Ana e Léo, conversam de forma leve e didática" + who + " sobre as fontes. Formato: {\"title\":\"\",\"lines\":[{\"speaker\":\"Ana\"|\"Léo\",\"text\":\"\"}]} com 14 a 22 falas curtas.\n\n" + cp);
-            audio(j);
+            const j = await AV.AI.json("Escreva o roteiro de um resumo em áudio, como um podcast curto (3 a 4 minutos), em que dois apresentadores, Ana e Léo, conversam de forma leve e didática" + who + " sobre as fontes. Formato: {\"title\":\"\",\"lines\":[{\"speaker\":\"Ana\"|\"Léo\",\"text\":\"\"}]} com 14 a 22 falas curtas.\n\n" + cp, { onText: live });
+            lp.stage("montar"); lpCard.remove(); audio(j);
           }
-        } catch (e) { AV.toast(AV.AI.explain(e)); }
+        } catch (e) { lp.fail(AV.AI.explain(e)); AV.toast(AV.AI.explain(e)); }
         AV.busy(btn, false);
       }
       function quiz(qs) {
