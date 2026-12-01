@@ -124,7 +124,14 @@
         /\b(?:mais complet|aprofund|detalh|expand|amplie|ampliar|desenvolv|enriqu|mais rico|mais conte[uú]do|acrescent)/i.test(request) ? "Este pedido é para AMPLIAR: use insertAfter para acrescentar de 3 a 6 blocos novos e substanciais (parágrafos explicativos, exemplos concretos, uma tabela ou lista de etapas detalhadas) na parte indicada, além de revisar o que for preciso. Reescrever sem acrescentar conteúdo não atende ao pedido." : "",
         'Retorne {"changes":[{"action":"replace" ou "insertAfter","index":índice original,"block":bloco completo}]}. Para inserir no início use insertAfter com index -1. Devolva somente alterações necessárias em ordem de leitura. Cada replace mantém o tipo do bloco original. Blocos de mídia são referências de posição e devem ser preservados. Campos e tipos permitidos: ' + JSON.stringify(patterns)
       ].join("\n");
-      const result = await AV.AI.json(prompt, { signal, lang: AV.docLang(doc), tier: "complex" });
+      const expand = /\b(?:mais complet|aprofund|detalh|expand|amplie|ampliar|desenvolv|enriqu|mais rico|mais conte[uú]do|acrescent)/i.test(request);
+      let result = await AV.AI.json(prompt, { signal, lang: AV.docLang(doc), tier: "complex" });
+      /* pedido de ampliar que voltou magro: a IA é cobrada uma vez, com o motivo */
+      const inserted = (r) => (Array.isArray(r?.changes) ? r.changes.filter((c) => c && c.action === "insertAfter").length : 0);
+      if (expand && inserted(result) < 3) {
+        const again = await AV.AI.json(prompt + "\n\nATENÇÃO: a proposta anterior acrescentou só " + inserted(result) + " bloco(s) novo(s). O professor pediu para ampliar: acrescente de 3 a 6 blocos novos e substanciais na parte indicada (pode manter também as revisões).", { signal, lang: AV.docLang(doc), tier: "complex" }).catch(() => null);
+        if (inserted(again) > inserted(result)) result = again;
+      }
       const invalid = () => fail("A proposta veio com alterações inválidas. Gere uma nova proposta.");
       if (!Array.isArray(result?.changes) || result.changes.length > 200 || (!result.changes.length && !pack.blocks.length && !wantImgs)) throw invalid();
       const replacements = new Map(), additions = new Map();
