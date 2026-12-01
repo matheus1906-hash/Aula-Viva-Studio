@@ -20,7 +20,7 @@ const sendLimit = S.rateLimiter([[60e3, 1], [3600e3, 6]]);        // código por
 const verifyLimit = S.rateLimiter([[15 * 60e3, 6]]);              // tentativas de código por usuário
 const ipLimit = S.rateLimiter([[60e3, 30], [3600e3, 300]]);        // pedidos por IP
 const eventLimit = S.rateLimiter([[60e3, 20]]);
-const CODE_RE = /^\d{6}$/;
+const CODE_RE = /^\d{6,8}$/;   // o Supabase envia de 6 a 8 números, conforme o "Email OTP length" do projeto
 const EVENTOS = new Set(["escudo", "arquivo-bloqueado", "2fa-ativada", "2fa-desativada", "senha-alterada", "login-falhou", "csp"]);
 
 const fail = (status, message, code) => Object.assign(new Error(message), { status, code });
@@ -46,7 +46,7 @@ const actions = {
   async "verificar-codigo"(req, body, ip) {
     const auth = await requireUser(req);
     const code = String(body.codigo || "").replace(/\D/g, "");
-    if (!CODE_RE.test(code)) throw fail(400, "Digite os 6 números do código.", "bad_code");
+    if (!CODE_RE.test(code)) throw fail(400, "Digite o código de números enviado ao e-mail.", "bad_code");
     if (!verifyLimit(auth.user.id)) throw fail(429, "Muitas tentativas. Aguarde 15 minutos e peça um novo código.", "rate_limited");
     const r = await SB.call("/auth/v1/verify", { method: "POST", body: { type: "email", email: auth.user.email, token: code } });
     if (!r.ok || !r.data || !r.data.access_token) {

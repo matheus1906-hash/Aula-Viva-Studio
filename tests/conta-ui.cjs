@@ -69,7 +69,8 @@ const srv = http.createServer((q, r) => { let f = path.join(root, decodeURICompo
   await p.fill("#cd-tel", "64999998888"); await p.click(".auth-go");
   await p.waitForSelector("#cd-code");
   ok(await p.locator("text=Confirme que é você").isVisible(), "cadastro pede o código enviado ao e-mail");
-  await p.fill("#cd-code", "123456");
+  /* o Supabase pode enviar código de 8 números: o campo aceita e confirma sozinho com 8 */
+  await p.fill("#cd-code", "12345678");
   await p.waitForSelector("text=Proteja ainda mais a sua conta", { timeout: 10000 });
   ok(st.profile && st.profile.cpf === "52998224725" && st.profile.escola_nome === escolaNome && st.profile.uf === "GO" && st.profile.telefone === "64999998888", "perfil salvo com CPF, celular e escola do INEP depois do código");
   await p.click("text=Ativar agora (recomendado)"); await p.waitForSelector(".cd-qr");
@@ -86,9 +87,9 @@ const srv = http.createServer((q, r) => { let f = path.join(root, decodeURICompo
   ok(/incorretos/.test(await p.textContent(".auth-msg")), "senha errada é recusada");
   await p.fill("#cd-pw", "Lousa-Verde#2026x"); await p.click(".auth-go"); await p.waitForSelector("#cd-code");
   ok(st.codeSent === 1, "login com senha certa envia o código ao e-mail");
-  await p.fill("#cd-code", "111111"); await p.waitForTimeout(400);
+  await p.fill("#cd-code", "111111"); await p.click(".auth-go"); await p.waitForTimeout(400);
   ok(/incorreto/i.test(await p.textContent(".auth-msg")) && !st.verified.has("sess-login"), "código errado não libera o login");
-  await p.fill("#cd-code", "246810"); await p.waitForSelector("#cd-totp");
+  await p.fill("#cd-code", "246810"); await p.click(".auth-go"); await p.waitForSelector("#cd-totp");
   ok(await p.locator("h2:has-text(\"Verificação em 2 etapas\")").isVisible(), "depois do código do e-mail, pede o app autenticador");
   await p.fill("#cd-totp", "135791"); await p.waitForSelector(".auth", { state: "detached", timeout: 15000 });
   ok(await p.evaluate(() => AV.Vault.unlocked() && AV.Conta.active()), "login completo: senha + e-mail + app, cofre aberto");

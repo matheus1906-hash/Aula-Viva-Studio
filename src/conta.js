@@ -170,8 +170,9 @@
 
     /* ---- código do e-mail (login e cadastro) ---- */
     function code(kind, maskedEmail, email) {
-      const [c, cF] = input("cd-code", "Código de 6 números", { inputmode: "numeric", autocomplete: "one-time-code", maxlength: 6, pattern: "[0-9]{6}", "data-notr": "" });
-      c.addEventListener("input", () => { c.value = digits(c.value).slice(0, 6); if (c.value.length === 6) form.requestSubmit(); });
+      const [c, cF] = input("cd-code", "Código enviado ao e-mail", { inputmode: "numeric", autocomplete: "one-time-code", maxlength: 8, pattern: "[0-9]{6,8}", "data-notr": "" });
+      /* o código do e-mail tem de 6 a 8 números (configuração do Supabase): confirma sozinho com 8, ou no botão */
+      c.addEventListener("input", () => { c.value = digits(c.value).slice(0, 8); if (c.value.length === 8) form.requestSubmit(); });
       const go = h("button", { class: "btn pri auth-go", type: "submit" }, AV.t("Confirmar"));
       const again = h("button", { type: "button", class: "btn ghost sm", onclick: async () => {
         again.disabled = true;
@@ -181,7 +182,7 @@
       } }, AV.t("Reenviar código"));
       const form = h("form", { class: "auth-form", novalidate: true, onsubmit: async (e) => {
         e.preventDefault();
-        if (c.value.length !== 6) return err("Digite os 6 números do código.");
+        if (!/^\d{6,8}$/.test(c.value)) return err("Digite o código de números enviado ao e-mail.");
         busy(go, true, "Confirmando…");
         try {
           if (kind === "login") await conta("verificar-codigo", { codigo: c.value });
@@ -291,13 +292,13 @@
       screen(form, links([["Voltar", login]]));
     }
     function recoverCode(email) {
-      const [c, cF] = input("cd-code", "Código de 6 números", { inputmode: "numeric", autocomplete: "one-time-code", maxlength: 6, "data-notr": "" });
+      const [c, cF] = input("cd-code", "Código enviado ao e-mail", { inputmode: "numeric", autocomplete: "one-time-code", maxlength: 8, "data-notr": "" });
       const [pw, pwF] = input("cd-pw", "Nova senha (mínimo 10 caracteres)", { type: "password", autocomplete: "new-password" });
       const [pw2, pw2F] = input("cd-pw2", "Repita a nova senha", { type: "password", autocomplete: "new-password" });
       const go = h("button", { class: "btn pri auth-go", type: "submit" }, AV.t("Salvar nova senha"));
       const form = h("form", { class: "auth-form", novalidate: true, onsubmit: async (e) => {
         e.preventDefault();
-        if (digits(c.value).length !== 6) return err("Digite os 6 números do código.");
+        if (!/^\d{6,8}$/.test(digits(c.value))) return err("Digite o código de números enviado ao e-mail.");
         if (pw.value.length < 10 || (AV.Vault && AV.Vault.strength(pw.value) < 3)) return err("Use uma senha forte: 10 ou mais caracteres, com letras maiúsculas e minúsculas, números e símbolos.");
         if (pw.value !== pw2.value) return err("As senhas não conferem.");
         busy(go, true, "Salvando…");
