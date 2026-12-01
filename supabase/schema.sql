@@ -132,7 +132,12 @@ begin
   else
     -- CPF, datas e plano não mudam pelo navegador (a assinatura é gravada só pelo servidor com a chave secreta)
     new.cpf := old.cpf; new.criado_em := old.criado_em; new.aceite_termos_em := old.aceite_termos_em;
-    if current_setting('request.jwt.claims', true)::jsonb ->> 'role' is distinct from 'service_role' then
+    -- só pedidos do site (professor logado ou visitante) são travados; o servidor (service_role) e o
+    -- painel do Supabase (SQL Editor / Table Editor, acesso direto do dono) podem liberar planos
+    if coalesce(nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'role', '') is distinct from 'service_role'
+       and (coalesce(nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'role', '') in ('authenticated', 'anon')
+            or nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub' is not null
+            or coalesce(current_setting('role', true), '') in ('authenticated', 'anon')) then
       new.plano := old.plano; new.teste_ate := old.teste_ate; new.assinatura_ate := old.assinatura_ate;
     end if;
   end if;
@@ -159,6 +164,9 @@ declare dono text := (select tableowner from pg_tables where schemaname = 'publi
 begin
   execute 'drop policy if exists perfis_funcoes_internas on public.perfis';
   execute format('create policy perfis_funcoes_internas on public.perfis for select to %I using (true)', dono);
+  -- o dono do projeto (painel do Supabase) pode liberar planos e corrigir cadastros; o site nunca usa esse papel
+  execute 'drop policy if exists perfis_dono_atualiza on public.perfis';
+  execute format('create policy perfis_dono_atualiza on public.perfis for update to %I using (true) with check (true)', dono);
   execute 'drop policy if exists sessoes_funcoes_internas on public.sessoes_verificadas';
   execute format('create policy sessoes_funcoes_internas on public.sessoes_verificadas for all to %I using (true) with check (true)', dono);
 end $$;

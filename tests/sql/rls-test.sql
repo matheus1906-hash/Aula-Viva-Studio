@@ -126,4 +126,10 @@ create table public.tabela_nova_teste (id int);
 reset role;
 select assert_true((select relrowsecurity and relforcerowsecurity from pg_class where oid = 'public.tabela_nova_teste'::regclass), 'tabela nova já nasce com RLS ligado e forçado');
 drop table public.tabela_nova_teste;
+-- dono do projeto (SQL Editor / Table Editor do Supabase, acesso direto) pode liberar um plano
+select set_config('request.jwt.claims', '', false);
+set role dono;
+update public.perfis set plano = 'anual', assinatura_ate = '2099-12-31' where id = '11111111-1111-1111-1111-111111111111';
+reset role;
+select assert_true((select plano from public.perfis where id = '11111111-1111-1111-1111-111111111111') = 'anual', 'dono do projeto libera um plano pelo painel do Supabase');
 select 'TODOS OS TESTES DO BANCO PASSARAM' as resultado;
