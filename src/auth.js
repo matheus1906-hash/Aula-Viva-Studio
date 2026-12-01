@@ -92,8 +92,16 @@
   function field(label, el, extra) { return h("label", { class: "f" }, AV.t(label), extra ? h("div", { class: "row", style: { flexWrap: "nowrap", gap: "6px" } }, el, extra) : el); }
     function draw() {
       msg.textContent = ""; form.textContent = ""; tabs.textContent = ""; altLinks.textContent = "";
-      if (mode !== "recover") [["login", "Entrar"], ["signup", "Criar conta"]].forEach(([k, l]) => tabs.appendChild(h("button", { type: "button", "aria-pressed": k === mode ? "true" : "false", disabled: k === "login" && !exists, onclick: () => { mode = k; draw(); } }, AV.t(l))));
-      if (mode === "login") {
+      if (mode !== "recover") [["login", "Entrar"], ["signup", "Criar conta"]].forEach(([k, l]) => tabs.appendChild(h("button", { type: "button", "aria-pressed": k === mode ? "true" : "false", onclick: () => { mode = k; draw(); } }, AV.t(l))));
+      if (mode === "login" && !exists) {
+        /* nenhuma conta neste navegador: explica em vez de deixar o botão sem resposta */
+        add(form, h("h2", null, AV.t("Entrar")),
+          h("div", { class: "note info auth-nolocal" },
+            h("b", null, AV.t("Não há conta salva neste navegador.")),
+            h("p", null, AV.t("Sua conta e seus materiais ficam guardados, criptografados, no navegador onde você criou a conta. Entre pelo mesmo aparelho e navegador em que se cadastrou.")),
+            h("p", null, AV.t("Trocou de aparelho ou limpou os dados do navegador? Crie uma conta aqui e, em Ajustes > Seus dados, importe o backup (.json) que você exportou."))),
+          h("button", { class: "btn pri auth-go", type: "button", onclick: () => { mode = "signup"; draw(); } }, AV.t("Criar conta neste aparelho")));
+      } else if (mode === "login") {
         add(form, h("h2", null, AV.t("Que bom ter você de volta")), field("Senha", pw, eye),
           h("label", { class: "check" }, remember, AV.t("Manter conectado neste aparelho por 7 dias")), msg, submit);
         submit.textContent = AV.t("Entrar");

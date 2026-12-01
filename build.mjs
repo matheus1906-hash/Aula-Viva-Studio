@@ -90,14 +90,18 @@ for (const dir of ["dist/data", "dist/site/data"]) { fs.mkdirSync(dir + "/escola
 for (const f of fs.readdirSync("data/escolas")) fs.copyFileSync("data/escolas/" + f, "dist/site/data/escolas/" + f);
 fs.writeFileSync("dist/data/acervo.json", JSON.stringify(acervo));
 // versão para hospedar: arquivo único, modelos embutidos
-const shots = fs.existsSync("data/login-shots.json") ? fs.readFileSync("data/login-shots.json", "utf8") : "[]";
+/* vitrine da tela de entrada: arquivos em alta resolução no site; embutidas só na versão offline */
+const shotFiles = fs.existsSync("data/login") ? fs.readdirSync("data/login").filter((f) => f.endsWith(".webp")).sort() : [];
+for (const dir of ["dist/login", "dist/site/login"]) { fs.mkdirSync(dir, { recursive: true }); shotFiles.forEach((f) => fs.copyFileSync("data/login/" + f, dir + "/" + f)); }
+const shots = JSON.stringify(shotFiles.map((f) => "login/" + f));
+const shotsInline = JSON.stringify(shotFiles.map((f) => "data:image/webp;base64," + fs.readFileSync("data/login/" + f).toString("base64")));
 /* CSP: uma única fonte, o cabeçalho do vercel.json (o meta não aceita frame-ancestors) */
 const CSP = JSON.parse(fs.readFileSync("vercel.json", "utf8")).headers[0].headers.find((x) => x.key === "Content-Security-Policy").value.replace(/;\s*frame-ancestors[^;]*/, "");
 
 fs.writeFileSync("dist/csp.txt", CSP);
 const inline = "globalThis.AV=globalThis.AV||{};AV.STANDALONE=true;AV.BNCC_INLINE=" + bnccRaw.replace(/<\//g, "<\\/") + ";AV.LOGIN_SHOTS=" + shots + ";AV.MODELOS_INLINE=" + JSON.stringify(modelos).replace(/<\//g, "<\\/") + ";AV.ACERVO_INLINE=" + JSON.stringify(acervo).replace(/<\//g, "<\\/") + ";AV.LIVROS_INLINE=" + JSON.stringify(livros).replace(/<\//g, "<\\/") + ";\n";
 const solo = shellSrc.replace("<!--ICONS-->", () => icons).replace("/*CSS*/", () => css).replace("/*JS*/", () => inline + js)
-  .replace("<title>", '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="' + CSP + '"><meta name="referrer" content="no-referrer"><title>').replace("<style>", "<style>body{margin:0}") + "</body></html>";
+  .replace("<title>", '<!doctype html><html lang="pt-BR" translate="no" class="notranslate"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="' + CSP + '"><meta name="referrer" content="no-referrer"><title>').replace("<style>", "<style>body{margin:0}") + "</body></html>";
 fs.writeFileSync("dist/aulaviva-studio-standalone.html", solo.replace('<svg width="0"', '</head><body><svg width="0"'));
 // site pronto para hospedar (GitHub Pages, Vercel, Netlify): dist/site/index.html
 fs.mkdirSync("dist/site", { recursive: true });
@@ -110,7 +114,7 @@ const seo = buildSeo({ outDir: "dist/site", modelos, bncc: JSON.parse(bnccRaw) }
 console.log("SEO: páginas no sitemap", seo.pages);
 // Apenas a distribuição offline transporta o acervo inteiro no HTML.
 const offline = fs.readFileSync("dist/site/index.html", "utf8").replace("AV.STANDALONE=true;", () =>
-  "AV.STANDALONE=true;AV.TEXTOS_INLINE=" + JSON.stringify(textosInline) + ";");
+  "AV.STANDALONE=true;AV.TEXTOS_INLINE=" + JSON.stringify(textosInline) + ";").replace("AV.LOGIN_SHOTS=" + shots + ";", () => "AV.LOGIN_SHOTS=" + shotsInline + ";");
 fs.writeFileSync("dist/aulaviva-studio-standalone.html", offline);
 for (const dir of ["dist", "dist/site"]) {
   const scanDir = dir + "/data/facsimiles";

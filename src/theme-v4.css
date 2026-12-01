@@ -249,6 +249,7 @@ input[type="range"],input[type="checkbox"],input[type="radio"]{accent-color:var(
 .auth-code{display:block;font-size:19px;letter-spacing:.06em;padding:14px;border-radius:12px;text-align:center;background:color-mix(in srgb,var(--pri,#0B6E5F) 10%,transparent);user-select:all;word-break:break-all}
 @media (max-width:900px){.auth{grid-template-columns:1fr}.auth-show{padding:28px 18px;max-height:none;position:relative}.auth-frame{flex:none;aspect-ratio:16/10;min-height:0}.auth-card{padding:24px 16px 32px}.auth-feats{display:none}}
 @media (prefers-reduced-motion:reduce){.auth-frame img{transition:none}}
+.auth-nolocal{display:grid !important;gap:8px;align-items:start}.auth-nolocal p{margin:0;line-height:1.5}
 
 /* Planejamento diário na primeira faixa da tela inicial. */
 .planner {grid-template-rows:auto auto}
