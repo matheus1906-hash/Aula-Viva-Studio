@@ -45,7 +45,7 @@ def one(b):
         if len(txt) < 4000: return (b["id"], "curto", len(txt))
         if len(txt) > 3_500_000: return (b["id"], "grande demais", len(txt))
         with open(repo + "/data/textos/" + b["id"] + ".txt.gz", "wb") as fh: fh.write(gzip.compress(txt.encode("utf-8"), 9))
-        return (b["id"], "ok", len(txt.encode("utf-16-le")) // 2)
+        return (b["id"], "ok", len(txt.encode("utf-8")))  # o build confere o tamanho em bytes
     except Exception as e:
         return (b["id"], "erro " + str(e)[:80], 0)
 import urllib.parse
