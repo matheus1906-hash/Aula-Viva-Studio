@@ -38,7 +38,10 @@
   }
   async function sb(path, { method = "GET", body, token, prefer } = {}) {
     const headers = { apikey: config.anon, "content-type": "application/json" };
-    headers.authorization = "Bearer " + (token || (session && session.access_token) || config.anon);
+    /* chave nova (sb_publishable_) vai só no apikey; Bearer só com JWT (sessão ou chave anon clássica) */
+    const real = (t) => (t && !/^sb_/.test(t) ? t : "");    /* chave nova sb_... nunca vai como Bearer */
+    const jwt = real(token) || real(session && session.access_token) || real(config.anon);
+    if (jwt) headers.authorization = "Bearer " + jwt;
     if (prefer) headers.prefer = prefer;
     const r = await fetch(config.url + path, { method, headers, body: body == null ? undefined : JSON.stringify(body), credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store" });
     let data = null; try { data = await r.json(); } catch (e) {}

@@ -74,15 +74,16 @@ Remetente sugerido: `AulaViva Studio <nao-responda@SEU-DOMINIO>`.
 
 ## 4. Ligar no Vercel
 
-Em **Supabase → Project Settings → API**, copie a **Project URL**, a chave **anon public** e a chave **service_role**.
+Em **Supabase → Project Settings → API Keys**, copie a **Project URL** e as duas chaves. Servem os dois formatos:
+**Publishable key** (`sb_publishable_...`) ou a clássica **anon public**, e **Secret key** (`sb_secret_...`) ou a clássica **service_role**.
 
 No **Vercel → projeto aulavivastudio → Settings → Environment Variables**, adicione (Production):
 
 | Key | Value | Tipo |
 |---|---|---|
 | `SUPABASE_URL` | a Project URL (`https://xxxx.supabase.co`) | Config |
-| `SUPABASE_ANON_KEY` | a chave **anon public** | Config |
-| `SUPABASE_SERVICE_ROLE_KEY` | a chave **service_role** | **Secret** (nunca coloque no código) |
+| `SUPABASE_ANON_KEY` | a **Publishable key** (`sb_publishable_...`) ou a **anon public** | Config |
+| `SUPABASE_SERVICE_ROLE_KEY` | a **Secret key** (`sb_secret_...`) ou a **service_role** | **Secret** (nunca coloque no código) |
 
 Depois: **Deployments → último deploy → Redeploy**.
 

@@ -1,6 +1,7 @@
 /**
  * Acesso do servidor ao Supabase pela API REST (sem bibliotecas).
- * Variáveis de ambiente no Vercel: SUPABASE_URL, SUPABASE_ANON_KEY (pública) e SUPABASE_SERVICE_ROLE_KEY (secreta).
+ * Variáveis de ambiente no Vercel: SUPABASE_URL, SUPABASE_ANON_KEY (pública: anon ou sb_publishable_) e
+ * SUPABASE_SERVICE_ROLE_KEY (secreta: service_role ou sb_secret_).
  */
 "use strict";
 
@@ -11,12 +12,19 @@ const cfg = () => ({
 });
 const enabled = () => { const c = cfg(); return /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(c.url) && !!c.anon && !!c.service; };
 
+/* Bearer: a sessão do usuário; sem sessão, só a chave clássica (JWT). As chaves novas sb_... vão só no apikey. */
+function bearerFor(token, apikey) {
+  const t = token && !/^sb_/.test(token) ? token : (/^sb_/.test(apikey) ? "" : apikey);
+  return t ? { authorization: "Bearer " + t } : {};
+}
+
 async function call(path, { method = "GET", token, key = "anon", body, headers } = {}) {
   const c = cfg();
   const apikey = key === "service" ? c.service : c.anon;
   const res = await fetch(c.url + path, {
     method,
-    headers: Object.assign({ apikey, authorization: "Bearer " + (token || apikey), "content-type": "application/json" }, headers || {}),
+    /* chaves novas (sb_publishable_/sb_secret_) vão só no apikey; Bearer só com JWT (sessão do usuário ou chave clássica) */
+    headers: Object.assign({ apikey, "content-type": "application/json" }, bearerFor(token, apikey), headers || {}),
     body: body == null ? undefined : JSON.stringify(body)
   });
   let data = null;
