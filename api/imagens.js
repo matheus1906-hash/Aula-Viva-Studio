@@ -55,6 +55,13 @@ async function openverse(q, want) {
   }));
 }
 
+/** autor legível: tira nomes de arquivo e listas de obras derivadas que a Commons às vezes coloca no campo */
+function cleanCredit(credit) {
+  let c = String(credit || "").replace(/\b[\w-]+\.(?:svg|png|jpe?g|gif|tiff?)\b\s*:?\s*\*?/gi, " ").replace(/^\W+/, "").replace(/\s+/g, " ").trim();
+  if (c.length > 70) c = c.split(/[;(]|\s-\s|\sderivative work\b/i)[0].trim();
+  return c.length >= 2 ? c.slice(0, 80) : "vários autores (ver fonte)";
+}
+
 function acceptable(c) {
   if (!c.thumb || !c.source || !/^https:\/\//.test(c.source)) return false;
   let host; try { host = new URL(c.thumb).hostname; } catch (e) { return false; }
@@ -91,7 +98,7 @@ async function findImages(q, n) {
     const batch = pool.slice(i, i + 3).filter((c) => !seen.has(c.source));
     batch.forEach((c) => seen.add(c.source));
     const datas = await Promise.all(batch.map(download));
-    batch.forEach((c, k) => { if (datas[k] && out.length < n) out.push({ data: datas[k], title: c.title.slice(0, 140), credit: (c.credit || "Autor desconhecido").slice(0, 90), license: c.license, source: c.source, provider: c.provider }); });
+    batch.forEach((c, k) => { if (datas[k] && out.length < n) out.push({ data: datas[k], title: c.title.slice(0, 140), credit: c.credit ? cleanCredit(c.credit) : "Autor desconhecido", license: c.license, source: c.source, provider: c.provider }); });
   }
   return out;
 }
@@ -113,3 +120,4 @@ module.exports = async function handler(req, res) {
   }
 };
 module.exports.acceptable = acceptable;
+module.exports.cleanCredit = cleanCredit;

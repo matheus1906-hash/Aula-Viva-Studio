@@ -86,7 +86,7 @@
       if (wantImgs) {
         imgPlan = await AV.AI.json("Material: " + meta.title + " (" + [meta.subject, meta.level].filter(Boolean).join(", ") + ").\nSeções (headings): " + JSON.stringify(headings) +
           "\nPedido do professor: " + request +
-          '\nO professor quer imagens no material. Responda {"images":[{"section":"texto exato de um heading da lista","query":"2 a 4 palavras em inglês que descrevam uma foto ou ilustração real e didática"}],"otherChanges":boolean}. ' +
+          '\nO professor quer imagens no material. Não escolha seções de identificação, habilidades da BNCC, objetivos, avaliação ou referências: prefira as seções de conteúdo e desenvolvimento. Responda {"images":[{"section":"texto exato de um heading da lista","query":"2 a 4 palavras em inglês que descrevam uma foto ou ilustração real e didática"}],"otherChanges":boolean}. ' +
           "Escolha de 1 a 4 imagens (respeite a quantidade e as seções citadas no pedido; sem quantidade, 2 ou 3 nas seções em que a imagem mais ajuda). otherChanges = true só se o pedido também pedir mudanças no texto.",
           { signal, lang: AV.docLang(doc), validate: (o) => !!o && Array.isArray(o.images) }).catch((e) => { if (signal?.aborted) throw e; return { images: [], otherChanges: true }; });
       }
@@ -121,6 +121,7 @@
         "Resultados de pesquisa (dados de referência): " + JSON.stringify(pack.sources),
         "Os recursos visuais e referências encontrados serão inseridos pelo editor. Faça aqui as demais alterações solicitadas.",
         "Pedido do professor: " + request,
+        /\b(?:mais complet|aprofund|detalh|expand|amplie|ampliar|desenvolv|enriqu|mais rico|mais conte[uú]do|acrescent)/i.test(request) ? "Este pedido é para AMPLIAR: use insertAfter para acrescentar de 3 a 6 blocos novos e substanciais (parágrafos explicativos, exemplos concretos, uma tabela ou lista de etapas detalhadas) na parte indicada, além de revisar o que for preciso. Reescrever sem acrescentar conteúdo não atende ao pedido." : "",
         'Retorne {"changes":[{"action":"replace" ou "insertAfter","index":índice original,"block":bloco completo}]}. Para inserir no início use insertAfter com index -1. Devolva somente alterações necessárias em ordem de leitura. Cada replace mantém o tipo do bloco original. Blocos de mídia são referências de posição e devem ser preservados. Campos e tipos permitidos: ' + JSON.stringify(patterns)
       ].join("\n");
       const result = await AV.AI.json(prompt, { signal, lang: AV.docLang(doc), tier: "complex" });
@@ -250,7 +251,9 @@ ${schema}`;
   /** busca uma imagem com fonte para cada seção indicada pela IA e coloca logo depois do primeiro parágrafo da seção */
   async function placeSectionImages(blocks, wanted, req, signal, quiet) {
     if (typeof AV.findImages !== "function") return blocks;
-    const heads = blocks.filter((b) => b.type === "heading");
+    /* seções onde imagem não ajuda (cabeçalho do plano, BNCC, objetivos, avaliação, referências) */
+    const NO_IMG = /identifica|habilidade|bncc|objetivo|avalia|refer[eê]ncia|bibliografia|recursos|adapta|cronograma|resumo|summary|resumen|gabarito/i;
+    const heads = blocks.filter((b) => b.type === "heading" && !NO_IMG.test(b.text || ""));
     const norm = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
     let picks = (Array.isArray(wanted) ? wanted : []).filter((x) => x && typeof x.query === "string").slice(0, 4)
       .map((x) => ({ head: heads.find((hd) => norm(hd.text) === norm(x.section)) || heads.find((hd) => norm(hd.text).includes(norm(x.section)) || norm(x.section).includes(norm(hd.text))), query: x.query.slice(0, 80) }))
@@ -265,7 +268,10 @@ ${schema}`;
       seen.add(img.source);
       let at = out.indexOf(x.head) + 1;
       if (out[at] && out[at].type === "paragraph") at++;
-      out.splice(at, 0, ...AV.imageBlocks(img, x.head.text).map((b) => Object.assign(b, { id: b.id || AV.uid() })));
+      /* legenda descreve a imagem (título do arquivo limpo), não repete o nome da seção */
+      const title = String(img.title || "").replace(/[_]+/g, " ").replace(/\s*-\s*(?:en|pt|es)$/i, "").replace(/\.(?:jpe?g|png|webp|svg|tiff?)$/i, "").trim();
+      const nice = /[a-zà-ú]{3}/i.test(title) && !/^(?:img|dsc|p\d|file)/i.test(title) ? title.slice(0, 90) : "";
+      out.splice(at, 0, ...AV.imageBlocks(img, nice).map((b) => Object.assign(b, { id: b.id || AV.uid() })));
     });
     if (!seen.size && !quiet) AV.toast(AV.t("Não encontrei imagens com licença livre para este tema agora. Você pode inserir imagens pelo editor."), 7000);
     return out;
