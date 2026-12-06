@@ -358,7 +358,7 @@
         if (pw.value !== pw2.value) return err("As senhas não conferem.");
         busy(go, true, "Salvando…");
         try {
-          setSession(await sb("/auth/v1/verify", { method: "POST", body: { type: "recovery", email, token: digits(c.value) }, token: config.anon }));
+          setSession(await verifyCode(email, digits(c.value), ["recovery", "email"]));
           await sb("/auth/v1/user", { method: "PUT", body: { password: pw.value } });
           password = pw.value; pw.value = pw2.value = "";
           await conta("confirmar-sessao");
@@ -371,12 +371,61 @@
 
     function links(items) { return h("div", { class: "auth-links" }, items.map(([label, fn]) => h("button", { type: "button", class: "btn ghost sm", onclick: fn }, AV.t(label)))); }
     login();
-    /* chegou pelo link do e-mail: o Supabase devolve o resultado no endereço (#access_token=... ou #error=...) */
+    /* chegou pelo link do e-mail: o Supabase devolve o resultado no endereço (#access_token=...&type=... ou #error=...) */
     const back = new URLSearchParams(String(location.hash || "").replace(/^#/, ""));
     if (back.get("access_token") || back.get("error_code") || back.get("error")) {
       history.replaceState(null, "", location.pathname + location.search);
-      if (back.get("access_token")) { AV.toast(AV.t("E-mail confirmado! Agora entre com o seu e-mail e a sua senha."), 8000); msg.textContent = AV.t("E-mail confirmado! Agora entre com o seu e-mail e a sua senha."); }
-      else { msg.textContent = AV.t("O link do e-mail venceu ou já foi usado. Entre com o seu e-mail e a sua senha para receber um código novo."); }
+      if (back.get("access_token")) fromLink(back);
+      else msg.textContent = AV.t("O link do e-mail venceu ou já foi usado. Entre com o seu e-mail e a sua senha para receber um código novo.");
+    }
+
+    /** a sessão que veio do link vale como confirmação por e-mail: redefinição abre "Criar nova senha"; cadastro segue para o perfil */
+    async function fromLink(back) {
+      const type = back.get("type") || "";
+      try {
+        setSession({ access_token: back.get("access_token"), refresh_token: back.get("refresh_token"), expires_in: +back.get("expires_in") || 3600 });
+        session.user = await sb("/auth/v1/user"); setSession(session);
+        await conta("confirmar-sessao");
+      } catch (x) { setSession(null); login(); msg.textContent = AV.t("O link do e-mail venceu ou já foi usado. Entre com o seu e-mail e a sua senha para receber um código novo."); return; }
+      if (type === "recovery") return newPassword();
+      /* cadastro confirmado pelo link: pede a senha (ela também protege os materiais neste aparelho) e segue */
+      AV.toast(AV.t("E-mail confirmado!"), 5000);
+      return linkPassword();
+    }
+    function newPassword() {
+      const [pw, pwF] = input("cd-pw", "Nova senha (mínimo 10 caracteres)", { type: "password", autocomplete: "new-password" });
+      const [pw2, pw2F] = input("cd-pw2", "Repita a nova senha", { type: "password", autocomplete: "new-password" });
+      const go = h("button", { class: "btn pri auth-go", type: "submit" }, AV.t("Salvar nova senha"));
+      const form = h("form", { class: "auth-form", novalidate: true, onsubmit: async (e) => {
+        e.preventDefault();
+        if (pw.value.length < 10 || (AV.Vault && AV.Vault.strength(pw.value) < 3)) return err("Use uma senha forte: 10 ou mais caracteres, com letras maiúsculas e minúsculas, números e símbolos.");
+        if (pw.value !== pw2.value) return err("As senhas não conferem.");
+        busy(go, true, "Salvando…");
+        try {
+          await sb("/auth/v1/user", { method: "PUT", body: { password: pw.value } });
+          password = pw.value; pw.value = pw2.value = "";
+          AV.toast(AV.t("Senha alterada. Por segurança, as outras sessões foram encerradas."));
+          await afterVerified("recover");
+        } catch (x) { busy(go, false); err(x.message); }
+      } }, h("h2", null, AV.t("Criar nova senha")), h("p", { class: "small muted" }, AV.t("Link confirmado. Escolha a sua nova senha.")), pwF, pw2F, msg, go);
+      screen(form, links([["Voltar", login]]));
+    }
+    function linkPassword() {
+      const [pw, pwF] = input("cd-pw", "Senha", { type: "password", autocomplete: "current-password", maxlength: 128 });
+      const go = h("button", { class: "btn pri auth-go", type: "submit" }, AV.t("Continuar"));
+      const form = h("form", { class: "auth-form", novalidate: true, onsubmit: async (e) => {
+        e.preventDefault();
+        if (!pw.value) return err("Digite a sua senha.");
+        busy(go, true, "Conferindo…");
+        try {
+          /* confere a senha sem trocar a sessão confirmada pelo link */
+          const check = await sb("/auth/v1/token?grant_type=password", { method: "POST", body: { email: session.user.email, password: pw.value }, token: config.anon });
+          sb("/auth/v1/logout?scope=local", { method: "POST", token: check.access_token }).catch(() => {});
+          password = pw.value; pw.value = "";
+          await afterVerified("signup");
+        } catch (x) { busy(go, false); err(x.message); }
+      } }, h("h2", null, AV.t("E-mail confirmado!")), h("p", { class: "small muted" }, AV.t("Digite a senha que você criou no cadastro para entrar.")), pwF, msg, go);
+      screen(form, links([["Voltar", login]]));
     }
   }
 

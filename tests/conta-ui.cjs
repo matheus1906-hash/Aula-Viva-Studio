@@ -111,9 +111,17 @@ const srv = http.createServer((q, r) => { let f = path.join(root, decodeURICompo
   // volta do link do e-mail
   const p3 = await ctx.newPage(); p3.on("pageerror", (e) => errs.push(e.message));
   await p3.addInitScript(() => sessionStorage.clear());
-  await p3.goto("http://localhost:8851/#access_token=abc&refresh_token=def&type=signup"); await p3.waitForSelector("#cd-email");
-  ok(/E-mail confirmado/.test(await p3.textContent(".auth-msg")) && !/access_token/.test(await p3.evaluate(() => location.href)), "link do e-mail: avisa que confirmou e limpa o endereço");
+  await p3.goto("http://localhost:8851/#access_token=" + tok("sess-link") + "&refresh_token=def&expires_in=3600&type=signup");
+  await p3.waitForSelector("h2:has-text('E-mail confirmado')", { timeout: 8000 }).catch(() => {});
+  ok(await p3.locator("h2:has-text('E-mail confirmado')").count() === 1 && !/access_token/.test(await p3.evaluate(() => location.href)), "link de confirmação: entra direto (pede só a senha) e limpa o endereço");
   await p3.close();
+  // link de redefinição de senha: abre "Criar nova senha"
+  const p4 = await ctx.newPage(); p4.on("pageerror", (e) => errs.push(e.message));
+  await p4.addInitScript(() => sessionStorage.clear());
+  await p4.goto("http://localhost:8851/#access_token=" + tok("sess-rec") + "&refresh_token=ghi&expires_in=3600&type=recovery");
+  await p4.waitForSelector("h2:has-text('Criar nova senha')", { timeout: 8000 }).catch(() => {});
+  ok(await p4.locator("h2:has-text('Criar nova senha')").count() === 1, "link de redefinição de senha abre a tela de nova senha");
+  await p4.close();
   await p.bringToFront();
   await p.evaluate(() => (location.hash = "config")); await p.waitForSelector("text=Escudo de segurança");
   ok(await p.locator("text=Proteção ativa").first().isVisible(), "painel do Escudo de segurança nas configurações");
