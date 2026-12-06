@@ -310,7 +310,9 @@
         try {
           if ((await sb("/rest/v1/rpc/cpf_disponivel", { method: "POST", body: { p_cpf: digits(cpf.value) }, token: config.anon })) !== true) throw new Error(AV.t("Este CPF já está cadastrado. Use \"Entrar\" ou \"Esqueci minha senha\"."));
           if ((await sb("/rest/v1/rpc/telefone_disponivel", { method: "POST", body: { p_telefone: digits(tel.value) }, token: config.anon })) !== true) throw new Error(AV.t("Este celular já está cadastrado. Use \"Entrar\" ou \"Esqueci minha senha\"."));
-          await sb("/auth/v1/signup", { method: "POST", body: { email: email.value.trim().toLowerCase(), password: pw.value, data: { nome: nome.value.trim() } }, token: config.anon });
+          const made = await sb("/auth/v1/signup", { method: "POST", body: { email: email.value.trim().toLowerCase(), password: pw.value, data: { nome: nome.value.trim() } }, token: config.anon });
+          /* e-mail que já tem conta: o Supabase responde "ok" sem enviar código (identities vazio); avisa em vez de esperar um código que não vem */
+          if (made && Array.isArray(made.identities) && !made.identities.length) throw new Error(AV.t("Este e-mail já tem cadastro. Use \"Entrar\" ou \"Esqueci minha senha\"."));
           password = pw.value; pw.value = pw2.value = "";
           pendingProfile = Object.assign({ nome: nome.value.trim(), telefone: digits(tel.value), cpf: digits(cpf.value) }, escola);
           code("signup", null, email.value.trim().toLowerCase());

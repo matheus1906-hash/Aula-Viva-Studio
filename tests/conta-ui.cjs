@@ -29,7 +29,7 @@ const srv = http.createServer((q, r) => { let f = path.join(root, decodeURICompo
     if (p === "/rest/v1/rpc/telefone_disponivel") return json(route, body.p_telefone !== "64911112222");
     if (p === "/rest/v1/perfis" && req.method() === "GET" && st.noProfile) return json(route, []);
     if (p === "/rest/v1/perfis" && req.method() === "GET") return json(route, [{ plano: "teste", teste_ate: new Date(Date.now() + 14 * 864e5).toISOString(), assinatura_ate: null, nome: "Ana Souza", email: "ana@escola.br", telefone: "64999998888", cpf: "52998224725", uf: "GO", municipio: "Rio Verde", escola_nome: "Escola", escola_inep: 1 }]);
-    if (p === "/auth/v1/signup") { st.users[body.email] = body.password; return json(route, { id: "u-1" }); }
+    if (p === "/auth/v1/signup") { if (st.users[body.email]) return json(route, { id: "u-x", identities: [] }); st.users[body.email] = body.password; return json(route, { id: "u-1", identities: [{ id: "i1" }] }); }
     if (p === "/auth/v1/verify") { current = "sess-signup"; return json(route, { access_token: tok(current), refresh_token: "r1", expires_in: 3600, user: { id: "u-1", email: "ana@escola.br" } }); }
     if (p === "/auth/v1/resend") { st.resent++; return json(route, {}); }
     if (p === "/auth/v1/token" && u.searchParams.get("grant_type") === "password" && st.unconfirmed.has(body.email)) return json(route, { code: 400, error_code: "email_not_confirmed", msg: "Email not confirmed" }, 400);
