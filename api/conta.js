@@ -48,7 +48,13 @@ const actions = {
     const code = String(body.codigo || "").replace(/\D/g, "");
     if (!CODE_RE.test(code)) throw fail(400, "Digite o código de números enviado ao e-mail.", "bad_code");
     if (!verifyLimit(auth.user.id)) throw fail(429, "Muitas tentativas. Aguarde 15 minutos e peça um novo código.", "rate_limited");
-    const r = await SB.call("/auth/v1/verify", { method: "POST", body: { type: "email", email: auth.user.email, token: code } });
+    /* o código do /otp é do tipo "email"; versões do Supabase também aceitam "magiclink" (contas já confirmadas) */
+    let r = null;
+    for (const type of ["email", "magiclink"]) {
+      r = await SB.call("/auth/v1/verify", { method: "POST", body: { type, email: auth.user.email, token: code } });
+      if (r.ok && r.data && r.data.access_token) break;
+      if (r.status === 429) break;
+    }
     if (!r.ok || !r.data || !r.data.access_token) {
       await SB.logEvent(auth.user.id, "codigo-incorreto", "login", ip);
       throw fail(400, "Código incorreto ou vencido.", "bad_code");

@@ -8,7 +8,7 @@ const srv = http.createServer((q, r) => { let f = path.join(root, decodeURICompo
   const b = await chromium.launch(); const errs = [];
   const ctx = await b.newContext({ viewport: { width: 1280, height: 900 }, locale: "pt-BR" });
   const SB = "https://teste123.supabase.co";
-  const st = { users: {}, verified: new Set(), profile: null, factor: null, codeSent: 0 };
+  const st = { users: {}, verified: new Set(), profile: null, factor: null, codeSent: 0, unconfirmed: new Set(), noProfile: false, resent: 0 };
   const json = (route, o, status = 200) => route.fulfill({ status, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(o) });
   const tok = (sid, aal = "aal1") => "h." + Buffer.from(JSON.stringify({ sub: "u-1", session_id: sid, aal })).toString("base64url") + ".s";
   let current = null;
@@ -27,9 +27,12 @@ const srv = http.createServer((q, r) => { let f = path.join(root, decodeURICompo
     const p = u.pathname;
     if (p === "/rest/v1/rpc/cpf_disponivel") return json(route, body.p_cpf === "52998224725");
     if (p === "/rest/v1/rpc/telefone_disponivel") return json(route, body.p_telefone !== "64911112222");
+    if (p === "/rest/v1/perfis" && req.method() === "GET" && st.noProfile) return json(route, []);
     if (p === "/rest/v1/perfis" && req.method() === "GET") return json(route, [{ plano: "teste", teste_ate: new Date(Date.now() + 14 * 864e5).toISOString(), assinatura_ate: null, nome: "Ana Souza", email: "ana@escola.br", telefone: "64999998888", cpf: "52998224725", uf: "GO", municipio: "Rio Verde", escola_nome: "Escola", escola_inep: 1 }]);
     if (p === "/auth/v1/signup") { st.users[body.email] = body.password; return json(route, { id: "u-1" }); }
     if (p === "/auth/v1/verify") { current = "sess-signup"; return json(route, { access_token: tok(current), refresh_token: "r1", expires_in: 3600, user: { id: "u-1", email: "ana@escola.br" } }); }
+    if (p === "/auth/v1/resend") { st.resent++; return json(route, {}); }
+    if (p === "/auth/v1/token" && u.searchParams.get("grant_type") === "password" && st.unconfirmed.has(body.email)) return json(route, { code: 400, error_code: "email_not_confirmed", msg: "Email not confirmed" }, 400);
     if (p === "/auth/v1/token" && u.searchParams.get("grant_type") === "password") { if (st.users[body.email] !== body.password) return json(route, { msg: "Invalid login credentials" }, 400); current = "sess-login"; return json(route, { access_token: tok(current), refresh_token: "r2", expires_in: 3600, user: { id: "u-1", email: body.email } }); }
     if (p === "/auth/v1/user") return json(route, { id: "u-1", email: "ana@escola.br", user_metadata: { nome: "Ana Souza" }, factors: st.factor && st.factor.verified ? [{ id: "f1", factor_type: "totp", status: "verified" }] : [] });
     if (p === "/rest/v1/perfis" && req.method() === "POST") { if (!st.verified.has(current)) return json(route, { message: "new row violates row-level security" }, 403); st.profile = body; return route.fulfill({ status: 201, headers: { "access-control-allow-origin": "*" } }); }
@@ -93,6 +96,25 @@ const srv = http.createServer((q, r) => { let f = path.join(root, decodeURICompo
   ok(await p.locator("h2:has-text(\"Verificação em 2 etapas\")").isVisible(), "depois do código do e-mail, pede o app autenticador");
   await p.fill("#cd-totp", "135791"); await p.waitForSelector(".auth", { state: "detached", timeout: 15000 });
   ok(await p.evaluate(() => AV.Vault.unlocked() && AV.Conta.active()), "login completo: senha + e-mail + app, cofre aberto");
+  // cadastro que não foi confirmado: o login manda um código novo e, sem perfil, pede para completar o cadastro
+  const p2 = await ctx.newPage(); p2.on("pageerror", (e) => errs.push(e.message));
+  await p2.addInitScript(() => sessionStorage.clear());
+  st.users["bia@escola.br"] = "Lousa-Azul#2026x"; st.unconfirmed.add("bia@escola.br"); st.noProfile = true; const savedFactor = st.factor; st.factor = null;
+  await p2.goto("http://localhost:8851/"); await p2.waitForSelector("#cd-email");
+  await p2.fill("#cd-email", "bia@escola.br"); await p2.fill("#cd-pw", "Lousa-Azul#2026x"); await p2.click(".auth-go");
+  await p2.waitForSelector("#cd-code", { timeout: 8000 }).catch(() => {});
+  ok(st.resent === 1 && await p2.locator("#cd-code").count() === 1, "conta não confirmada: o login envia um código novo de cadastro");
+  await p2.fill("#cd-code", "87654321");
+  await p2.waitForSelector("text=Complete o seu cadastro", { timeout: 8000 }).catch(() => {});
+  ok(await p2.locator("text=Complete o seu cadastro").count() === 1, "sem os dados do professor, pede para completar o cadastro");
+  await p2.close(); st.noProfile = false; st.factor = savedFactor;
+  // volta do link do e-mail
+  const p3 = await ctx.newPage(); p3.on("pageerror", (e) => errs.push(e.message));
+  await p3.addInitScript(() => sessionStorage.clear());
+  await p3.goto("http://localhost:8851/#access_token=abc&refresh_token=def&type=signup"); await p3.waitForSelector("#cd-email");
+  ok(/E-mail confirmado/.test(await p3.textContent(".auth-msg")) && !/access_token/.test(await p3.evaluate(() => location.href)), "link do e-mail: avisa que confirmou e limpa o endereço");
+  await p3.close();
+  await p.bringToFront();
   await p.evaluate(() => (location.hash = "config")); await p.waitForSelector("text=Escudo de segurança");
   ok(await p.locator("text=Proteção ativa").first().isVisible(), "painel do Escudo de segurança nas configurações");
   await p.waitForSelector("text=Teste gratuito", { timeout: 8000 }).catch(() => {});

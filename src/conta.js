@@ -40,13 +40,23 @@
     const headers = { apikey: config.anon, "content-type": "application/json" };
     /* chave nova (sb_publishable_) vai só no apikey; Bearer só com JWT (sessão ou chave anon clássica) */
     const real = (t) => (t && !/^sb_/.test(t) ? t : "");    /* chave nova sb_... nunca vai como Bearer */
-    const jwt = real(token) || real(session && session.access_token) || real(config.anon);
+    /* token informado (mesmo a chave pública) = pedido SEM sessão: nunca herda a sessão guardada (que pode estar vencida) */
+    const jwt = token !== undefined ? real(token) : (real(session && session.access_token) || real(config.anon));
     if (jwt) headers.authorization = "Bearer " + jwt;
     if (prefer) headers.prefer = prefer;
     const r = await fetch(config.url + path, { method, headers, body: body == null ? undefined : JSON.stringify(body), credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store" });
     let data = null; try { data = await r.json(); } catch (e) {}
     if (!r.ok) throw Object.assign(new Error(friendly(data, r.status)), { status: r.status, data });
     return data;
+  }
+  /** confere o código do e-mail tentando os tipos que o Supabase usa (cadastro: "signup"; e-mail/OTP: "email") */
+  async function verifyCode(email, token, types) {
+    let last;
+    for (const type of types) {
+      try { return await sb("/auth/v1/verify", { method: "POST", body: { type, email, token }, token: config.anon }); }
+      catch (x) { last = x; if (x.status === 429) break; }
+    }
+    throw last;
   }
   async function conta(acao, extra) {
     const r = await fetch(contaUrl(), { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + session.access_token }, body: JSON.stringify(Object.assign({ acao }, extra || {})), credentials: "omit", cache: "no-store" });
@@ -159,7 +169,17 @@
         if (!pw.value) return err("Digite a sua senha.");
         busy(go, true, "Conferindo…");
         try {
-          setSession(await sb("/auth/v1/token?grant_type=password", { method: "POST", body: { email: email.value.trim().toLowerCase(), password: pw.value }, token: config.anon }));
+          const mail = email.value.trim().toLowerCase();
+          setSession(null);
+          try { setSession(await sb("/auth/v1/token?grant_type=password", { method: "POST", body: { email: mail, password: pw.value }, token: config.anon })); }
+          catch (x) {
+            /* cadastro que não chegou a ser confirmado: envia um código novo e conclui por aqui */
+            if (!/email not confirmed/i.test(JSON.stringify(x.data || ""))) throw x;
+            password = pw.value; pw.value = "";
+            await sb("/auth/v1/resend", { method: "POST", body: { type: "signup", email: mail }, token: config.anon }).catch(() => {});
+            AV.toast(AV.t("Seu cadastro ainda não foi confirmado. Enviamos um código novo para o seu e-mail."), 7000);
+            return code("signup", null, mail);
+          }
           password = pw.value; pw.value = "";
           const sent = await conta("enviar-codigo");
           code("login", sent.email);
@@ -186,7 +206,7 @@
         busy(go, true, "Confirmando…");
         try {
           if (kind === "login") await conta("verificar-codigo", { codigo: c.value });
-          else { setSession(await sb("/auth/v1/verify", { method: "POST", body: { type: "signup", email, token: c.value }, token: config.anon })); await conta("confirmar-sessao"); }
+          else { setSession(await verifyCode(email, c.value, ["signup", "email"])); await conta("confirmar-sessao"); }
           await afterVerified(kind);
         } catch (x) { busy(go, false); err(x.message); c.select(); }
       } }, h("h2", null, AV.t("Confirme que é você")),
@@ -210,8 +230,43 @@
         pendingProfile = null;
         return offer2fa();
       }
+      /* conta sem os dados do professor (confirmou pelo link ou o cadastro foi interrompido): completa agora */
+      const have = await sb("/rest/v1/perfis?select=id&limit=1").catch(() => null);
+      if (Array.isArray(have) && !have.length) return completeProfile();
       onDone({ password, user: session.user });
       trialNotice();
+    }
+    function completeProfile() {
+      const [nome, nomeF] = input("cd-nome", "Nome completo *", { autocomplete: "name", maxlength: 120, value: (session.user.user_metadata && session.user.user_metadata.nome) || "" });
+      const [tel, telF] = input("cd-tel", "Celular com DDD *", { type: "tel", autocomplete: "tel", inputmode: "numeric", placeholder: "(64) 99999-9999" });
+      const [cpf, cpfF] = input("cd-cpf", "CPF *", { inputmode: "numeric", autocomplete: "off", placeholder: "000.000.000-00", "data-notr": "" });
+      tel.addEventListener("input", () => (tel.value = maskPhone(tel.value)));
+      cpf.addEventListener("input", () => (cpf.value = maskCpf(cpf.value)));
+      const school = schoolPicker();
+      const aceite = h("input", { type: "checkbox", id: "cd-aceite" });
+      const go = h("button", { class: "btn pri auth-go", type: "submit" }, AV.t("Concluir cadastro"));
+      const form = h("form", { class: "auth-form", novalidate: true, onsubmit: async (e) => {
+        e.preventDefault();
+        const escola = school.value();
+        const problem = nome.value.trim().split(/\s+/).length < 2 ? "Digite o nome completo." : !telefoneValido(tel.value) ? "Digite um celular válido com DDD." :
+          !cpfValido(cpf.value) ? "CPF inválido. Confira os números." : !escola ? "Escolha o estado, a cidade e a sua instituição na lista." :
+            !aceite.checked ? "Para continuar, aceite os termos de uso e a política de privacidade." : "";
+        if (problem) return err(problem);
+        busy(go, true, "Salvando…");
+        try {
+          if ((await sb("/rest/v1/rpc/cpf_disponivel", { method: "POST", body: { p_cpf: digits(cpf.value) } })) !== true) throw new Error(AV.t("Este CPF já está cadastrado em outra conta."));
+          if ((await sb("/rest/v1/rpc/telefone_disponivel", { method: "POST", body: { p_telefone: digits(tel.value) } })) !== true) throw new Error(AV.t("Este celular já está cadastrado em outra conta."));
+          await sb("/rest/v1/perfis", { method: "POST", body: Object.assign({ id: session.user.id, email: session.user.email, nome: nome.value.trim(), telefone: digits(tel.value), cpf: digits(cpf.value) }, escola), prefer: "return=minimal" });
+          offer2fa();
+        } catch (x) { busy(go, false); err(x.message); }
+      } },
+        h("h2", null, AV.t("Complete o seu cadastro")),
+        h("p", { class: "small muted" }, AV.t("Seu e-mail foi confirmado. Faltam só os seus dados de professor para liberar a plataforma.")),
+        nomeF, h("div", { class: "row cd-two" }, telF, cpfF),
+        h("label", { class: "f" }, AV.t("Instituição onde trabalha *"), school.el),
+        h("label", { class: "check" }, aceite, h("span", null, AV.t("Li e aceito os termos de uso e a política de privacidade (LGPD). Meus dados são usados só para identificar minha conta."))),
+        msg, go);
+      screen(form);
     }
 
     /* ---- verificação em 2 etapas no login ---- */
@@ -316,6 +371,13 @@
 
     function links(items) { return h("div", { class: "auth-links" }, items.map(([label, fn]) => h("button", { type: "button", class: "btn ghost sm", onclick: fn }, AV.t(label)))); }
     login();
+    /* chegou pelo link do e-mail: o Supabase devolve o resultado no endereço (#access_token=... ou #error=...) */
+    const back = new URLSearchParams(String(location.hash || "").replace(/^#/, ""));
+    if (back.get("access_token") || back.get("error_code") || back.get("error")) {
+      history.replaceState(null, "", location.pathname + location.search);
+      if (back.get("access_token")) { AV.toast(AV.t("E-mail confirmado! Agora entre com o seu e-mail e a sua senha."), 8000); msg.textContent = AV.t("E-mail confirmado! Agora entre com o seu e-mail e a sua senha."); }
+      else { msg.textContent = AV.t("O link do e-mail venceu ou já foi usado. Entre com o seu e-mail e a sua senha para receber um código novo."); }
+    }
   }
 
   /* ------------------------------------------------------------ teste gratuito (14 dias) */
