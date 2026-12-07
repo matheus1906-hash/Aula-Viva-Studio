@@ -796,3 +796,9 @@ html.sl-lock,html.sl-lock body{overflow:hidden}
 .share-slide>span{position:absolute;left:8px;bottom:8px;background:rgba(15,23,42,.78);color:#fff;font:700 .7rem var(--f-b);border-radius:6px;padding:1px 7px}
 .share-cta{display:grid;gap:8px;justify-items:start}
 @media print{.share-head .row,.share-cta,.side,.topbar,.bnav,.fab{display:none!important}}
+.sl-tgal .sl-tcard{display:flex;flex-direction:column;align-items:stretch;gap:5px;padding:6px;min-height:0;height:auto}
+.sl-tgal .sl-tstage{position:relative;display:block;width:100%;height:auto;aspect-ratio:16/9;min-height:44px;border-radius:6px;overflow:hidden;background:#0f172a;flex:none}
+.sl-tgal .sl-tA,.sl-tgal .sl-tB{position:absolute;inset:0;width:auto;height:auto;border-radius:6px}
+.sl-tA{background:linear-gradient(135deg,#94a3b8,#cbd5e1)}
+.sl-tB{background:linear-gradient(135deg,var(--pri,#0B6E5F),#34d399)}
+.sl-tcard>span{font-size:.72rem;line-height:1.15}

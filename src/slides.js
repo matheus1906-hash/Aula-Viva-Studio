@@ -99,7 +99,13 @@
   const inkOn = (bg) => (isHex(bg) && lum(bg) > 0.4 ? "#111111" : "#FFFFFF");
 
   /* ---------------- formas ---------------- */
-  const SHAPES = [["rect", "Retângulo"], ["round", "Retângulo arredondado"], ["circle", "Círculo"], ["triangle", "Triângulo"], ["star", "Estrela"], ["arrow", "Seta"], ["line", "Linha"], ["bubble", "Balão de fala"], ["diamond", "Losango"], ["hexagon", "Hexágono"], ["heart", "Coração"], ["parallelogram", "Paralelogramo"]];
+  const SHAPES = [["rect", "Retângulo"], ["round", "Retângulo arredondado"], ["circle", "Círculo"], ["triangle", "Triângulo"], ["star", "Estrela"], ["arrow", "Seta"], ["line", "Linha"], ["bubble", "Balão de fala"], ["diamond", "Losango"], ["hexagon", "Hexágono"], ["heart", "Coração"], ["parallelogram", "Paralelogramo"],
+    ["pentagon", "Pentágono"], ["octagon", "Octógono"], ["trapezoid", "Trapézio"], ["rtriangle", "Triângulo retângulo"], ["plus", "Cruz (mais)"], ["ring", "Anel"], ["frame", "Moldura"], ["halfcircle", "Semicírculo"],
+    ["star4", "Estrela de 4 pontas"], ["star6", "Estrela de 6 pontas"], ["star8", "Estrela de 8 pontas"], ["burst", "Explosão"], ["seal", "Selo"], ["moon", "Lua"], ["cloud", "Nuvem"], ["bolt", "Raio"],
+    ["drop", "Gota"], ["shield", "Escudo"], ["tag", "Etiqueta"], ["ribbon", "Faixa"], ["check", "Visto (certo)"], ["xmark", "X (errado)"],
+    ["arrowl", "Seta para a esquerda"], ["arrowu", "Seta para cima"], ["arrowd", "Seta para baixo"], ["arrow2", "Seta dupla"], ["chevron", "Divisa (chevron)"], ["homeplate", "Seta pentágono"],
+    ["callout", "Balão retangular"], ["ellipsebubble", "Balão redondo"], ["thought", "Balão de pensamento"], ["wave", "Bandeira ondulada"],
+    ["triangledown", "Triângulo invertido"], ["star12", "Estrela de 12 pontas"], ["sun", "Sol"], ["flower", "Flor"], ["kite", "Pipa"], ["arch", "Arco"], ["steps", "Degraus"], ["calloutl", "Balão à esquerda"]];
   const poly = (pts) => "M" + pts.map((p) => p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L") + "Z";
   function rrect(x, y, w, hh, r) {
     r = clamp(r, 0, Math.min(w, hh) / 2);
@@ -119,9 +125,52 @@
       case "star": { const pts = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, k = i % 2 ? 0.4 : 1; pts.push([w / 2 + (w / 2) * k * Math.cos(a), hh * 0.55 + hh * 0.55 * k * Math.sin(a)]); } return poly(pts); }
       case "bubble": { const b = hh * 0.78, q = clamp(Math.min(w, b) * 0.18, 0, 60); return "M" + q + " 0H" + (w - q) + "A" + q + " " + q + " 0 0 1 " + w + " " + q + "V" + (b - q) + "A" + q + " " + q + " 0 0 1 " + (w - q) + " " + b + "H" + w * 0.38 + "L" + w * 0.16 + " " + hh + "L" + w * 0.22 + " " + b + "H" + q + "A" + q + " " + q + " 0 0 1 0 " + (b - q) + "V" + q + "A" + q + " " + q + " 0 0 1 " + q + " 0Z"; }
       case "heart": { const X = (v) => (v * w / 100).toFixed(1), Y = (v) => (v * hh / 100).toFixed(1); return "M" + X(50) + " " + Y(92) + "C" + X(18) + " " + Y(68) + " " + X(2) + " " + Y(50) + " " + X(2) + " " + Y(30) + "C" + X(2) + " " + Y(14) + " " + X(14) + " " + Y(4) + " " + X(28) + " " + Y(4) + "C" + X(39) + " " + Y(4) + " " + X(46) + " " + Y(10) + " " + X(50) + " " + Y(19) + "C" + X(54) + " " + Y(10) + " " + X(61) + " " + Y(4) + " " + X(72) + " " + Y(4) + "C" + X(86) + " " + Y(4) + " " + X(98) + " " + Y(14) + " " + X(98) + " " + Y(30) + "C" + X(98) + " " + Y(50) + " " + X(82) + " " + Y(68) + " " + X(50) + " " + Y(92) + "Z"; }
+      case "pentagon": return regular(5, w, hh, -90);
+      case "octagon": return regular(8, w, hh, -67.5);
+      case "trapezoid": return poly([[w * 0.2, 0], [w * 0.8, 0], [w, hh], [0, hh]]);
+      case "rtriangle": return poly([[0, 0], [w, hh], [0, hh]]);
+      case "plus": { const a = 0.32, b = 0.68; return poly([[w * a, 0], [w * b, 0], [w * b, hh * a], [w, hh * a], [w, hh * b], [w * b, hh * b], [w * b, hh], [w * a, hh], [w * a, hh * b], [0, hh * b], [0, hh * a], [w * a, hh * a]]); }
+      case "ring": return ellipse(w / 2, hh / 2, w / 2, hh / 2) + ellipse(w / 2, hh / 2, w * 0.3, hh * 0.3);
+      case "frame": { const t = Math.min(w, hh) * 0.14; return "M0 0H" + w + "V" + hh + "H0Z" + "M" + t + " " + t + "V" + (hh - t) + "H" + (w - t) + "V" + t + "Z"; }
+      case "halfcircle": return "M0 " + hh + "A" + w / 2 + " " + hh + " 0 0 1 " + w + " " + hh + "Z";
+      case "star4": return starPath(4, 0.38, w, hh);
+      case "star6": return starPath(6, 0.55, w, hh);
+      case "star8": return starPath(8, 0.6, w, hh);
+      case "burst": return starPath(14, 0.72, w, hh);
+      case "seal": { let d = ""; const n = 24; for (let i = 0; i <= n * 2; i++) { const a = (i / (n * 2)) * Math.PI * 2, k = i % 2 ? 0.9 : 1; d += (i ? "L" : "M") + (w / 2 + (w / 2) * k * Math.cos(a)).toFixed(1) + " " + (hh / 2 + (hh / 2) * k * Math.sin(a)).toFixed(1); } return d + "Z"; }
+      case "moon": return "M" + w * 0.62 + " 0A" + w / 2 + " " + hh / 2 + " 0 1 0 " + w * 0.62 + " " + hh + "A" + w * 0.38 + " " + hh * 0.5 + " 0 1 1 " + w * 0.62 + " 0Z";
+      case "cloud": { const X = (v) => (v * w / 100).toFixed(1), Y = (v) => (v * hh / 100).toFixed(1); return "M" + X(22) + " " + Y(90) + "C" + X(4) + " " + Y(90) + " " + X(0) + " " + Y(66) + " " + X(14) + " " + Y(58) + "C" + X(8) + " " + Y(36) + " " + X(30) + " " + Y(26) + " " + X(40) + " " + Y(36) + "C" + X(44) + " " + Y(10) + " " + X(78) + " " + Y(8) + " " + X(80) + " " + Y(34) + "C" + X(98) + " " + Y(34) + " " + X(104) + " " + Y(62) + " " + X(88) + " " + Y(70) + "C" + X(96) + " " + Y(86) + " " + X(82) + " " + Y(92) + " " + X(74) + " " + Y(90) + "Z"; }
+      case "bolt": return poly([[w * 0.58, 0], [w * 0.12, hh * 0.56], [w * 0.46, hh * 0.56], [w * 0.36, hh], [w * 0.88, hh * 0.4], [w * 0.54, hh * 0.4], [w * 0.7, 0]]);
+      case "drop": return "M" + w / 2 + " 0C" + w * 0.5 + " 0 " + w + " " + hh * 0.48 + " " + w + " " + hh * 0.66 + "A" + w / 2 + " " + hh * 0.34 + " 0 0 1 0 " + hh * 0.66 + "C0 " + hh * 0.48 + " " + w * 0.5 + " 0 " + w / 2 + " 0Z";
+      case "shield": return "M" + w / 2 + " 0L" + w + " " + hh * 0.14 + "V" + hh * 0.46 + "C" + w + " " + hh * 0.74 + " " + w * 0.74 + " " + hh * 0.9 + " " + w / 2 + " " + hh + "C" + w * 0.26 + " " + hh * 0.9 + " 0 " + hh * 0.74 + " 0 " + hh * 0.46 + "V" + hh * 0.14 + "Z";
+      case "tag": return poly([[0, 0], [w * 0.75, 0], [w, hh / 2], [w * 0.75, hh], [0, hh]]) + ellipse(w * 0.72, hh / 2, Math.min(w, hh) * 0.07, Math.min(w, hh) * 0.07);
+      case "ribbon": return poly([[0, hh * 0.2], [w * 0.12, hh * 0.2], [w * 0.12, 0], [w * 0.88, 0], [w * 0.88, hh * 0.2], [w, hh * 0.2], [w * 0.92, hh * 0.55], [w, hh * 0.9], [w * 0.8, hh * 0.9], [w * 0.8, hh * 0.7], [w * 0.2, hh * 0.7], [w * 0.2, hh * 0.9], [0, hh * 0.9], [w * 0.08, hh * 0.55]]);
+      case "check": return poly([[0, hh * 0.55], [w * 0.16, hh * 0.38], [w * 0.38, hh * 0.62], [w * 0.84, 0], [w, hh * 0.16], [w * 0.38, hh]]);
+      case "xmark": { const t = 0.17; return poly([[w * t, 0], [w * 0.5, hh * (0.5 - t * 1.4)], [w * (1 - t), 0], [w, hh * t], [w * (0.5 + t * 1.4), hh * 0.5], [w, hh * (1 - t)], [w * (1 - t), hh], [w * 0.5, hh * (0.5 + t * 1.4)], [w * t, hh], [0, hh * (1 - t)], [w * (0.5 - t * 1.4), hh * 0.5], [0, hh * t]]); }
+      case "arrowl": return poly([[w, hh * 0.3], [w * 0.38, hh * 0.3], [w * 0.38, 0], [0, hh / 2], [w * 0.38, hh], [w * 0.38, hh * 0.7], [w, hh * 0.7]]);
+      case "arrowu": return poly([[w * 0.3, hh], [w * 0.3, hh * 0.38], [0, hh * 0.38], [w / 2, 0], [w, hh * 0.38], [w * 0.7, hh * 0.38], [w * 0.7, hh]]);
+      case "arrowd": return poly([[w * 0.3, 0], [w * 0.3, hh * 0.62], [0, hh * 0.62], [w / 2, hh], [w, hh * 0.62], [w * 0.7, hh * 0.62], [w * 0.7, 0]]);
+      case "arrow2": return poly([[0, hh / 2], [w * 0.25, 0], [w * 0.25, hh * 0.3], [w * 0.75, hh * 0.3], [w * 0.75, 0], [w, hh / 2], [w * 0.75, hh], [w * 0.75, hh * 0.7], [w * 0.25, hh * 0.7], [w * 0.25, hh]]);
+      case "chevron": return poly([[0, 0], [w * 0.7, 0], [w, hh / 2], [w * 0.7, hh], [0, hh], [w * 0.3, hh / 2]]);
+      case "homeplate": return poly([[0, 0], [w * 0.75, 0], [w, hh / 2], [w * 0.75, hh], [0, hh]]);
+      case "callout": { const b = hh * 0.78; return "M0 0H" + w + "V" + b + "H" + w * 0.42 + "L" + w * 0.2 + " " + hh + "L" + w * 0.26 + " " + b + "H0Z"; }
+      case "ellipsebubble": return "M" + w * 0.24 + " " + hh * 0.8 + "A" + w / 2 + " " + hh * 0.4 + " 0 1 1 " + w * 0.4 + " " + hh * 0.79 + "L" + w * 0.14 + " " + hh + "Z";
+      case "thought": return shapePath("cloud", w, hh * 0.8) + ellipse(w * 0.2, hh * 0.86, w * 0.06, hh * 0.05) + ellipse(w * 0.1, hh * 0.96, w * 0.035, hh * 0.03);
+      case "wave": { const a = hh * 0.12; return "M0 " + a + "C" + w * 0.25 + " " + -a + " " + w * 0.5 + " " + 3 * a + " " + w + " " + a + "V" + (hh - a) + "C" + w * 0.75 + " " + (hh + a) + " " + w * 0.5 + " " + (hh - 3 * a) + " 0 " + (hh - a) + "Z"; }
+      case "triangledown": return poly([[0, 0], [w, 0], [w / 2, hh]]);
+      case "star12": return starPath(12, 0.5, w, hh);
+      case "sun": return starPath(16, 0.8, w, hh) + ellipse(w / 2, hh / 2, w * 0.3, hh * 0.3);
+      case "flower": { let d = ""; const n = 120; for (let i = 0; i <= n; i++) { const a = (i / n) * Math.PI * 2, k = 0.55 + 0.45 * Math.abs(Math.cos(a * 3)); d += (i ? "L" : "M") + (w / 2 + (w / 2) * k * Math.cos(a)).toFixed(1) + " " + (hh / 2 + (hh / 2) * k * Math.sin(a)).toFixed(1); } return d + "Z"; }
+      case "kite": return poly([[w / 2, 0], [w, hh * 0.35], [w / 2, hh], [0, hh * 0.35]]);
+      case "arch": return "M0 " + hh + "V" + hh * 0.45 + "A" + w / 2 + " " + hh * 0.45 + " 0 0 1 " + w + " " + hh * 0.45 + "V" + hh + "H" + w * 0.75 + "V" + hh * 0.5 + "A" + w * 0.25 + " " + hh * 0.25 + " 0 0 0 " + w * 0.25 + " " + hh * 0.5 + "V" + hh + "Z";
+      case "steps": return poly([[0, hh], [0, hh * 0.67], [w / 3, hh * 0.67], [w / 3, hh * 0.33], [w * 2 / 3, hh * 0.33], [w * 2 / 3, 0], [w, 0], [w, hh]]);
+      case "calloutl": { const b = hh * 0.78; return "M0 0H" + w + "V" + b + "H" + w * 0.74 + "L" + w * 0.8 + " " + hh + "L" + w * 0.58 + " " + b + "H0Z"; }
       default: return rrect(0, 0, w, hh, r || 0);
     }
   }
+  function regular(n, w, hh, rot) { const pts = []; for (let i = 0; i < n; i++) { const a = (rot + (360 / n) * i) * Math.PI / 180; pts.push([w / 2 + (w / 2) * Math.cos(a), hh / 2 + (hh / 2) * Math.sin(a)]); } return poly(pts); }
+  function starPath(n, k, w, hh) { const pts = []; for (let i = 0; i < n * 2; i++) { const a = -Math.PI / 2 + (i * Math.PI) / n, r = i % 2 ? k : 1; pts.push([w / 2 + (w / 2) * r * Math.cos(a), hh / 2 + (hh / 2) * r * Math.sin(a)]); } return poly(pts); }
+  function ellipse(cx, cy, rx, ry) { return "M" + (cx - rx).toFixed(1) + " " + cy.toFixed(1) + "A" + rx.toFixed(1) + " " + ry.toFixed(1) + " 0 1 0 " + (cx + rx).toFixed(1) + " " + cy.toFixed(1) + "A" + rx.toFixed(1) + " " + ry.toFixed(1) + " 0 1 0 " + (cx - rx).toFixed(1) + " " + cy.toFixed(1) + "Z"; }
   const fontCss = (f) => '"' + f + '", ' + (/Georgia|Times/.test(f) ? "serif" : /Courier/.test(f) ? "monospace" : /Comic/.test(f) ? "cursive" : "sans-serif");
   const EMOJI_FONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","Twemoji Mozilla",sans-serif';
 
@@ -208,7 +257,7 @@
     else if (e.type === "shape") {
       const s = svg("svg", { viewBox: "0 0 " + e.w + " " + e.h, width: "100%", height: "100%", preserveAspectRatio: "none", overflow: "visible", "aria-hidden": "true" });
       const line = e.shape === "line";
-      s.appendChild(svg("path", { d: shapePath(e.shape, e.w, e.h, e.radius), fill: line || !e.fill ? "none" : e.fill, stroke: line ? (e.stroke || e.fill || "#1F2A26") : e.stroke && e.sw ? e.stroke : "none", "stroke-width": line ? (e.sw || 6) : e.sw || 0, "stroke-linecap": "round", "stroke-linejoin": "round" }));
+      s.appendChild(svg("path", { d: shapePath(e.shape, e.w, e.h, e.radius), fill: line || !e.fill ? "none" : e.fill, stroke: line ? (e.stroke || e.fill || "#1F2A26") : e.stroke && e.sw ? e.stroke : "none", "stroke-width": line ? (e.sw || 6) : e.sw || 0, "stroke-linecap": "round", "stroke-linejoin": "round", "fill-rule": "evenodd" }));
       d.appendChild(s);
     } else if (e.type === "sticker") {
       const n = h("div", { class: "sl-emo" }, e.emoji); Object.assign(n.style, { fontSize: e.h * 0.84 + "px", lineHeight: e.h + "px", fontFamily: EMOJI_FONT }); d.appendChild(n);
@@ -348,7 +397,7 @@
     } else if (e.type === "shape") {
       const p = new Path2D(shapePath(e.shape, e.w, e.h, e.radius));
       if (e.shape === "line") { ctx.strokeStyle = e.stroke || e.fill || "#1F2A26"; ctx.lineWidth = e.sw || 6; ctx.lineCap = "round"; ctx.stroke(p); }
-      else { if (e.fill) { ctx.fillStyle = e.fill; ctx.fill(p); noShadow(ctx); } if (e.stroke && e.sw) { ctx.strokeStyle = e.stroke; ctx.lineWidth = e.sw; ctx.lineJoin = "round"; ctx.stroke(p); } }
+      else { if (e.fill) { ctx.fillStyle = e.fill; ctx.fill(p, "evenodd"); noShadow(ctx); } if (e.stroke && e.sw) { ctx.strokeStyle = e.stroke; ctx.lineWidth = e.sw; ctx.lineJoin = "round"; ctx.stroke(p); } }
     } else if (e.type === "sticker") {
       ctx.font = e.h * 0.84 + "px " + EMOJI_FONT; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#000"; ctx.fillText(e.emoji, e.w / 2, e.h * 0.54);
     } else if (e.type === "figure") {
@@ -412,13 +461,22 @@
   async function bgCanvas(b) { const c = document.createElement("canvas"); c.width = W; c.height = H; const ctx = c.getContext("2d"), imgs = {}; if (b.src) imgs[b.src] = await loadImg(b.src); drawBg(ctx, b, imgs); return c; }
 
   /* ---------------- animações (um só motor para o palco, a apresentação e o vídeo) ---------------- */
-  const ANIM_IN = [["rise", "Surgir"], ["slide", "Deslizar"], ["fade", "Esmaecer"], ["pop", "Pular (pop)"], ["reveal", "Revelar"], ["grow", "Crescer"], ["spin", "Girar entrando"], ["bounce", "Quicar"], ["wobble", "Balançar"], ["type", "Digitar"], ["lines", "Linha por linha"], ["blur", "Desfocar para nítido"], ["float", "Flutuar"], ["zoom", "Zoom suave"], ["stamp", "Carimbo"], ["neon", "Brilho neon"], ["drop", "Cair"], ["flip", "Virar"]];
-  const DIR_STYLES = ["slide", "reveal"], TEXT_ONLY = ["type", "lines"];
-  const ANIM_OUT = [["", "Sem saída"], ["fade", "Esmaecer"], ["slide", "Deslizar para baixo"], ["shrink", "Encolher"]];
-  const ANIM_LOOP = [["", "Sem ênfase contínua"], ["pulse", "Pulsar"], ["wobble", "Balançar"], ["spin", "Girar devagar"], ["float", "Flutuar"], ["blink", "Piscar"]];
+  const ANIM_IN = [["rise", "Surgir"], ["slide", "Deslizar"], ["fade", "Esmaecer"], ["pop", "Pular (pop)"], ["reveal", "Revelar"], ["grow", "Crescer"], ["spin", "Girar entrando"], ["bounce", "Quicar"], ["wobble", "Balançar"], ["type", "Digitar"], ["lines", "Linha por linha"], ["blur", "Desfocar para nítido"], ["float", "Flutuar"], ["zoom", "Zoom suave"], ["stamp", "Carimbo"], ["neon", "Brilho neon"], ["drop", "Cair"], ["flip", "Virar"], ["swing", "Pêndulo"], ["roll", "Rolar"], ["elastic", "Elástico"], ["rubber", "Borracha"], ["jello", "Gelatina"], ["flash", "Piscar entrando"], ["tada", "Tcharam"], ["heartbeat", "Batida de coração"],
+    ["lightspeed", "Velocidade da luz"], ["zoomrot", "Ampliar girando"], ["fall", "Cair do céu"], ["unfold", "Desdobrar"], ["drift", "Deslizar na diagonal"], ["focus", "Focar"], ["glitch", "Falha digital"],
+    ["spiral", "Espiral"], ["peek", "Espiar"], ["boom", "Explodir"], ["fly", "Voar de longe"], ["sink", "Pousar"], ["shake", "Tremer"], ["ghost", "Fantasma"], ["rollup", "Subir girando"], ["pinwheel", "Cata-vento"],
+    ["wipe", "Limpar"], ["expand", "Expandir"], ["squeeze", "Espremer"], ["backin", "Voltar de trás"], ["jackbox", "Caixa-surpresa"], ["hinge", "Dobradiça"],
+    ["slidebounce", "Deslizar com mola"], ["risebig", "Subir de baixo"], ["popspin", "Pop girando"], ["dropbounce", "Cair quicando"], ["swirl", "Redemoinho"], ["gentle", "Suave e lento"]];
+  const DIR_STYLES = ["slide", "reveal", "wipe", "fly", "lightspeed", "roll", "slidebounce"], TEXT_ONLY = ["type", "lines"];
+  const ANIM_OUT = [["", "Sem saída"], ["fade", "Esmaecer"], ["slide", "Deslizar para baixo"], ["shrink", "Encolher"], ["rise", "Subir e sumir"], ["zoomout", "Ampliar e sumir"], ["spinout", "Girar e sumir"], ["blurout", "Desfocar e sumir"],
+    ["left", "Sair pela esquerda"], ["right", "Sair pela direita"], ["flipout", "Virar e sumir"], ["dropout", "Cair"], ["popout", "Estourar"], ["hingeout", "Dobradiça"], ["flashout", "Piscar e sumir"]];
+  const ANIM_LOOP = [["", "Sem ênfase contínua"], ["pulse", "Pulsar"], ["wobble", "Balançar"], ["spin", "Girar devagar"], ["float", "Flutuar"], ["blink", "Piscar"],
+    ["bounce", "Quicar"], ["swing", "Pêndulo"], ["shake", "Tremer"], ["heartbeat", "Coração batendo"], ["glow", "Brilhar"], ["jelly", "Gelatina"], ["drift", "Vaivém"], ["breathe", "Respirar"], ["orbit", "Órbita"], ["tada", "Tcharam"], ["spinfast", "Girar rápido"], ["rock", "Balanço suave"]];
   const DIRS = [["left", "Da esquerda"], ["right", "Da direita"], ["top", "De cima"], ["bottom", "De baixo"]];
   const SPEEDS = [[1.4, "Lento"], [0.8, "Normal"], [0.45, "Rápido"]];
-  const TRANSITIONS = [["none", "Sem transição"], ["fade", "Esmaecer"], ["dissolve", "Dissolver"], ["slide", "Deslizar"], ["push", "Empurrar"], ["cover", "Cobrir"], ["reveal", "Revelar"], ["zoom", "Ampliar"], ["flip", "Virar"], ["curtain", "Cortina"]];
+  const TRANSITIONS = [["none", "Sem transição"], ["fade", "Esmaecer"], ["dissolve", "Dissolver"], ["slide", "Deslizar"], ["push", "Empurrar"], ["cover", "Cobrir"], ["reveal", "Revelar"], ["zoom", "Ampliar"], ["flip", "Virar"], ["curtain", "Cortina"],
+    ["wipe", "Limpar"], ["wipeup", "Limpar para cima"], ["split", "Dividir"], ["splitv", "Dividir na vertical"], ["circle", "Círculo"], ["diamond", "Losango"], ["pushup", "Empurrar para cima"], ["pushdown", "Empurrar para baixo"],
+    ["coverup", "Cobrir de baixo"], ["uncover", "Descobrir"], ["zoomout", "Afastar"], ["zoomblur", "Zoom com desfoque"], ["rotate", "Girar"], ["vortex", "Vórtice"], ["blur", "Desfocar"], ["fall", "Cair"],
+    ["drop", "Despencar"], ["cube", "Cubo"], ["page", "Virar página"], ["glitch", "Falha digital"], ["dip", "Passar pelo preto"], ["swing", "Balançar"], ["shrink", "Encolher"], ["morph", "Transformar (morph)"], ["gallery", "Galeria"]];
   const EXIT_DUR = 0.5;
   const inList = (list, v) => list.some((x) => x[0] === v);
   function cleanAnim(a, type) {
@@ -457,15 +515,82 @@
       case "neon": S.a = p < 0.55 ? (Math.sin(p * 70) > -0.2 ? 0.25 + p : 0.08) : 1; S.glow = 34 * (1 - p); break;
       case "drop": S.y = -220 * (1 - e); S.a = Math.min(1, p * 2.5); break;
       case "flip": S.sx = Math.max(0.02, e); S.a = Math.min(1, p * 3); break;
+      case "swing": S.r = 40 * Math.cos(p * Math.PI * 3) * (1 - p); S.a = Math.min(1, p * 3); break;
+      case "roll": S.x = f[0] * 420 * (1 - e) || -420 * (1 - e); S.r = -360 * (1 - e) * (f[0] >= 0 ? -1 : 1); S.a = Math.min(1, p * 2); break;
+      case "elastic": { const el = p === 0 ? 0 : Math.pow(2, -10 * p) * Math.sin((p * 10 - 0.75) * (2 * Math.PI / 3)) + 1; S.s = Math.max(0.01, el); S.a = Math.min(1, p * 4); break; }
+      case "rubber": S.sx = 1 + 0.35 * Math.sin(p * Math.PI * 4) * (1 - p); S.s = 1 - 0.2 * Math.sin(p * Math.PI * 4) * (1 - p); S.a = Math.min(1, p * 4); break;
+      case "jello": S.sx = 1 + 0.25 * Math.sin(p * Math.PI * 6) * (1 - p); S.r = 6 * Math.sin(p * Math.PI * 6) * (1 - p); S.a = Math.min(1, p * 4); break;
+      case "flash": S.a = p < 0.8 ? (Math.floor(p * 10) % 2 ? 1 : 0.15) : 1; break;
+      case "tada": S.s = p < 0.2 ? 0.8 + p : 1 + 0.1 * Math.sin(p * Math.PI) ; S.r = p < 0.9 ? 6 * Math.sin(p * Math.PI * 8) : 0; S.a = Math.min(1, p * 4); break;
+      case "heartbeat": S.s = 1 + 0.25 * Math.max(0, Math.sin(p * Math.PI * 4)) * (1 - p); S.a = Math.min(1, p * 4); break;
+      case "lightspeed": S.x = 520 * (1 - e) * (f[0] || 1); S.sx = 1 + 0.6 * (1 - e); S.r = 0; S.blur = 10 * (1 - e); S.a = e; break;
+      case "zoomrot": S.s = Math.max(0.01, e); S.r = 120 * (1 - e); S.a = e; break;
+      case "fall": S.y = -560 * (1 - bounceOut(p)); S.r = 8 * (1 - p); S.a = Math.min(1, p * 5); break;
+      case "unfold": S.sx = Math.max(0.01, backOut(p)); S.s = 0.6 + 0.4 * e; S.a = Math.min(1, p * 3); break;
+      case "drift": S.x = -260 * (1 - e); S.y = 160 * (1 - e); S.r = -6 * (1 - e); S.a = e; break;
+      case "focus": S.blur = 40 * (1 - e); S.s = 0.8 + 0.2 * e; S.a = Math.min(1, p * 1.5); break;
+      case "glitch": S.x = p < 0.85 ? (Math.sin(p * 97) * 30 * (1 - p)) : 0; S.a = p < 0.85 ? (Math.sin(p * 53) > -0.3 ? 0.4 + p * 0.6 : 0.1) : 1; S.sx = p < 0.85 ? 1 + 0.08 * Math.sin(p * 71) : 1; break;
+      case "spiral": S.r = -540 * (1 - e); S.s = Math.max(0.01, e); S.x = 120 * Math.cos(p * 6) * (1 - e); S.y = 120 * Math.sin(p * 6) * (1 - e); S.a = e; break;
+      case "peek": S.clip = { from: "top", f: eInOut(p) }; S.y = 30 * (1 - e); break;
+      case "boom": S.s = 3 - 2 * e; S.blur = 18 * (1 - e); S.a = e; break;
+      case "fly": S.x = (f[0] || -1) * 900 * (1 - e); S.y = (f[1] || 0) * 600 * (1 - e) - 120 * Math.sin(p * Math.PI) ; S.s = 0.4 + 0.6 * e; S.a = Math.min(1, p * 2); break;
+      case "sink": S.s = 1.25 - 0.25 * e; S.y = -36 * (1 - e); S.a = e; break;
+      case "shake": S.x = 26 * Math.sin(p * Math.PI * 10) * (1 - p); S.a = Math.min(1, p * 4); break;
+      case "ghost": S.a = e * 0.9 + (p >= 1 ? 0.1 : 0); S.blur = 14 * (1 - e); S.y = -40 * (1 - e); S.s = 1.08 - 0.08 * e; break;
+      case "rollup": S.y = 160 * (1 - e); S.r = 18 * (1 - e); S.a = e; break;
+      case "pinwheel": S.r = 360 * (1 - e); S.s = Math.max(0.01, e); S.a = e; break;
+      case "wipe": S.clip = { from: dir === "left" ? "right" : dir === "right" ? "left" : dir || "right", f: e }; break;
+      case "expand": S.sx = Math.max(0.01, e); S.s = 1; S.a = Math.min(1, p * 2); S.clip = null; break;
+      case "squeeze": S.sx = 1.6 - 0.6 * backOut(p); S.s = 0.7 + 0.3 * e; S.a = Math.min(1, p * 3); break;
+      case "backin": S.s = 0.3 + 0.7 * backOut(p); S.y = 60 * (1 - e); S.blur = 6 * (1 - e); S.a = Math.min(1, p * 2); break;
+      case "jackbox": S.s = Math.max(0.01, p < 0.5 ? p * 2 * 1.1 : 1.1 - 0.1 * Math.sin((p - 0.5) * Math.PI)); S.r = p < 0.7 ? 30 * Math.sin(p * Math.PI * 4) * (1 - p) : 0; S.a = Math.min(1, p * 3); break;
+      case "slidebounce": S.x = f[0] * 380 * (1 - backOut(p)); S.y = f[1] * 260 * (1 - backOut(p)); S.a = Math.min(1, p * 2.5); break;
+      case "risebig": S.y = 420 * (1 - e); S.a = Math.min(1, p * 1.5); break;
+      case "popspin": S.s = Math.max(0.01, backOut(p)); S.r = -90 * (1 - e); S.a = Math.min(1, p * 3); break;
+      case "dropbounce": S.y = -320 * (1 - bounceOut(p)); S.s = 1 + 0.08 * Math.sin(p * Math.PI * 3) * (1 - p); S.a = Math.min(1, p * 4); break;
+      case "swirl": S.r = 180 * (1 - e); S.s = 0.6 + 0.4 * e; S.blur = 8 * (1 - e); S.a = e; break;
+      case "gentle": S.y = 20 * (1 - eInOut(p)); S.a = eInOut(p); S.blur = 4 * (1 - p); break;
+      case "hinge": S.r = -70 * (1 - backOut(p)); S.x = -40 * (1 - e); S.y = -60 * (1 - e); S.a = Math.min(1, p * 2); break;
     }
     return S;
   }
-  function outState(S, style, q) { q = clamp(q, 0, 1); const e = eInOut(q); if (style === "fade") S.a *= 1 - e; else if (style === "slide") { S.y += 140 * e; S.a *= 1 - e; } else if (style === "shrink") { S.s *= Math.max(0.01, 1 - e); S.a *= 1 - e * 0.6; } return S; }
+  function outState(S, style, q) {
+    q = clamp(q, 0, 1); const e = eInOut(q);
+    switch (style) {
+      case "fade": S.a *= 1 - e; break;
+      case "slide": S.y += 140 * e; S.a *= 1 - e; break;
+      case "shrink": S.s *= Math.max(0.01, 1 - e); S.a *= 1 - e * 0.6; break;
+      case "rise": S.y -= 160 * e; S.a *= 1 - e; break;
+      case "zoomout": S.s *= 1 + 0.8 * e; S.a *= 1 - e; break;
+      case "spinout": S.r += 300 * e; S.s *= Math.max(0.01, 1 - e); S.a *= 1 - e * 0.5; break;
+      case "blurout": S.blur += 24 * e; S.a *= 1 - e; break;
+      case "left": S.x -= 700 * e; S.a *= 1 - e * 0.6; break;
+      case "right": S.x += 700 * e; S.a *= 1 - e * 0.6; break;
+      case "flipout": S.sx *= Math.max(0.01, 1 - e); break;
+      case "dropout": S.y += 520 * e * e; S.r += 25 * e; S.a *= 1 - e * 0.4; break;
+      case "popout": S.s *= q < 0.4 ? 1 + q * 0.5 : Math.max(0.01, 1.2 - (q - 0.4) * 2); S.a *= q < 0.4 ? 1 : 1 - (q - 0.4) / 0.6; break;
+      case "hingeout": S.r += 80 * e; S.y += 300 * e * e; S.a *= 1 - Math.max(0, (q - 0.6) / 0.4); break;
+      case "flashout": S.a *= q < 0.8 ? (Math.floor(q * 10) % 2 ? 0.15 : 1) : 0; break;
+    }
+    return S;
+  }
   function loopState(S, loop, t) {
     const T = Math.PI * 2;
     if (loop === "pulse") S.s *= 1 + 0.07 * Math.sin((T * t) / 1.4); else if (loop === "wobble") S.r += 7 * Math.sin((T * t) / 1.2);
     else if (loop === "spin") S.r += (t * 40) % 360; else if (loop === "float") S.y += 10 * Math.sin((T * t) / 3);
     else if (loop === "blink") S.a *= 0.45 + 0.55 * (0.5 + 0.5 * Math.cos((T * t) / 1.4));
+    else if (loop === "bounce") S.y -= 22 * Math.abs(Math.sin((T * t) / 2.4));
+    else if (loop === "swing") S.r += 12 * Math.sin((T * t) / 2);
+    else if (loop === "shake") S.x += (Math.floor(t * 4) % 3 === 0 ? 6 * Math.sin(T * t * 6) : 0);
+    else if (loop === "heartbeat") { const k = (t % 1.3) / 1.3; S.s *= 1 + 0.12 * Math.max(0, Math.sin(k * Math.PI * 4)) * (k < 0.5 ? 1 : 0); }
+    else if (loop === "glow") S.glow = Math.max(S.glow || 0, 14 + 14 * Math.sin((T * t) / 1.8));
+    else if (loop === "jelly") S.sx *= 1 + 0.06 * Math.sin((T * t) / 0.9);
+    else if (loop === "drift") S.x += 14 * Math.sin((T * t) / 3.5);
+    else if (loop === "breathe") { S.s *= 1 + 0.035 * Math.sin((T * t) / 4); S.a *= 0.9 + 0.1 * Math.sin((T * t) / 4); }
+    else if (loop === "orbit") { S.x += 10 * Math.cos((T * t) / 3); S.y += 10 * Math.sin((T * t) / 3); }
+    else if (loop === "tada") { const k = t % 3; if (k < 0.8) { S.s *= 1 + 0.08 * Math.sin(k / 0.8 * Math.PI); S.r += 5 * Math.sin(k * 30); } }
+    else if (loop === "spinfast") S.r += (t * 180) % 360;
+    else if (loop === "rock") S.r += 3 * Math.sin((T * t) / 2.6);
     return S;
   }
   function animOrder(s) {
@@ -543,7 +668,8 @@
   }
   /* transições entre slides: estado do slide que sai (O) e do que entra (N) */
   function transFrame(name, p, dir) {
-    const O = { x: 0, s: 1, ry: 0, a: 1, clip: 0, hide: false }, N = { x: 0, s: 1, ry: 0, a: 1, clip: 0, hide: false }, e = eInOut(clamp(p, 0, 1));
+    const mk = () => ({ x: 0, y: 0, s: 1, ry: 0, r: 0, a: 1, clip: 0, shape: null, blur: 0, hide: false });
+    const O = mk(), N = mk(), e = eInOut(clamp(p, 0, 1)), q = clamp(p, 0, 1);
     switch (name) {
       case "fade": N.a = e; break;
       case "dissolve": O.a = 1 - e; N.a = e; break;
@@ -554,17 +680,72 @@
       case "zoom": N.s = 0.6 + 0.4 * e; N.a = e; break;
       case "flip": if (p < 0.5) { O.ry = dir * 180 * p; N.hide = true; } else { O.hide = true; N.ry = -dir * 180 * (1 - p); } break;
       case "curtain": N.clip = 1 - e; break;
+      case "wipe": N.shape = { t: dir > 0 ? "fromleft" : "fromright", f: e }; break;
+      case "wipeup": N.shape = { t: "frombottom", f: e }; break;
+      case "split": N.shape = { t: "splitv", f: e }; break;
+      case "splitv": N.shape = { t: "splith", f: e }; break;
+      case "circle": N.shape = { t: "circle", f: e }; break;
+      case "diamond": N.shape = { t: "diamond", f: e }; break;
+      case "pushup": O.y = -e; N.y = 1 - e; break;
+      case "pushdown": O.y = e; N.y = -(1 - e); break;
+      case "coverup": N.y = 1 - e; break;
+      case "uncover": O.y = e; break;
+      case "zoomout": O.s = 1 + 0.5 * e; O.a = 1 - e; N.s = 0.85 + 0.15 * e; N.a = e; break;
+      case "zoomblur": O.s = 1 + 0.3 * e; O.blur = 16 * e; O.a = 1 - e; N.s = 1.3 - 0.3 * e; N.blur = 16 * (1 - e); N.a = e; break;
+      case "rotate": N.r = dir * 90 * (1 - e); N.s = 0.5 + 0.5 * e; N.a = e; O.a = 1 - e * 0.5; break;
+      case "vortex": O.r = 220 * e; O.s = Math.max(0.01, 1 - e); O.a = 1 - e; N.a = e; N.s = 0.9 + 0.1 * e; break;
+      case "blur": O.blur = 24 * e; O.a = 1 - e; N.blur = 24 * (1 - e); N.a = e; break;
+      case "fall": O.y = e * e * 1.1; O.r = dir * 14 * e; O.a = 1 - e * 0.3; break;
+      case "drop": N.y = -(1 - bounceOut(q)); break;
+      case "cube": O.x = -dir * e * 0.5; O.ry = dir * 90 * e; O.s = 1 - 0.15 * Math.sin(q * Math.PI); N.x = dir * (1 - e) * 0.5; N.ry = -dir * 90 * (1 - e); N.s = 1 - 0.15 * Math.sin(q * Math.PI); if (q < 0.5) N.hide = q < 0.05; else O.hide = q > 0.95; break;
+      case "page": O.ry = -dir * 100 * e; O.x = -dir * 0.25 * e; O.a = 1 - e * 0.6; break;
+      case "glitch": if (q < 0.7) { O.x = Math.sin(q * 90) * 0.03; O.a = Math.sin(q * 60) > 0 ? 1 : 0.3; N.hide = Math.sin(q * 45) < 0.4; N.x = -Math.sin(q * 80) * 0.03; } else { O.hide = true; N.a = (q - 0.7) / 0.3 + 0.2; } break;
+      case "dip": if (q < 0.5) { O.a = 1 - q * 2; N.hide = true; } else { O.hide = true; N.a = (q - 0.5) * 2; } break;
+      case "swing": N.r = dir * 25 * Math.cos(q * Math.PI * 1.5) * (1 - q); N.y = -0.08 * (1 - e); N.a = Math.min(1, q * 3); break;
+      case "shrink": O.s = Math.max(0.01, 1 - e); O.r = -dir * 10 * e; break;
+      case "morph": O.a = 1 - e; O.s = 1 + 0.06 * e; O.blur = 6 * Math.sin(q * Math.PI); N.a = e; N.s = 0.96 + 0.04 * e; N.blur = 6 * Math.sin(q * Math.PI); break;
+      case "gallery": O.x = -dir * e * 1.05; O.s = 1 - 0.2 * Math.sin(q * Math.PI); N.x = dir * (1 - e) * 1.05; N.s = 1 - 0.2 * Math.sin(q * Math.PI); break;
     }
     return { O, N };
   }
-  function applySlot(el, T, wpx) {
-    const st = el.style; st.visibility = T.hide ? "hidden" : ""; st.opacity = T.a < 1 ? String(T.a) : "";
-    st.transform = (T.x ? "translateX(" + (T.x * wpx).toFixed(1) + "px) " : "") + (T.ry ? "perspective(1400px) rotateY(" + T.ry.toFixed(1) + "deg) " : "") + (T.s !== 1 ? "scale(" + T.s.toFixed(4) + ")" : "");
-    st.clipPath = T.clip ? "inset(0 " + (T.clip * 50).toFixed(2) + "% 0 " + (T.clip * 50).toFixed(2) + "%)" : "";
+  /* forma do recorte (limpar, dividir, círculo, losango) em CSS e no canvas */
+  function shapeCss(sh) {
+    const f = clamp(sh.f, 0, 1), P = (v) => v.toFixed(2) + "%";
+    switch (sh.t) {
+      case "fromleft": return "inset(0 " + P((1 - f) * 100) + " 0 0)";
+      case "fromright": return "inset(0 0 0 " + P((1 - f) * 100) + ")";
+      case "frombottom": return "inset(" + P((1 - f) * 100) + " 0 0 0)";
+      case "splitv": return "inset(0 " + P((1 - f) * 50) + " 0 " + P((1 - f) * 50) + ")";
+      case "splith": return "inset(" + P((1 - f) * 50) + " 0 " + P((1 - f) * 50) + " 0)";
+      case "circle": return "circle(" + P(f * 75) + " at 50% 50%)";
+      case "diamond": { const k = f * 100; return "polygon(50% " + P(50 - k) + ", " + P(50 + k) + " 50%, 50% " + P(50 + k) + ", " + P(50 - k) + " 50%)"; }
+    }
+    return "";
   }
+  function shapeClip(ctx, sh) {
+    const f = clamp(sh.f, 0, 1); ctx.beginPath();
+    switch (sh.t) {
+      case "fromleft": ctx.rect(0, 0, W * f, H); break;
+      case "fromright": ctx.rect(W * (1 - f), 0, W * f, H); break;
+      case "frombottom": ctx.rect(0, H * (1 - f), W, H * f); break;
+      case "splitv": ctx.rect(W * (1 - f) / 2, 0, W * f, H); break;
+      case "splith": ctx.rect(0, H * (1 - f) / 2, W, H * f); break;
+      case "circle": ctx.arc(W / 2, H / 2, f * 0.75 * Math.hypot(W, H) / Math.SQRT2, 0, Math.PI * 2); break;
+      case "diamond": { const kx = W * f, ky = H * f; ctx.moveTo(W / 2, H / 2 - ky); ctx.lineTo(W / 2 + kx, H / 2); ctx.lineTo(W / 2, H / 2 + ky); ctx.lineTo(W / 2 - kx, H / 2); ctx.closePath(); break; }
+    }
+    ctx.clip();
+  }
+  function applySlot(el, T, wpx) {
+    const st = el.style; st.visibility = T.hide ? "hidden" : ""; st.opacity = T.a < 1 ? String(Math.max(0, T.a)) : "";
+    const hpx = wpx * 9 / 16;
+    st.transform = (T.x ? "translateX(" + (T.x * wpx).toFixed(1) + "px) " : "") + (T.y ? "translateY(" + (T.y * hpx).toFixed(1) + "px) " : "") + (T.ry ? "perspective(1400px) rotateY(" + T.ry.toFixed(1) + "deg) " : "") + (T.r ? "rotate(" + T.r.toFixed(2) + "deg) " : "") + (T.s !== 1 ? "scale(" + T.s.toFixed(4) + ")" : "");
+    st.clipPath = T.shape ? shapeCss(T.shape) : T.clip ? "inset(0 " + (T.clip * 50).toFixed(2) + "% 0 " + (T.clip * 50).toFixed(2) + "%)" : "";
+    st.filter = T.blur > 0.3 ? "blur(" + (T.blur * wpx / W).toFixed(1) + "px)" : "";
+  }
+  const OLD_ON_TOP = ["reveal", "uncover", "fall", "page", "shrink", "vortex", "zoomout", "zoomblur"];
   function runTransition(oldEl, newEl, name, dur, dir, done) {
     const t0 = performance.now(), wpx = () => newEl.parentElement ? newEl.parentElement.clientWidth : 1000;
-    if (name === "reveal" && oldEl.parentElement) oldEl.parentElement.appendChild(oldEl);
+    if (OLD_ON_TOP.includes(name) && oldEl.parentElement) oldEl.parentElement.appendChild(oldEl);
     const step = () => {
       const p = clamp((performance.now() - t0) / (dur * 1000), 0, 1), f = transFrame(name, p, dir);
       applySlot(oldEl, f.O, wpx()); applySlot(newEl, f.N, wpx());
@@ -574,8 +755,12 @@
   }
   function drawSlot(ctx, img, T) {
     if (T.hide || T.a <= 0) return;
-    ctx.save(); ctx.globalAlpha = T.a; ctx.translate(W / 2 + T.x * W, H / 2); ctx.scale(T.s * (T.ry ? Math.max(0.01, Math.cos(T.ry * Math.PI / 180)) : 1), T.s); ctx.translate(-W / 2, -H / 2);
+    ctx.save(); ctx.globalAlpha = clamp(T.a, 0, 1);
+    if (T.shape) shapeClip(ctx, T.shape);
+    ctx.translate(W / 2 + T.x * W, H / 2 + (T.y || 0) * H); if (T.r) ctx.rotate(T.r * Math.PI / 180);
+    ctx.scale(T.s * (T.ry ? Math.max(0.01, Math.abs(Math.cos(T.ry * Math.PI / 180))) : 1), T.s); ctx.translate(-W / 2, -H / 2);
     if (T.clip) { ctx.beginPath(); ctx.rect((W * T.clip) / 2, 0, W * (1 - T.clip), H); ctx.clip(); }
+    if (T.blur > 0.3 && "filter" in ctx) ctx.filter = "blur(" + T.blur.toFixed(1) + "px)";
     ctx.drawImage(img, 0, 0, W, H); ctx.restore();
   }
   /* presets para o slide inteiro, animação mágica e aplicação */
@@ -589,7 +774,19 @@
     ["cascata", "Deslizar em cascata", 0.1, () => ({ in: "slide", dir: "right", dur: 0.55 })],
     ["popcascata", "Pop em cascata", 0.12, () => ({ in: "pop", dur: 0.5 })],
     ["neon", "Neon", 0.25, (e) => (e.role === "title" ? { in: "neon", dur: 1.4 } : { in: "fade", dur: 0.7 })],
-    ["carimbo", "Carimbo", 0.2, (e) => (e.type !== "text" || e.role === "title" ? { in: "stamp", dur: 0.6 } : { in: "fade", dur: 0.6 })]
+    ["carimbo", "Carimbo", 0.2, (e) => (e.type !== "text" || e.role === "title" ? { in: "stamp", dur: 0.6 } : { in: "fade", dur: 0.6 })],
+    ["elastico", "Elástico", 0.14, () => ({ in: "elastic", dur: 1 })],
+    ["espiral", "Espiral", 0.18, (e) => (e.type === "text" ? { in: "rise", dur: 0.8 } : { in: "spiral", dur: 1.1 })],
+    ["foco", "Foco", 0.22, () => ({ in: "focus", dur: 1.1 })],
+    ["voo", "Voar de longe", 0.14, (e, i) => ({ in: "fly", dir: i % 2 ? "right" : "left", dur: 0.9 })],
+    ["limpar", "Limpar em sequência", 0.16, () => ({ in: "wipe", dir: "left", dur: 0.7 })],
+    ["festa", "Festa", 0.12, (e) => (e.type === "text" ? { in: "tada", dur: 0.9 } : { in: "jackbox", dur: 0.9, loop: "tada" })],
+    ["digital", "Digital", 0.15, (e) => (e.role === "title" ? { in: "glitch", dur: 1 } : { in: "lightspeed", dir: "right", dur: 0.7 })],
+    ["fantasma", "Fantasma", 0.25, () => ({ in: "ghost", dur: 1.2 })],
+    ["queda", "Cair do céu", 0.16, () => ({ in: "fall", dur: 1.1 })],
+    ["revista", "Revista", 0.2, (e) => (e.role === "title" ? { in: "unfold", dur: 0.9 } : { in: "peek", dur: 0.8 })],
+    ["explosao", "Explosão", 0.12, (e) => (e.role === "title" ? { in: "boom", dur: 0.9 } : { in: "pop", dur: 0.6 })],
+    ["calmo", "Calmo e flutuante", 0.3, (e) => ({ in: "float", dur: 1.4, loop: e.type === "text" ? "" : "breathe" })]
   ];
   const animTargets = (s) => { const els = s.els.filter((e) => e.role !== "deco"), t = els.filter((e) => e.role === "title"); return t.concat(els.filter((e) => e.role !== "title")); };
   function applyAnims(s, fn, gap) {
@@ -641,7 +838,7 @@
       if (t < P.t0 && j > 0) {
         const Q = plan[j - 1]; body(actx, Q, Q.hold + Q.exit + 1); body(bctx, P, 0);
         const f = transFrame(P.name, 1 - (P.t0 - t) / P.trans, 1); ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
-        if (P.name === "reveal") { drawSlot(ctx, B, f.N); drawSlot(ctx, A, f.O); } else { drawSlot(ctx, A, f.O); drawSlot(ctx, B, f.N); }
+        if (OLD_ON_TOP.includes(P.name)) { drawSlot(ctx, B, f.N); drawSlot(ctx, A, f.O); } else { drawSlot(ctx, A, f.O); drawSlot(ctx, B, f.N); }
       } else body(ctx, P, Math.max(0, t - P.t0));
     };
     return new Promise((resolve, reject) => {
@@ -691,6 +888,7 @@
           sl.addText(e.text, Object.assign({}, box, { fontFace: PFONT[e.font] || e.font, fontSize: Math.max(6, +(e.size * PT).toFixed(1)), color: hx(e.color), bold: e.bold, italic: e.italic, underline: e.underline ? { style: "sng" } : undefined, align: e.align, valign: "top", margin: Math.round(e.pad * PT), lineSpacingMultiple: e.lh, charSpacing: e.ls ? +(e.ls * PT).toFixed(1) : undefined, fill: e.fill ? { color: hx(e.fill), transparency: tr } : undefined, transparency: tr || undefined, shape: e.fill && e.radius ? SH.round : undefined, rectRadius: e.fill && e.radius ? e.radius * I : undefined, shadow, hyperlink: link }));
         } else if (e.type === "shape") {
           if (e.shape === "line") sl.addShape(S.line || "line", { x: box.x, y: (e.y + e.h / 2) * I, w: box.w, h: 0, rotate: box.rotate, line: { color: hx(e.stroke || e.fill || "#1F2A26"), width: +((e.sw || 6) * PT).toFixed(1), transparency: tr } });
+          else if (!SH[e.shape] && e.shape !== "rect") { const c = await elCanvas(e, clamp(1400 / Math.max(e.w, e.h), 1, 2.5)); sl.addImage(Object.assign({}, box, { data: c.toDataURL("image/png").replace(/^data:/, ""), transparency: tr || undefined, altText: (SHAPES.find((x) => x[0] === e.shape) || ["", "Forma"])[1] })); }
           else sl.addShape(SH[e.shape] || SH.rect, Object.assign({}, box, { fill: e.fill ? { color: hx(e.fill), transparency: tr } : { color: "FFFFFF", transparency: 100 }, line: e.stroke && e.sw ? { color: hx(e.stroke), width: +(e.sw * PT).toFixed(1), transparency: tr } : { color: "FFFFFF", transparency: 100, width: 0 }, rectRadius: e.shape === "round" ? (e.radius || Math.min(e.w, e.h) * 0.2) * I : e.shape === "rect" && e.radius ? e.radius * I : undefined, shadow, hyperlink: link }));
           if (e.shape === "rect" && e.radius) { /* retângulo com cantos arredondados sai como roundRect */ }
         } else if (e.type === "sticker") {
@@ -1228,7 +1426,7 @@
     pendingPreset = Object.assign({}, preset || {});
     if (location.hash === "#slides") AV.route(); else AV.go("slides");
   };
-  AV.slides = { build, extract, cleanDeck, toPPTX, toPDF, toPNG, toWebM, slideCanvas, renderSlide, LAYOUTS, SHAPES, ANIM_IN, PAGE_PRESETS, TRANSITIONS, magic, applyPreset, schedule, store: DeckStore, fromTemplate, present: (d, i) => present(cleanDeck(d), i), mini };
+  AV.slides = { build, extract, cleanDeck, toPPTX, toPDF, toPNG, toWebM, slideCanvas, renderSlide, LAYOUTS, SHAPES, ANIM_IN, PAGE_PRESETS, TRANSITIONS, magic, applyPreset, schedule, store: DeckStore, fromTemplate, present: (d, i) => present(cleanDeck(d), i), mini, ANIM_OUT, ANIM_LOOP, fx: { inState, outState, loopState, transFrame, shapePath } };
 
   /* ================= página #slides ================= */
   AV.views.slides = {
@@ -2201,8 +2399,16 @@
           h("button", { class: "btn sm icon ghost", "aria-label": "Animar antes", disabled: i === 0, onclick: () => moveOrder(i, i - 1) }, AV.icon("up")),
           h("button", { class: "btn sm icon ghost", "aria-label": "Animar depois", disabled: i === sch.ids.length - 1, onclick: () => moveOrder(i, i + 1) }, AV.icon("down")));
       })) : h("p", { class: "small muted" }, "Nenhum elemento animado neste slide."), sch.count > 1 ? h("p", { class: "small muted" }, "Ao apresentar, cada clique (ou seta) mostra o próximo passo antes de trocar de slide.") : null));
-      const tsel = h("select", { class: "in", id: "sl-an-trans", onchange: () => { s.transition = tsel.value; commit(); syncSlideFields(); } }, TRANSITIONS.map(([v, l]) => h("option", { value: v, selected: s.transition === v }, l)));
-      panelBody.append(sec("Transição para este slide", h("div", { class: "form sl-aform" }, h("label", { class: "f" }, "Efeito", tsel),
+      const tsel = h("select", { class: "in", id: "sl-an-trans", onchange: () => { s.transition = tsel.value; commit(); syncSlideFields(); drawPanel(); } }, TRANSITIONS.map(([v, l]) => h("option", { value: v, selected: s.transition === v }, l)));
+      const transCard = ([id, label]) => {
+        const A = h("div", { class: "sl-tA" }), B = h("div", { class: "sl-tB" }), stage = h("div", { class: "sl-tstage" }, A, B), on = (s.transition || "none") === id;
+        const b = h("button", { class: "sl-acard sl-tcard" + (on ? " on" : ""), "aria-pressed": String(on), "aria-label": "Transição: " + label, onclick: () => { s.transition = id; commit(); syncSlideFields(); drawPanel(); } }, stage, h("span", null, label));
+        let busy = false;
+        const run = () => { if (busy || id === "none") return; busy = true; applySlot(A, transFrame("none", 0, 1).O, 1); applySlot(B, { x: 0, y: 0, s: 1, ry: 0, r: 0, a: 1, clip: 0, shape: null, blur: 0, hide: true }, 1); stage.appendChild(B); setTimeout(() => runTransition(A, B, id, 0.9, 1, () => setTimeout(() => { busy = false; stage.appendChild(B); applySlot(B, transFrame("none", 1, 1).N, 1); }, 300)), 60); };
+        b.addEventListener("pointerenter", run); b.addEventListener("focus", run);
+        return b;
+      };
+      panelBody.append(sec("Transição para este slide", h("p", { class: "small muted" }, TRANSITIONS.length - 1 + " efeitos. Passe o mouse para ver."), h("div", { class: "sl-agrid sl-tgal" }, TRANSITIONS.map(transCard)), h("div", { class: "form sl-aform" }, h("label", { class: "f" }, "Efeito", tsel),
         h("label", { class: "f" }, "Duração (s)", h("input", { class: "in", type: "number", min: 0.2, max: 3, step: 0.1, value: s.tdur || 0.7, onchange: (ev) => { s.tdur = clamp(+ev.target.value || 0.7, 0.2, 3); commit(); syncSlideFields(); } }))),
         h("button", { class: "btn sm", onclick: () => { deck.slides.forEach((x) => { x.transition = s.transition; x.tdur = s.tdur; }); commit(); AV.toast("Transição aplicada a todos os slides."); } }, "Aplicar a todos os slides")));
     }
