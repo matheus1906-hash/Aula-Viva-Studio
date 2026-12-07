@@ -210,6 +210,106 @@ create or replace function public.limpar_sessoes() returns void language sql sec
   delete from public.sessoes_verificadas where expira_em < now();
 $$;
 
+-- ---------------------------------------------------------------- projetos compartilhados por link
+-- O professor publica uma cópia do material e manda só o link (#ver/<token>).
+--   * "link": privado, só abre quem tiver o link (token aleatório de 64 caracteres, impossível de adivinhar);
+--   * "publico": abre pelo link e também aparece na galeria de projetos públicos.
+-- RLS ligado e forçado: na tabela, cada professor só mexe nos próprios compartilhamentos.
+-- Quem recebe o link lê pelas funções ver_compartilhamento/projetos_publicos (sem acesso direto à tabela).
+create table if not exists public.compartilhamentos (
+  id            uuid primary key default gen_random_uuid(),
+  token         text not null unique default replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', ''),
+  dono          uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  origem        text not null check (char_length(origem) between 1 and 80),
+  tipo          text not null check (tipo in ('doc', 'deck')),
+  titulo        text not null check (char_length(titulo) between 1 and 200),
+  autor         text check (char_length(autor) <= 120),
+  disciplina    text check (char_length(disciplina) <= 120),
+  visibilidade  text not null default 'link' check (visibilidade in ('link', 'publico')),
+  permitir_copia boolean not null default true,
+  conteudo      jsonb not null check (octet_length(conteudo::text) <= 6000000),
+  visualizacoes integer not null default 0,
+  ativo         boolean not null default true,
+  criado_em     timestamptz not null default now(),
+  atualizado_em timestamptz not null default now()
+);
+create index if not exists compartilhamentos_dono on public.compartilhamentos (dono, atualizado_em desc);
+create index if not exists compartilhamentos_publicos on public.compartilhamentos (atualizado_em desc) where visibilidade = 'publico' and ativo;
+create unique index if not exists compartilhamentos_origem on public.compartilhamentos (dono, origem);
+alter table public.compartilhamentos enable row level security;
+alter table public.compartilhamentos force row level security;
+
+-- o token, o dono, as visualizações e a data de criação não podem ser trocados pelo navegador
+create or replace function public.compartilhamentos_antes_salvar() returns trigger
+language plpgsql set search_path = public as $$
+begin
+  if tg_op = 'INSERT' then
+    new.dono := auth.uid(); new.visualizacoes := 0; new.criado_em := now();
+    new.token := replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', '');
+    if (select count(*) from public.compartilhamentos c where c.dono = new.dono) >= 1000 then
+      raise exception 'Limite de 1000 projetos compartilhados atingido.' using errcode = 'check_violation';
+    end if;
+  elsif coalesce(current_setting('aulaviva.contar_visita', true), '') = '1' then
+    /* só a função ver_compartilhamento conta a visita: nada além do contador muda */
+    new := old; new.visualizacoes := old.visualizacoes + 1; return new;
+  else
+    new.dono := old.dono; new.token := old.token; new.visualizacoes := old.visualizacoes; new.criado_em := old.criado_em; new.id := old.id;
+  end if;
+  new.atualizado_em := now();
+  return new;
+end $$;
+drop trigger if exists compartilhamentos_antes_salvar on public.compartilhamentos;
+create trigger compartilhamentos_antes_salvar before insert or update on public.compartilhamentos
+  for each row execute function public.compartilhamentos_antes_salvar();
+
+drop policy if exists compartilhamentos_dono_ler on public.compartilhamentos;
+drop policy if exists compartilhamentos_dono_criar on public.compartilhamentos;
+drop policy if exists compartilhamentos_dono_alterar on public.compartilhamentos;
+drop policy if exists compartilhamentos_dono_apagar on public.compartilhamentos;
+create policy compartilhamentos_dono_ler on public.compartilhamentos for select to authenticated
+  using (dono = auth.uid() and public.sessao_verificada());
+create policy compartilhamentos_dono_criar on public.compartilhamentos for insert to authenticated
+  with check (dono = auth.uid() and public.sessao_verificada());
+create policy compartilhamentos_dono_alterar on public.compartilhamentos for update to authenticated
+  using (dono = auth.uid() and public.sessao_verificada()) with check (dono = auth.uid());
+create policy compartilhamentos_dono_apagar on public.compartilhamentos for delete to authenticated
+  using (dono = auth.uid() and public.sessao_verificada());
+-- as funções de leitura abaixo rodam como o dono das tabelas: ele precisa de uma política própria (RLS forçado)
+do $$ declare dono text := current_user; begin
+  execute 'drop policy if exists compartilhamentos_funcoes_internas on public.compartilhamentos';
+  execute format('create policy compartilhamentos_funcoes_internas on public.compartilhamentos for all to %I using (true) with check (true)', dono);
+end $$;
+grant select, insert, update, delete on public.compartilhamentos to authenticated;
+grant select, insert, update, delete on public.compartilhamentos to service_role;
+
+-- abre um projeto pelo link (qualquer pessoa, com ou sem conta) e conta a visualização
+create or replace function public.ver_compartilhamento(p_token text)
+returns table (titulo text, tipo text, autor text, disciplina text, visibilidade text, permitir_copia boolean, conteudo jsonb, visualizacoes integer, atualizado_em timestamptz)
+language plpgsql volatile security definer set search_path = public as $$
+begin
+  if p_token is null or p_token !~ '^[0-9a-f]{64}$' then return; end if;
+  perform set_config('aulaviva.contar_visita', '1', true);
+  return query
+    update public.compartilhamentos c set visualizacoes = c.visualizacoes + 1
+    where c.token = p_token and c.ativo
+    returning c.titulo, c.tipo, c.autor, c.disciplina, c.visibilidade, c.permitir_copia, c.conteudo, c.visualizacoes, c.atualizado_em;
+  perform set_config('aulaviva.contar_visita', '', true);
+end $$;
+-- galeria: só os projetos que o professor marcou como públicos (sem o conteúdo; ele abre pelo link)
+create or replace function public.projetos_publicos(p_busca text default '', p_limite integer default 60)
+returns table (token text, titulo text, tipo text, autor text, disciplina text, visualizacoes integer, atualizado_em timestamptz)
+language sql stable security definer set search_path = public as $$
+  select c.token, c.titulo, c.tipo, c.autor, c.disciplina, c.visualizacoes, c.atualizado_em
+  from public.compartilhamentos c
+  where c.visibilidade = 'publico' and c.ativo
+    and (coalesce(p_busca, '') = '' or (c.titulo || ' ' || coalesce(c.disciplina, '') || ' ' || coalesce(c.autor, '')) ilike '%' || left(p_busca, 80) || '%')
+  order by c.atualizado_em desc
+  limit greatest(1, least(coalesce(p_limite, 60), 120));
+$$;
+revoke all on function public.ver_compartilhamento(text) from public;
+revoke all on function public.projetos_publicos(text, integer) from public;
+grant execute on function public.ver_compartilhamento(text), public.projetos_publicos(text, integer) to anon, authenticated, service_role;
+
 -- ---------------------------------------------------------------- trava do RLS
 -- Toda tabela do esquema public precisa de RLS ligado e forçado:
 --   * tabela nova já nasce com RLS ligado e forçado;

@@ -1228,7 +1228,7 @@
     pendingPreset = Object.assign({}, preset || {});
     if (location.hash === "#slides") AV.route(); else AV.go("slides");
   };
-  AV.slides = { build, extract, cleanDeck, toPPTX, toPDF, toPNG, toWebM, slideCanvas, renderSlide, LAYOUTS, SHAPES, ANIM_IN, PAGE_PRESETS, TRANSITIONS, magic, applyPreset, schedule, store: DeckStore, fromTemplate, present: (d, i) => present(cleanDeck(d), i) };
+  AV.slides = { build, extract, cleanDeck, toPPTX, toPDF, toPNG, toWebM, slideCanvas, renderSlide, LAYOUTS, SHAPES, ANIM_IN, PAGE_PRESETS, TRANSITIONS, magic, applyPreset, schedule, store: DeckStore, fromTemplate, present: (d, i) => present(cleanDeck(d), i), mini };
 
   /* ================= página #slides ================= */
   AV.views.slides = {

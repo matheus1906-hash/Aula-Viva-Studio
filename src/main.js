@@ -18,7 +18,7 @@
         Object.keys(AV.KINDS).filter((k) => ["apostila", "lista", "prova", "roteiro", "branco"].includes(k)).map((k) => h("button", { onclick: () => { d.close(); AV.createAndOpen(k); } }, AV.appIcon({ apostila: "book", lista: "list", prova: "exam", roteiro: "route", branco: "blank" }[k], { apostila: "blue", lista: "orange", prova: "slate", roteiro: "green", branco: "gray" }[k]), h("b", null, AV.KINDS[k][0]), h("span", null, "Começar no editor")))));
     });
     document.getElementById("bn-more").addEventListener("click", () => {
-      const items = [["slides", "slides", "violet", "Slides e apresentações"], ["animacao", "film", "rose", "Vídeos animados"], ["acervo", "shelf", "amber", "Livros e e-books"], ["modelos", "folder", "amber", "Modelos prontos"], ["biblioteca", "shelf", "orange", "Biblioteca de conteúdos"], ["atividades", "puzzle", "rose", "Atividades prontas"], ["estudio", "studio", "teal", "Estúdio de fontes"], ["ferramentas", "route", "green", "QR code e links"], ["config", "cap", "slate", "Configurações e IAs"]];
+      const items = [["slides", "slides", "violet", "Slides e apresentações"], ["animacao", "film", "rose", "Vídeos animados"], ["acervo", "shelf", "amber", "Livros e e-books"], ["comunidade", "share", "sky", "Projetos públicos"], ["modelos", "folder", "amber", "Modelos prontos"], ["biblioteca", "shelf", "orange", "Biblioteca de conteúdos"], ["atividades", "puzzle", "rose", "Atividades prontas"], ["estudio", "studio", "teal", "Estúdio de fontes"], ["ferramentas", "route", "green", "QR code e links"], ["config", "cap", "slate", "Configurações e IAs"]];
       const d = AV.dialog("Mais", h("div", { class: "menu" },
         h("button", { onclick: () => { d.close(); AV.toggleTheme(); } }, AV.appIcon("blank", "indigo"), h("b", null, AV.isDark() ? "Tema claro (caderno)" : "Tema escuro (lousa)"), h("span", null, "Trocar a aparência")),
         h("div", { class: "lang-sel", "data-notr": "" }, Object.keys(AV.LANGS).map((k) => h("button", { type: "button", "aria-pressed": k === AV.lang() ? "true" : "false", onclick: () => { d.close(); AV.setLang(k); syncLang(); } }, AV.LANGS[k][2] + " " + AV.LANGS[k][0]))),
@@ -34,7 +34,7 @@
     const openCmd = () => {
       const acts = [
         ["Criar com IA", "wand", "pink", () => AV.aiCreateDialog()], ["Chat livre", "chat", "sky", () => AV.go("chat")], ["Vídeo animado", "film", "orange", () => AV.go("animacao")], ["Apresentação de slides", "slides", "violet", () => AV.go("slides")],
-        ["Livros e e-books", "shelf", "amber", () => AV.go("acervo")], ["Atividades prontas", "puzzle", "rose", () => AV.go("atividades")], ["Modelos prontos", "folder", "amber", () => AV.go("modelos")],
+        ["Livros e e-books", "shelf", "amber", () => AV.go("acervo")], ["Projetos públicos", "share", "sky", () => AV.go("comunidade")], ["Atividades prontas", "puzzle", "rose", () => AV.go("atividades")], ["Modelos prontos", "folder", "amber", () => AV.go("modelos")],
         ["Plano de aula", "calendar", "violet", () => AV.aiCreateDialog({ kind: "plano" })], ["Avaliação / Prova", "exam", "slate", () => AV.createAndOpen("prova")], ["Nova apostila", "book", "blue", () => AV.createAndOpen("apostila")],
         ["Lista de exercícios", "list", "orange", () => AV.createAndOpen("lista")], ["Projeto educacional", "rocket", "cyan", () => AV.aiCreateDialog({ kind: "projeto" })], ["Estúdio de fontes", "studio", "teal", () => AV.go("estudio")],
         ["Biblioteca de conteúdos", "shelf", "orange", () => AV.go("biblioteca")], ["QR code e links", "route", "green", () => AV.go("ferramentas")], ["Meus materiais", "folder", "amber", () => AV.go("materiais")],
@@ -73,6 +73,7 @@
     setTimeout(openFromLink, 300);
     const ready = AV.Store.init();   /* a parte local carrega antes da primeira tela */
     AV.route();
+    ready.then(() => { if (AV.Share) AV.Share.resume(); });
     ready.then(() => {
       const f = document.getElementById("side-foot");
       if (f && AV.Store.remote) f.lastChild.textContent = "Materiais salvos na sua conta, só você vê.";

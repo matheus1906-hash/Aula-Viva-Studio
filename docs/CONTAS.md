@@ -140,3 +140,16 @@ o próprio banco vai recusar. Para mudar quem pode ver o quê, ajuste as políti
 - CPF validado e único; o CPF não pode ser alterado depois do cadastro.
 - Cada professor só vê os próprios dados. A chave `service_role` fica só no Vercel.
 - Os materiais continuam criptografados no aparelho (AES-256-GCM), com a mesma senha da conta.
+
+## Projetos compartilhados por link
+
+O professor manda só o link do material ou da apresentação (`#ver/<token>`), sem baixar arquivo.
+
+- **Privado**: só abre quem tiver o link (token aleatório de 64 caracteres).
+- **Público**: abre pelo link e também aparece em **Projetos públicos**.
+- O dono pode atualizar com a versão atual, desativar ou excluir o link a qualquer momento.
+- Quem recebe abre sem conta e pode criar uma conta para fazer uma cópia (se o autor permitir).
+
+Banco: tabela `public.compartilhamentos` (RLS ligado e forçado; cada professor só mexe nos próprios) e as funções
+`ver_compartilhamento(token)` e `projetos_publicos(busca, limite)`. Para ativar, rode o `supabase/schema.sql`
+inteiro de novo no SQL Editor (ele é idempotente e não apaga dados).

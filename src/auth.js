@@ -17,9 +17,12 @@
       if (!AV.Vault) return;
       if (top !== self) { document.body.textContent = "O AulaViva Studio não pode ser aberto dentro de outra página por segurança."; throw new Error("framed"); }
       const institutional = AV.Conta ? await AV.Conta.loadConfig() : false;
+      const sharedLink = /^#ver\/[0-9a-f]{64}$/i.test(location.hash);
       if (institutional) {
+        const back = (await AV.Conta.restore()) && AV.Vault.exists() && (await AV.Vault.resume());
+        if (back) { startIdle(); return; }
+        if (sharedLink) { AV.Vault.guestMode(); return; } /* quem recebe o link abre o projeto sem precisar de conta */
         /* conta institucional: sessão confirmada no servidor + cofre local da mesma conta */
-        if ((await AV.Conta.restore()) && AV.Vault.exists() && (await AV.Vault.resume())) { startIdle(); return; }
         await new Promise((resolve) => screen(resolve, true));
         startIdle(); return;
       }

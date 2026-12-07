@@ -541,6 +541,9 @@
 
   AV.Conta = {
     loadConfig, restore, mount, panel, enroll2fa,
+    request: (path, o) => sb(path, o || {}),
+    anon: (path, o) => sb(path, Object.assign({}, o || {}, { token: config && config.anon })),
+    userName: () => (session && session.user && session.user.user_metadata && session.user.user_metadata.nome) || "",
     token: () => (session ? session.access_token : ""),
     active: () => !!session,
     report: (tipo, detalhe) => { if (session) conta("evento", { tipo, detalhe }).catch(() => {}); },

@@ -48,6 +48,7 @@
         h("button", { class: "btn sm", onclick: moreMenu }, AV.icon("more"), "Mais"),
         h("button", { class: "btn sm icon", "aria-label": "Configurações do documento", title: "Configurações do documento", onclick: settings }, AV.icon("gear")),
         h("button", { class: "btn sm wa icon", "aria-label": "WhatsApp", title: "WhatsApp", onclick: () => AV.whatsSheet(doc) }, AV.icon("chat")),
+        h("button", { class: "btn sm ed-share", title: "Mandar só o link do projeto (público ou privado)", onclick: () => AV.Share.shareDoc(doc) }, AV.icon("link"), h("span", { class: "sl-hide-sm" }, "Compartilhar")),
         h("button", { class: "btn sm pri", onclick: () => AV.exportDialog(doc) }, AV.icon("download"), "Exportar"));
       const list = h("div", { class: "blocks" });
       const pv = h("div", { "aria-label": "Prévia do material" });

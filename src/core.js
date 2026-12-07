@@ -418,6 +418,7 @@
     const body = h("div", { style: { display: "grid", gap: "14px" } },
       h("p", { class: "muted" }, "O WhatsApp abre em uma nova aba com a mensagem pronta. Para enviar o arquivo (PDF, Word...), exporte primeiro e anexe na conversa."),
       h("label", { class: "f" }, "Enviar para (deixe vazio para escolher o contato)", phone),
+      doc && AV.Share ? h("button", { class: "btn pri", onclick: () => { d.close(); AV.Share.shareDoc(doc); } }, AV.icon("link"), "Mandar o link do projeto (sem baixar arquivo)") : null,
       doc ? h("div", { class: "menu" },
         h("button", { onclick: () => go("aluno") }, AV.icon("send"), h("b", null, "Enviar o material (versão do aluno)"), h("span", null, "Texto do material, sem respostas")),
         h("button", { onclick: () => go("professor") }, AV.icon("check"), h("b", null, "Enviar com gabarito"), h("span", null, "Para colegas ou coordenação")),
@@ -439,7 +440,7 @@
   AV.views = {};
   AV.go = function (name) { if (location.hash !== "#" + name) location.hash = name; else AV.route(); };
   AV.route = function () {
-    const name = (location.hash || "#inicio").slice(1);
+    const full = (location.hash || "#inicio").slice(1), cut = full.indexOf("/"), name = cut > 0 ? full.slice(0, cut) : full, arg = cut > 0 ? full.slice(cut + 1) : "";
     const v = Object.prototype.hasOwnProperty.call(AV.views, name) ? name : "inicio";
     AV.closeDialogs();
     const main = document.getElementById("main");
@@ -449,7 +450,7 @@
     document.querySelectorAll('[data-nav="' + (AV.views[v].nav || v) + '"]').forEach((a) => a.setAttribute("aria-current", "page"));
     document.title = AV.views[v].title ? (AV.t ? AV.t(AV.views[v].title) : AV.views[v].title) + " · AulaViva Studio" : "AulaViva Studio";
     let r;
-    try { r = AV.views[v].render(main); }
+    try { r = AV.views[v].render(main, arg); }
     catch (e) { console.error(e); main.textContent = ""; main.appendChild(h("div", { class: "wrap" }, h("div", { class: "empty" }, "Não foi possível abrir esta tela. ", h("a", { href: "#inicio" }, "Voltar ao início")))); }
     if (typeof r === "function") AV._cleanup = r;
     main.focus({ preventScroll: true }); window.scrollTo(0, 0);
