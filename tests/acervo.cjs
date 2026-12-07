@@ -16,6 +16,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); 
   ok(await p.locator(".list .book >> text=Ler na plataforma").first().isVisible(), "e-book do acervo abre no leitor da plataforma");
   await p.fill("#ac-q", "Pedagogia do Oprimido"); await p.evaluate(() => document.querySelector("#ac-q").dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }))); await p.waitForTimeout(500);
   const first = p.locator(".list .book").first();
+  ok(/Pedagogia do Oprimido/i.test(await first.locator("h3").textContent()), "busca pelo título traz a obra em primeiro");
   ok(await first.locator("text=Ficha de estudo").isVisible(), "obra protegida mostra a ficha de estudo");
   ok((await first.locator("a[target=_blank]").count()) === 0, "nenhum botão manda para outro site");
   await p.route("**/*", (r) => r.continue());

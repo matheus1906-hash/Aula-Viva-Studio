@@ -209,10 +209,12 @@
     ["inclusao", "inclusiva", "deficiencia", "especial", "tea", "autismo", "inclusion"], ["avaliacao", "assessment", "evaluacion"], ["curriculo", "bncc", "base nacional", "curriculum"], ["tecnologia", "digital", "tecnologias"],
     ["ingles", "english", "lingua inglesa"], ["espanhol", "spanish", "espanol"], ["migracao", "migrante", "migration"], ["didatica", "metodologia", "metodo", "pratica"], ["aprendizagem significativa", "ausubel", "moreira"]];
   function expand(q) { let toks = norm(q).split(/[^a-z0-9]+/).filter((t) => t.length > 2); const add = []; SYN.forEach((g) => { if (g.some((w) => toks.includes(w) || norm(q).includes(w))) add.push(...g); }); return [...new Set(toks.concat(add))]; }
-  function score(o, toks) {
+  function score(o, toks, q) {
     if (!toks.length) return 1;
     const T = norm(o.title), Au = norm((o.authors || []).join(" ")), K = norm((o.keywords || []).join(" ") + " " + (o.area || []).join(" ")), S = norm(o.summary);
-    let sc = 0; toks.forEach((t) => { if (T.includes(t)) sc += 3; if (Au.includes(t)) sc += 2.5; if (K.includes(t)) sc += 2; if (S.includes(t)) sc += 1; }); return sc;
+    let sc = 0;
+    /* frase digitada no título ou no autor vem primeiro; depois todas as palavras digitadas no título */
+    if (q) { const nq = norm(q).trim(), own = nq.split(/[^a-z0-9]+/).filter((t) => t.length > 2); if (nq.length > 3 && T.includes(nq)) sc += 60; if (nq.length > 3 && Au.includes(nq)) sc += 40; if (own.length && own.every((t) => T.includes(t))) sc += 25; if (own.length && own.every((t) => (T + " " + Au).includes(t))) sc += 10; } toks.forEach((t) => { if (T.includes(t)) sc += 3; if (Au.includes(t)) sc += 2.5; if (K.includes(t)) sc += 2; if (S.includes(t)) sc += 1; }); return sc;
   }
   AV.abnt = function (o) {
     const au = (o.authors || []).slice(0, 3).join("; ") + ((o.authors || []).length > 3 ? " et al" : "");
@@ -388,7 +390,7 @@
       function run(silent) {
         if (!acervo) return; q = input.value.trim();
         const toks = expand(q);
-        const l = (acervo.obras || []).map((o) => [o, score(o, toks)]).filter(([o, s]) => s > 0 && (!type || o.type === type) && (!area || (o.area || []).includes(area)) && (!open || o.open)).sort((a, b) => b[1] - a[1] || (b[0].year || 0) - (a[0].year || 0));
+        const l = (acervo.obras || []).map((o) => [o, score(o, toks, q)]).filter(([o, s]) => s > 0 && (!type || o.type === type) && (!area || (o.area || []).includes(area)) && (!open || o.open)).sort((a, b) => b[1] - a[1] || (b[0].year || 0) - (a[0].year || 0));
         results.textContent = "";
         results.appendChild(h("div", { class: "head" }, h("h2", null, q ? l.length + " " + AV.t("resultados no acervo") : AV.t("Destaques do acervo")), h("span", { class: "muted small" }, (acervo.obras || []).length + " " + AV.t("obras catalogadas"))));
         const frag = document.createDocumentFragment(); l.slice(0, q ? 40 : 12).forEach(([o]) => frag.appendChild(item(o))); results.appendChild(frag);
