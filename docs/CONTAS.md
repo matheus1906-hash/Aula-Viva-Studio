@@ -153,3 +153,16 @@ O professor manda só o link do material ou da apresentação (`#ver/<token>`), 
 Banco: tabela `public.compartilhamentos` (RLS ligado e forçado; cada professor só mexe nos próprios) e as funções
 `ver_compartilhamento(token)` e `projetos_publicos(busca, limite)`. Para ativar, rode o `supabase/schema.sql`
 inteiro de novo no SQL Editor (ele é idempotente e não apaga dados).
+
+## Materiais salvos na conta (sincronização entre aparelhos)
+
+Tudo o que o professor cria (materiais, slides, vídeos, fontes, conversas, agenda e perfil) fica guardado
+na tabela `public.dados_usuario`, com RLS forçado: só a própria pessoa, com a sessão confirmada pelo código
+do e-mail, lê e grava as suas linhas. Ao entrar em outro aparelho ou navegador, tudo aparece como estava.
+Não existe mais código de recuperação: se a senha for trocada em "Esqueci minha senha", a cópia local é
+refeita e os materiais voltam da conta. As chaves de IA de cada pessoa continuam só no aparelho.
+
+## Acesso vitalício
+
+Rode `supabase/liberar-acesso.sql` no SQL Editor trocando o e-mail. Quem já tem conta recebe o acesso na
+hora; quem ainda vai se cadastrar com esse e-mail já entra com o acesso vitalício.

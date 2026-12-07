@@ -59,9 +59,10 @@ async function isVerified(auth) {
 
 /** teste gratuito (14 dias) ou assinatura válida? */
 async function accessActive(userId) {
-  const r = await call("/rest/v1/perfis?select=teste_ate,assinatura_ate&id=eq." + encodeURIComponent(userId), { key: "service" });
+  const r = await call("/rest/v1/perfis?select=plano,teste_ate,assinatura_ate&id=eq." + encodeURIComponent(userId), { key: "service" });
   const p = r.ok && Array.isArray(r.data) ? r.data[0] : null;
   if (!p) return false;
+  if (p.plano === "vitalicio") return true;
   const until = Math.max(Date.parse(p.teste_ate) || 0, Date.parse(p.assinatura_ate) || 0);
   return Date.now() < until;
 }

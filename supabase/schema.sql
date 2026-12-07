@@ -48,6 +48,16 @@ create table if not exists public.perfis (
 alter table public.perfis add column if not exists plano text not null default 'teste' check (plano in ('teste', 'mensal', 'anual'));
 alter table public.perfis add column if not exists teste_ate timestamptz not null default now() + interval '14 days';
 alter table public.perfis add column if not exists assinatura_ate timestamptz;
+-- "vitalicio": acesso sem data para acabar (liberado pelo dono do projeto em acessos_liberados)
+alter table public.perfis drop constraint if exists perfis_plano_check;
+alter table public.perfis add constraint perfis_plano_check check (plano in ('teste', 'mensal', 'anual', 'vitalicio'));
+
+-- e-mails com acesso vitalício liberado pelo dono do projeto (só pelo SQL Editor; o site não lê nem grava)
+create table if not exists public.acessos_liberados (
+  email      text primary key check (email = lower(email) and email ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$'),
+  plano      text not null default 'vitalicio' check (plano in ('vitalicio')),
+  criado_em  timestamptz not null default now()
+);
 -- celular também não pode se repetir (uma conta por pessoa, um teste gratuito por pessoa)
 create unique index if not exists perfis_telefone_unico on public.perfis (telefone);
 
@@ -129,6 +139,10 @@ begin
   if tg_op = 'INSERT' then
     -- todo cadastro começa com 14 dias grátis, contados pelo relógio do servidor
     new.plano := 'teste'; new.teste_ate := now() + interval '14 days'; new.assinatura_ate := null; new.criado_em := now(); new.aceite_termos_em := now();
+    -- e-mail com acesso vitalício liberado pelo dono do projeto
+    if exists (select 1 from public.acessos_liberados a where a.email = lower(new.email)) then
+      new.plano := 'vitalicio'; new.assinatura_ate := '2999-12-31 23:59:59+00';
+    end if;
   else
     -- CPF, datas e plano não mudam pelo navegador (a assinatura é gravada só pelo servidor com a chave secreta)
     new.cpf := old.cpf; new.criado_em := old.criado_em; new.aceite_termos_em := old.aceite_termos_em;
@@ -147,6 +161,18 @@ drop trigger if exists perfis_antes_salvar on public.perfis;
 create trigger perfis_antes_salvar before insert or update on public.perfis
   for each row execute function public.perfis_antes_salvar();
 
+-- liberar um e-mail que já tem conta aplica o acesso vitalício na hora
+create or replace function public.acessos_liberados_aplicar() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  update public.perfis set plano = 'vitalicio', assinatura_ate = '2999-12-31 23:59:59+00' where lower(email) = new.email;
+  return new;
+end $$;
+revoke all on function public.acessos_liberados_aplicar() from public;
+drop trigger if exists acessos_liberados_aplicar on public.acessos_liberados;
+create trigger acessos_liberados_aplicar after insert on public.acessos_liberados
+  for each row execute function public.acessos_liberados_aplicar();
+
 -- ---------------------------------------------------------------- Row Level Security
 -- RLS SEMPRE LIGADO e FORÇADO: vale também para o dono das tabelas (só a chave service_role do
 -- servidor, que tem BYPASSRLS no Supabase, passa por cima, e só nas rotas do servidor).
@@ -156,6 +182,8 @@ alter table public.eventos_seguranca enable row level security;
 alter table public.perfis force row level security;
 alter table public.sessoes_verificadas force row level security;
 alter table public.eventos_seguranca force row level security;
+alter table public.acessos_liberados enable row level security;
+alter table public.acessos_liberados force row level security;
 
 -- as funções internas (security definer) rodam como o dono das tabelas: com o RLS forçado, elas precisam
 -- de uma política própria, só de leitura, restrita a esse papel (os professores nunca ganham esse papel)
@@ -167,6 +195,8 @@ begin
   -- o dono do projeto (painel do Supabase) pode liberar planos e corrigir cadastros; o site nunca usa esse papel
   execute 'drop policy if exists perfis_dono_atualiza on public.perfis';
   execute format('create policy perfis_dono_atualiza on public.perfis for update to %I using (true) with check (true)', dono);
+  execute 'drop policy if exists acessos_funcoes_internas on public.acessos_liberados';
+  execute format('create policy acessos_funcoes_internas on public.acessos_liberados for all to %I using (true) with check (true)', dono);
   execute 'drop policy if exists sessoes_funcoes_internas on public.sessoes_verificadas';
   execute format('create policy sessoes_funcoes_internas on public.sessoes_verificadas for all to %I using (true) with check (true)', dono);
 end $$;
@@ -196,6 +226,7 @@ create policy eventos_ler on public.eventos_seguranca for select to authenticate
   using (user_id = auth.uid() and public.sessao_verificada());
 
 revoke all on public.perfis, public.sessoes_verificadas, public.eventos_seguranca from anon;
+revoke all on public.acessos_liberados from anon, authenticated;
 grant select, insert, update on public.perfis to authenticated;
 grant select, delete on public.sessoes_verificadas to authenticated;
 grant select on public.eventos_seguranca to authenticated;
@@ -309,6 +340,59 @@ $$;
 revoke all on function public.ver_compartilhamento(text) from public;
 revoke all on function public.projetos_publicos(text, integer) from public;
 grant execute on function public.ver_compartilhamento(text), public.projetos_publicos(text, integer) to anon, authenticated, service_role;
+
+-- ---------------------------------------------------------------- materiais salvos na conta
+-- Tudo o que o professor cria (materiais, slides, vídeos, fontes, conversas, agenda, perfil) fica
+-- guardado na conta: ao entrar em outro aparelho ou navegador, tudo aparece como estava.
+-- Cada linha é uma "gaveta" (chave) do app; "apagado" marca o que foi excluído para os outros aparelhos.
+create table if not exists public.dados_usuario (
+  dono          uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  chave         text not null check (chave ~ '^[A-Za-z0-9:_.-]{1,120}$'),
+  valor         jsonb,
+  apagado       boolean not null default false,
+  atualizado_em timestamptz not null default now(),
+  primary key (dono, chave),
+  check (valor is null or pg_column_size(valor) <= 8 * 1024 * 1024)
+);
+create index if not exists dados_usuario_recentes on public.dados_usuario (dono, atualizado_em);
+alter table public.dados_usuario enable row level security;
+alter table public.dados_usuario force row level security;
+
+create or replace function public.dados_usuario_antes_salvar() returns trigger
+language plpgsql set search_path = public as $$
+begin
+  if tg_op = 'INSERT' then
+    new.dono := coalesce(auth.uid(), new.dono);
+    if (select count(*) from public.dados_usuario d where d.dono = new.dono) >= 20000 then
+      raise exception 'Limite de itens salvos na conta atingido.';
+    end if;
+  else
+    new.dono := old.dono; new.chave := old.chave;
+  end if;
+  if new.apagado then new.valor := null; end if;
+  new.atualizado_em := clock_timestamp();
+  return new;
+end $$;
+drop trigger if exists dados_usuario_antes_salvar on public.dados_usuario;
+create trigger dados_usuario_antes_salvar before insert or update on public.dados_usuario
+  for each row execute function public.dados_usuario_antes_salvar();
+
+drop policy if exists dados_ler on public.dados_usuario;
+drop policy if exists dados_criar on public.dados_usuario;
+drop policy if exists dados_alterar on public.dados_usuario;
+drop policy if exists dados_apagar on public.dados_usuario;
+create policy dados_ler on public.dados_usuario for select to authenticated
+  using (dono = auth.uid() and public.sessao_verificada());
+create policy dados_criar on public.dados_usuario for insert to authenticated
+  with check (dono = auth.uid() and public.sessao_verificada());
+create policy dados_alterar on public.dados_usuario for update to authenticated
+  using (dono = auth.uid() and public.sessao_verificada())
+  with check (dono = auth.uid() and public.sessao_verificada());
+create policy dados_apagar on public.dados_usuario for delete to authenticated
+  using (dono = auth.uid() and public.sessao_verificada());
+revoke all on public.dados_usuario from anon;
+grant select, insert, update, delete on public.dados_usuario to authenticated;
+grant select, insert, update, delete on public.dados_usuario to service_role;
 
 -- ---------------------------------------------------------------- trava do RLS
 -- Toda tabela do esquema public precisa de RLS ligado e forçado:

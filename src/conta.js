@@ -462,6 +462,7 @@
   async function accessInfo() {
     const [p] = await sb("/rest/v1/perfis?select=plano,teste_ate,assinatura_ate&id=eq." + session.user.id);
     if (!p) return null;
+    if (p.plano === "vitalicio") return { plano: "vitalicio", until: Infinity, days: Infinity, active: true };
     const until = Math.max(Date.parse(p.teste_ate) || 0, Date.parse(p.assinatura_ate) || 0);
     return { plano: p.plano, until, days: Math.max(0, Math.ceil((until - Date.now()) / 864e5)), active: Date.now() < until };
   }
@@ -520,8 +521,8 @@
         info.textContent = "";
         if (p) info.append(h("p", null, h("b", { "data-notr": "" }, p.nome), " · ", h("span", { "data-notr": "" }, p.email)), h("p", { class: "muted" }, h("span", { "data-notr": "" }, p.escola_nome + " (INEP " + p.escola_inep + ") · " + p.municipio + "/" + p.uf), " · CPF ***." + p.cpf.slice(3, 6) + ".***-" + p.cpf.slice(9)));
         const a = await accessInfo().catch(() => null);
-        if (a) info.append(h("p", null, h("span", { class: "chip " + (a.active ? "pri" : "acc") }, a.plano === "teste" ? AV.t("Teste gratuito") : AV.t(a.plano === "anual" ? "Plano anual" : "Plano mensal")), " ",
-          a.active ? AV.t("válido até") + " " + new Date(a.until).toLocaleDateString() + " (" + a.days + " " + AV.t(a.days === 1 ? "dia" : "dias") + ")" : h("a", { href: "planos.html", target: "_blank", rel: "noopener" }, AV.t("Teste encerrado: ver planos"))));
+        if (a) info.append(h("p", null, h("span", { class: "chip " + (a.active ? "pri" : "acc") }, a.plano === "vitalicio" ? AV.t("Acesso vitalício") : a.plano === "teste" ? AV.t("Teste gratuito") : AV.t(a.plano === "anual" ? "Plano anual" : "Plano mensal")), " ",
+          a.plano === "vitalicio" ? AV.t("sem data para acabar") : a.active ? AV.t("válido até") + " " + new Date(a.until).toLocaleDateString() + " (" + a.days + " " + AV.t(a.days === 1 ? "dia" : "dias") + ")" : h("a", { href: "planos.html", target: "_blank", rel: "noopener" }, AV.t("Teste encerrado: ver planos"))));
         const user = await sb("/auth/v1/user");
         const f = (user.factors || []).find((x) => x.factor_type === "totp" && x.status === "verified");
         twofa.textContent = "";
@@ -546,6 +547,7 @@
     userName: () => (session && session.user && session.user.user_metadata && session.user.user_metadata.nome) || "",
     token: () => (session ? session.access_token : ""),
     active: () => !!session,
+    userId: () => (session && session.user && session.user.id) || "",
     report: (tipo, detalhe) => { if (session) conta("evento", { tipo, detalhe }).catch(() => {}); },
     /* utilidades puras (também usadas nos testes) */
     cpfValido, emailValido, telefoneValido, maskCpf, maskPhone

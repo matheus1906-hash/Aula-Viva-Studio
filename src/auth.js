@@ -20,11 +20,11 @@
       const sharedLink = /^#ver\/[0-9a-f]{64}$/i.test(location.hash);
       if (institutional) {
         const back = (await AV.Conta.restore()) && AV.Vault.exists() && (await AV.Vault.resume());
-        if (back) { startIdle(); return; }
+        if (back) { await syncStart(); startIdle(); return; }
         if (sharedLink) { AV.Vault.guestMode(); return; } /* quem recebe o link abre o projeto sem precisar de conta */
         /* conta institucional: sessão confirmada no servidor + cofre local da mesma conta */
         await new Promise((resolve) => screen(resolve, true));
-        startIdle(); return;
+        await syncStart(); startIdle(); return;
       }
       if (AV.Vault.exists() && (await AV.Vault.resume())) { startIdle(); return; }
       await new Promise((resolve) => screen(resolve, false));
@@ -83,7 +83,7 @@
       tabs.remove(); form.remove(); altLinks.remove();
       const slot = h("div");
       card.insertBefore(slot, card.lastChild);
-      card.lastChild.lastChild.textContent = AV.t("Conta institucional protegida por senha, código enviado ao e-mail e verificação em 2 etapas. Seus materiais ficam criptografados neste aparelho.");
+      card.lastChild.lastChild.textContent = AV.t("Conta protegida por senha, código enviado ao e-mail e verificação em 2 etapas. Seus materiais ficam salvos na sua conta: entre em qualquer aparelho ou navegador e continue de onde parou.");
       AV.Conta.mount(slot, async ({ password, user }) => {
         try { await openVault(password, user); await AV.Vault.remember(30).catch(() => {}); finish(); }
         catch (e) { AV.toast(AV.t("Não foi possível abrir os materiais deste aparelho.")); }
@@ -171,43 +171,20 @@
     function finish() { clearInterval(timer); root.remove(); document.documentElement.classList.remove("auth-on"); done(); }
   }
 
-  /* cofre local dos materiais na conta institucional: mesma senha, vinculado ao id da conta */
+  /* cópia local dos materiais na conta institucional: mesma senha, vinculada ao id da conta.
+     Os materiais ficam guardados na conta (AV.Nuvem); se a senha mudou ou o aparelho é novo,
+     a cópia local é refeita e tudo volta da conta, sem código de recuperação. */
   async function openVault(password, user) {
     if (AV.Vault.exists() && AV.Vault.owner() && AV.Vault.owner() !== user.id) await AV.Vault.reset(); // materiais de outra pessoa neste aparelho
     if (AV.Vault.exists()) {
-      try { await AV.Vault.unlock(password); return; } catch (e) { return askVaultRecovery(password, user); }
+      try { await AV.Vault.unlock(password); return; }
+      catch (e) { await AV.Vault.reset(); try { localStorage.removeItem("av:lockout"); } catch (x) {} }
     }
-    const code = await AV.Vault.create(password, (user.user_metadata && user.user_metadata.nome) || "", user.id);
-    showDeviceCode(code);
+    await AV.Vault.create(password, (user.user_metadata && user.user_metadata.nome) || "", user.id);
   }
-  /* a senha da conta mudou (recuperação por e-mail): traz os materiais com a senha antiga ou o código do aparelho */
-  function askVaultRecovery(password, user) {
-    return new Promise((resolve) => {
-      const old = h("input", { class: "in", type: "password", autocomplete: "off", placeholder: AV.t("Senha anterior ou código de recuperação do aparelho") });
-      const st = h("p", { class: "small", role: "alert" });
-      const d = AV.dialog(AV.t("Trazer seus materiais deste aparelho"), h("div", { style: { display: "grid", gap: "10px" } },
-        h("p", { class: "small muted" }, AV.t("Os materiais salvos aqui estão protegidos com a sua senha anterior. Digite a senha anterior ou o código de recuperação do aparelho para trazê-los.")),
-        old, st,
-        h("div", { class: "row" },
-          h("button", { class: "btn pri", onclick: async () => {
-            const v = old.value.trim();
-            try {
-              if (/^([A-Z2-9]{4}-){5}[A-Z2-9]{4}$/i.test(v)) await AV.Vault.recover(v, password);
-              else { await AV.Vault.unlock(v); await AV.Vault.changePassword(v, password); }
-              d.close(); resolve();
-            } catch (e) { st.textContent = AV.t("Não confere. Tente de novo."); }
-          } }, AV.t("Trazer materiais")),
-          h("button", { class: "btn ghost danger", onclick: async () => {
-            if (!(await AV.confirm(AV.t("Começar do zero?"), AV.t("Os materiais antigos deste aparelho serão apagados."), AV.t("Começar do zero")))) return;
-            await AV.Vault.reset(); const code = await AV.Vault.create(password, "", user.id); d.close(); showDeviceCode(code); resolve();
-          } }, AV.t("Começar do zero")))));
-    });
-  }
-  function showDeviceCode(code) {
-    setTimeout(() => AV.dialog(AV.t("Código de recuperação dos materiais deste aparelho"), h("div", { style: { display: "grid", gap: "10px" } },
-      h("p", { class: "small muted" }, AV.t("Guarde este código: ele recupera os materiais salvos neste aparelho se a senha da conta for trocada pela opção \"Esqueci minha senha\".")),
-      h("code", { class: "auth-code", "data-notr": "" }, code),
-      h("button", { class: "btn sm", onclick: () => AV.copy(code) }, AV.icon("copy"), AV.t("Copiar")))), 400);
+  async function syncStart() {
+    if (!AV.Nuvem || !AV.Conta || !AV.Conta.userId()) return;
+    try { await AV.Nuvem.start(AV.Conta.userId()); } catch (e) {}
   }
 
   /* bloqueio por inatividade */

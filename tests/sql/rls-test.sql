@@ -169,4 +169,47 @@ update public.compartilhamentos set ativo = false where origem = 'doc-1';
 reset role;
 select assert_true((select count(*) from public.ver_compartilhamento((select token from public.compartilhamentos where origem = 'doc-1'))) = 0, 'link desativado pelo dono deixa de abrir');
 select assert_true((select bool_and(relrowsecurity and relforcerowsecurity) from pg_class where oid = 'public.compartilhamentos'::regclass), 'RLS ligado e forçado nos compartilhamentos');
+
+-- 13) materiais salvos na conta (sincronização entre aparelhos)
+set role authenticated;
+select pg_temp.como('22222222-2222-2222-2222-222222222222', 'ffffffff-0000-0000-0000-00000000000c', 'aal1');
+insert into public.dados_usuario (chave, valor, dono) values ('doc:abc', '{"id":"abc","updated":1}', '11111111-1111-1111-1111-111111111111');
+insert into public.dados_usuario (chave, valor) values ('decks', '[{"id":"d1"}]');
+select assert_true((select dono from public.dados_usuario where chave = 'doc:abc') = '22222222-2222-2222-2222-222222222222', 'material salvo sempre fica na conta de quem salvou');
+insert into public.dados_usuario (chave, valor) values ('doc:abc', '{"id":"abc","updated":2}')
+  on conflict (dono, chave) do update set valor = excluded.valor, apagado = excluded.apagado;
+select assert_true((select valor->>'updated' from public.dados_usuario where chave = 'doc:abc') = '2', 'salvar de novo atualiza a mesma linha');
+update public.dados_usuario set apagado = true where chave = 'decks';
+select assert_true((select valor is null and apagado from public.dados_usuario where chave = 'decks'), 'excluir marca o item como apagado para os outros aparelhos');
+do $$ begin insert into public.dados_usuario (chave, valor) values ('chave inválida!', '1'); raise exception 'FALHA: chave inválida aceita'; exception when check_violation then raise notice 'PASS chave com caracteres estranhos é recusada'; end $$;
+select pg_temp.como('11111111-1111-1111-1111-111111111111', 'aaaaaaaa-0000-0000-0000-000000000001', 'aal2');
+select assert_true((select count(*) from public.dados_usuario) = 0, 'outra conta não vê os materiais alheios');
+update public.dados_usuario set valor = '"invadido"';
+delete from public.dados_usuario;
+select pg_temp.como('22222222-2222-2222-2222-222222222222', 'aaaaaaaa-0000-0000-0000-0000000000ff', 'aal1');
+select assert_true((select count(*) from public.dados_usuario) = 0, 'sessão sem código do e-mail não vê os materiais');
+reset role;
+select assert_true((select count(*) from public.dados_usuario where valor::text <> '"invadido"' or valor is null) = 2, 'outra conta não altera nem apaga materiais alheios');
+set role anon;
+select set_config('request.jwt.claims', '{"role":"anon"}', false);
+do $$ begin perform 1 from public.dados_usuario; raise exception 'FALHA: visitante leu os materiais'; exception when insufficient_privilege then raise notice 'PASS visitante não lê os materiais salvos'; end $$;
+reset role;
+select assert_true((select bool_and(relrowsecurity and relforcerowsecurity) from pg_class where oid in ('public.dados_usuario'::regclass, 'public.acessos_liberados'::regclass)), 'RLS ligado e forçado nos materiais e nos acessos liberados');
+
+-- 14) acesso vitalício liberado pelo dono do projeto
+set role authenticated;
+select pg_temp.como('22222222-2222-2222-2222-222222222222', 'ffffffff-0000-0000-0000-00000000000c', 'aal1');
+do $$ begin perform 1 from public.acessos_liberados; raise exception 'FALHA: professor leu os acessos liberados'; exception when insufficient_privilege then raise notice 'PASS professor não lê a lista de acessos liberados'; end $$;
+do $$ begin insert into public.acessos_liberados (email) values ('bia@escola.br'); raise exception 'FALHA: professor se deu acesso vitalício'; exception when insufficient_privilege then raise notice 'PASS professor não consegue se dar acesso vitalício'; end $$;
+reset role;
+select set_config('request.jwt.claims', '', false);  -- SQL Editor: sem sessão de professor
+set role dono;
+insert into public.acessos_liberados (email) values ('ana@escola.br') on conflict do nothing;
+reset role;
+select assert_true((select plano = 'vitalicio' and assinatura_ate > now() + interval '900 years' from public.perfis where id = '11111111-1111-1111-1111-111111111111'), 'liberar o e-mail de quem já tem conta dá acesso vitalício na hora');
+set role dono;
+insert into public.acessos_liberados (email) values ('cai@escola.br') on conflict do nothing;
+reset role;
+select assert_true((select count(*) from public.perfis where plano = 'vitalicio') >= 1, 'acessos vitalícios gravados');
+
 select 'TODOS OS TESTES DO BANCO PASSARAM' as resultado;

@@ -5,7 +5,7 @@
      (PBKDF2-SHA-256, 600 mil iterações) ou com o código de recuperação. Nada é enviado a servidores. */
   if (!AV.STANDALONE || !window.crypto || !crypto.subtle) return;
   const C = crypto.subtle, enc = new TextEncoder(), dec = new TextDecoder();
-  const ITER = 600000, PLAIN = new Set(["ui", "vaultmeta", "lockout", "sb"]);
+  const ITER = 600000, PLAIN = new Set(["ui", "vaultmeta", "lockout", "sb", "nuvem"]);
   function b64(buffer) {
     const bytes = new Uint8Array(buffer), chunks = [];
     for (let i = 0; i < bytes.length; i += 16384) chunks.push(String.fromCharCode(...bytes.subarray(i, i + 16384)));
@@ -40,10 +40,21 @@
       if (k === "profile") { const ui = Object.assign(rjson("ui", {}), { lang: v.lang, theme: v.theme }); raw.set("ui", JSON.stringify(ui)); }
       V.cache.set(k, JSON.parse(JSON.stringify(v)));
       if (V.dk) { V.pending.set(k, true); clearTimeout(V.timer); V.timer = setTimeout(V.flush, 250); }
+      if (V.onChange) V.onChange(k);
       return true;
     },
-    del(k) { if (PLAIN.has(k)) return plainLS.del(k); V.cache.delete(k); raw.del("v:" + k); V.pending.delete(k); }
+    del(k) { if (PLAIN.has(k)) return plainLS.del(k); V.cache.delete(k); raw.del("v:" + k); V.pending.delete(k); if (V.onChange) V.onChange(k); }
   };
+  /* alteração vinda da nuvem (outro aparelho): grava aqui sem avisar a nuvem de volta */
+  V.applyRemote = function (k, v) {
+    if (PLAIN.has(k)) return;
+    if (v === undefined) { V.cache.delete(k); raw.del("v:" + k); V.pending.delete(k); return; }
+    if (k === "profile") { const ui = Object.assign(rjson("ui", {}), { lang: v.lang, theme: v.theme }); raw.set("ui", JSON.stringify(ui)); }
+    V.cache.set(k, v);
+    if (V.dk) { V.pending.set(k, true); clearTimeout(V.timer); V.timer = setTimeout(V.flush, 250); }
+  };
+  V.peek = (k) => V.cache.get(k);
+  V.keys = () => [...V.cache.keys()];
   V.flush = async function () {
     if (!V.dk) return;
     const keys = [...V.pending.keys()]; V.pending.clear();
@@ -64,6 +75,7 @@
 
   /* --- conta --- */
   V.owner = () => (rjson("vaultmeta", {}) || {}).owner || "";
+  V.created = () => (rjson("vaultmeta", {}) || {}).created || 0;
   /* apaga o cofre deste aparelho sem recarregar (usado quando outra conta institucional entra) */
   V.reset = async function () {
     const ks = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith("av:v:")) ks.push(k); }
