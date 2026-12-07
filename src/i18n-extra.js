@@ -48,4 +48,6 @@
   Object.assign(AV.DICT.es, {"E-mail confirmado!": "¡Correo confirmado!", "Link confirmado. Escolha a sua nova senha.": "Enlace confirmado. Elige tu nueva contraseña.", "Digite a senha que você criou no cadastro para entrar.": "Escribe la contraseña que creaste en el registro para entrar.", "Continuar": "Continuar"});
   Object.assign(AV.DICT.en, {"Este e-mail já tem cadastro. Use \"Entrar\" ou \"Esqueci minha senha\".": "This email is already registered. Use \"Sign in\" or \"I forgot my password\"."});
   Object.assign(AV.DICT.es, {"Este e-mail já tem cadastro. Use \"Entrar\" ou \"Esqueci minha senha\".": "Este correo ya está registrado. Usa \"Entrar\" u \"Olvidé mi contraseña\"."});
+  Object.assign(AV.DICT.en, {"Não foi possível usar o link do e-mail.": "The email link could not be used.", "Peça um novo em \"Esqueci minha senha\" e use o e-mail mais recente.": "Request a new one in \"I forgot my password\" and use the most recent email."});
+  Object.assign(AV.DICT.es, {"Não foi possível usar o link do e-mail.": "No se pudo usar el enlace del correo.", "Peça um novo em \"Esqueci minha senha\" e use o e-mail mais recente.": "Pide uno nuevo en \"Olvidé mi contraseña\" y usa el correo más reciente."});
 })(globalThis.AV = globalThis.AV || {});

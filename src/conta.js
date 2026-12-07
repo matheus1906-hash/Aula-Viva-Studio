@@ -388,7 +388,12 @@
         setSession({ access_token: back.get("access_token"), refresh_token: back.get("refresh_token"), expires_in: +back.get("expires_in") || 3600 });
         session.user = await sb("/auth/v1/user"); setSession(session);
         await conta("confirmar-sessao");
-      } catch (x) { setSession(null); login(); msg.textContent = AV.t("O link do e-mail venceu ou já foi usado. Entre com o seu e-mail e a sua senha para receber um código novo."); return; }
+      } catch (x) {
+        setSession(null); login();
+        /* mostra o motivo real (ajuda a resolver sem adivinhar) */
+        msg.textContent = AV.t("Não foi possível usar o link do e-mail.") + " " + (x && x.message ? "(" + x.message + ")" : "") + " " + AV.t("Peça um novo em \"Esqueci minha senha\" e use o e-mail mais recente.");
+        return;
+      }
       if (type === "recovery") return newPassword();
       /* cadastro confirmado pelo link: pede a senha (ela também protege os materiais neste aparelho) e segue */
       AV.toast(AV.t("E-mail confirmado!"), 5000);

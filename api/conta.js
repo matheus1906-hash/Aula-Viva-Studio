@@ -70,8 +70,10 @@ const actions = {
   async "confirmar-sessao"(req, body, ip) {
     const auth = await requireUser(req);
     const amr = Array.isArray(auth.claims.amr) ? auth.claims.amr : [];
-    const recentOtp = amr.some((m) => ["otp", "recovery", "email/signup", "magiclink"].includes(m.method) && Date.now() / 1000 - (m.timestamp || 0) < 600);
-    if (!recentOtp) throw fail(403, "Esta sessão não foi confirmada por código.", "not_otp");
+    /* métodos que provam acesso ao e-mail (código ou link): o Supabase usa nomes diferentes conforme o fluxo */
+    const EMAIL_PROOF = ["otp", "recovery", "email/signup", "magiclink", "email", "invite", "email_change", "signup"];
+    const recentOtp = amr.some((m) => EMAIL_PROOF.includes(String(m.method || "").toLowerCase()) && Date.now() / 1000 - (m.timestamp || 0) < 1800);
+    if (!recentOtp) throw fail(403, "Esta sessão não foi confirmada por código (" + (amr.map((m) => m.method).join(",") || "sem método") + ").", "not_otp");
     const saved = await SB.markVerified(auth, ip, req.headers["user-agent"]);
     if (!saved.ok) throw fail(502, "Não foi possível confirmar a sessão. Tente de novo.", "store_failed");
     await SB.logEvent(auth.user.id, "sessao-confirmada", amr.map((m) => m.method).join(","), ip);
