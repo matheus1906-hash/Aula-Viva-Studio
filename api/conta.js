@@ -61,7 +61,7 @@ const actions = {
     }
     await SB.call("/auth/v1/logout?scope=local", { method: "POST", token: r.data.access_token }); // descarta a sessão temporária
     const saved = await SB.markVerified(auth, ip, req.headers["user-agent"]);
-    if (!saved.ok) throw fail(502, "Não foi possível confirmar a sessão. Tente de novo.", "store_failed");
+    if (!saved.ok) throw fail(502, "Não foi possível confirmar a sessão (" + saved.status + "). Tente de novo.", "store_failed");
     await SB.logEvent(auth.user.id, "login", "senha + código do e-mail", ip);
     return { verificada: true };
   },
@@ -108,6 +108,13 @@ module.exports = async function handler(req, res) {
   if (!S.guard(req, res)) return;
   if (req.method === "GET") {
     const c = SB.cfg();
+    /* ?diagnostico=1: só diz se a chave secreta do servidor funciona (nenhum dado é devolvido) */
+    if (/[?&]diagnostico=1\b/.test(req.url || "") && SB.enabled()) {
+      if (!ipLimit(S.clientIp(req))) return S.sendJson(res, 429, { error: "rate_limited" });
+      const r = await SB.call("/rest/v1/sessoes_verificadas?select=session_id&limit=1", { key: "service" });
+      const formato = /^sb_secret_/.test(c.service) ? "sb_secret" : /^eyJ/.test(c.service) ? "jwt" : /^sb_publishable_/.test(c.service) ? "publishable (errada)" : "desconhecido";
+      return S.sendJson(res, 200, { ativo: true, chave_secreta: r.ok ? "funcionando" : "recusada (" + r.status + ")", formato, tamanho: c.service.length, pontos: /[•·.]{3,}/.test(c.service) });
+    }
     return S.sendJson(res, 200, SB.enabled() ? { ativo: true, url: c.url, anon: c.anon } : { ativo: false });
   }
   if (req.method !== "POST") { res.setHeader("Allow", "GET, POST, OPTIONS"); return S.sendJson(res, 405, { error: "method" }); }
