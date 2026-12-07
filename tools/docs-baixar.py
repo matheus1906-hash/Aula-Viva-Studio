@@ -21,6 +21,7 @@ def from_html(raw):
     try: t = raw.decode("windows-1252" if enc in ("iso-8859-1", "latin1") else enc)
     except Exception: t = raw.decode("windows-1252", errors="replace")
     t = re.sub(r"(?is)<(script|style|head)[^>]*>.*?</\1>", "", t)
+    t = re.sub(r"\s*\n\s*", " ", t)                          # quebras do código-fonte não são parágrafos
     t = re.sub(r"(?is)<strike>.*?</strike>", "", t)          # dispositivos revogados (riscados) ficam de fora
     t = re.sub(r"(?i)<br\s*/?>|</p>|</div>|</h\d>|</tr>|</li>", "\n", t)
     t = html.unescape(re.sub(r"<[^>]+>", "", t)).replace("\xa0", " ")
@@ -57,7 +58,7 @@ res = {}
 ONLY = os.environ.get("ONLY")
 for x in D:
     if ONLY and x["kind"] != ONLY: continue
-    if x["id"] in E["edicoes"] and os.path.exists(repo + "/data/textos/" + x["id"] + ".txt.gz"): res[x["id"]] = "já tinha"; continue
+    if E["edicoes"].get(x["id"], {}).get("v") == 2 and os.path.exists(repo + "/data/textos/" + x["id"] + ".txt.gz"): res[x["id"]] = "já tinha"; continue
     try:
         raw = get(x["src"])
         txt = {"htm": from_html, "pdf": from_pdf, "gutenberg": from_gut}[x["kind"]](raw)
@@ -68,7 +69,7 @@ for x in D:
         item["read"] = x["src"]; item["doc"] = x["kind"] != "gutenberg"
         if x.get("obra"): item["obra"] = x["obra"]
         extras[x["id"]] = item
-        E["edicoes"][x["id"]] = {"bytes": len(txt.encode("utf-8")), "inline": False}
+        E["edicoes"][x["id"]] = {"bytes": len(txt.encode("utf-8")), "inline": False, "v": 2}
         res[x["id"]] = "ok %d" % len(txt)
     except Exception as e:
         res[x["id"]] = "erro " + str(e)[:90]

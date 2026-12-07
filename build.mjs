@@ -83,6 +83,31 @@ for (const livro of livros) {
   /* a versão offline (um arquivo só) leva só o acervo original; os demais livros abrem pelo site */
   if (edicao.inline !== false) textosInline[livro.id] = gzipSync(formatted).toString("base64");
 }
+/* BNCC para ler na plataforma: gerada dos dados oficiais de habilidades (etapa, componente, ano, objeto de conhecimento) */
+{
+  const B = JSON.parse(fs.readFileSync("data/bncc.json", "utf8"));
+  const ANOS = (a) => a.length > 1 ? a[0] + "º ao " + a[a.length - 1] + "º ano" : a[0] + "º ano";
+  const make = (id, title, obra, etapas, intro) => {
+    const parts = [title.toUpperCase(), "", intro, "", "Fonte: " + B.fonte, ""];
+    for (const et of etapas) {
+      const comps = Object.keys(B.componentes).filter((k) => k.startsWith(et + "-"));
+      for (const ck of comps) {
+        const hs = B.h.filter((x) => x[1] === et && x[2] === ck.split("-")[1]); if (!hs.length) continue;
+        parts.push("", (et === "EI" ? "Educação Infantil — campo de experiência: " : et === "EM" ? "Ensino Médio — " : "Ensino Fundamental — ") + B.componentes[ck], "");
+        const byYear = new Map(); for (const x of hs) { const k = et === "EI" ? (B.grupos_ei[x[3][0]] || "") : et === "EM" ? "" : ANOS(x[3]); if (!byYear.has(k)) byYear.set(k, []); byYear.get(k).push(x); }
+        for (const [k, l] of byYear) { if (k) parts.push(k, ""); let obj = ""; for (const x of l) { if (x[5] && x[5] !== obj) { obj = x[5]; parts.push("Objeto de conhecimento: " + obj); } parts.push("(" + x[0] + ") " + x[4]); } parts.push(""); }
+      }
+    }
+    const txt = Buffer.from(parts.join("\n").replace(/\n{3,}/g, "\n\n").trim() + "\n");
+    const livro = { id, title, authors: ["Brasil. Ministério da Educação"], year: 2018, group: "Documentos oficiais e legislação", area: "Educação", lang: "pt", doc: true, obra,
+      credit: "Habilidades da BNCC (MEC, 2018), organizadas a partir dos dados abertos bncc-dados (CC BY 4.0)", read: "http://basenacionalcomum.mec.gov.br/", bytes: txt.length, local: "data/textos/" + id + ".txt" };
+    fs.writeFileSync("dist/" + livro.local, txt); fs.writeFileSync("dist/site/" + livro.local, txt);
+    textosInline[id] = gzipSync(txt).toString("base64");
+    livros.push(livro);
+  };
+  make("doc-bncc-habilidades", "Base Nacional Comum Curricular — Educação Infantil e Ensino Fundamental (objetivos e habilidades)", "bncc-2017-infantil-fundamental", ["EI", "EF"], "Todos os objetivos de aprendizagem da Educação Infantil e as habilidades do Ensino Fundamental, por componente, ano e objeto de conhecimento, com o código oficial de cada habilidade.");
+  make("doc-bncc-em-habilidades", "Base Nacional Comum Curricular — Ensino Médio (habilidades)", "bncc-2018-ensino-medio", ["EM"], "Todas as habilidades do Ensino Médio, por área do conhecimento, com o código oficial de cada habilidade.");
+}
 fs.writeFileSync("dist/data/livros.json", JSON.stringify(livros));
 /* acervo acadêmico: cada obra com texto hospedado aponta para o livro/documento lido no leitor da plataforma */
 {
