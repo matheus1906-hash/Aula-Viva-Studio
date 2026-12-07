@@ -1,0 +1,30 @@
+// Acervo acadêmico: tudo utilizável dentro da plataforma (ler no leitor ou ficha de estudo, sem mandar para outro site).
+const { chromium } = require("playwright"); const path = require("path");
+const fs = require("fs"), http = require("http"); const root = path.join(__dirname, "..");
+const srv = http.createServer((q, r) => { const f = path.join(root, "dist", decodeURIComponent(q.url.split("?")[0])); fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); } else { r.writeHead(200, { "content-type": f.endsWith(".json") ? "application/json" : f.endsWith(".txt") ? "text/plain; charset=utf-8" : "text/html; charset=utf-8" }); r.end(d); } }); }).listen(8786);
+const url = "http://localhost:8786/aulaviva-studio.html";
+let fails = 0; const ok = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fails++; };
+(async () => {
+  const b = await chromium.launch(); const errs = [];
+  const p = await (await b.newContext({ viewport: { width: 1366, height: 900 }, locale: "pt-BR" })).newPage();
+  p.on("pageerror", (e) => errs.push(e.message));
+  await p.addInitScript(() => { if (!localStorage.getItem("av:profile")) localStorage.setItem("av:profile", JSON.stringify({ lang: "pt" })); });
+  await p.goto(url);
+  await p.evaluate(() => (location.hash = "acervo")); await p.waitForTimeout(900);
+  await p.click("[role=tab]:has-text('Acervo acadêmico')"); await p.waitForTimeout(500);
+  await p.fill("#ac-q", "Dom Casmurro"); await p.keyboard.press("Enter"); await p.waitForTimeout(500);
+  ok(await p.locator(".list .book >> text=Ler na plataforma").first().isVisible(), "e-book do acervo abre no leitor da plataforma");
+  await p.fill("#ac-q", "Pedagogia do Oprimido"); await p.evaluate(() => document.querySelector("#ac-q").dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }))); await p.waitForTimeout(500);
+  const first = p.locator(".list .book").first();
+  ok(await first.locator("text=Ficha de estudo").isVisible(), "obra protegida mostra a ficha de estudo");
+  ok((await first.locator("a[target=_blank]").count()) === 0, "nenhum botão manda para outro site");
+  await p.route("**/*", (r) => r.continue());
+  await p.evaluate(() => { AV.AI.json = async () => ({ contexto: "Obra central da pedagogia crítica.", ideias: ["Educação bancária x problematizadora"], conceitos: [{ termo: "Dialogicidade", explicacao: "Educar pelo diálogo." }], aplicacao: ["Rodas de conversa"], perguntas: ["O que é ser oprimido?"], relacionadas: ["Pedagogia da Autonomia"] }); });
+  await first.locator("text=Ficha de estudo").click(); await p.waitForTimeout(300);
+  ok(await p.locator(".dlg >> text=Referência (ABNT)").isVisible(), "ficha mostra resumo e referência ABNT");
+  await p.click(".dlg >> text=Gerar ficha completa com a IA"); await p.waitForTimeout(400);
+  ok(await p.locator(".dlg >> text=Dialogicidade").isVisible(), "ficha completa gerada dentro da plataforma");
+  ok(await p.evaluate(async () => (await AV.loadLivros()).some((x) => x.title.includes("Brás Cubas"))), "Memórias Póstumas de Brás Cubas na estante");
+  ok(!errs.length, "sem erros de página " + errs.join(" | "));
+  await b.close(); srv.close(); process.exit(fails ? 1 : 0);
+})();

@@ -16,7 +16,7 @@ export function readingText(raw, book) {
   const verse = /Cantos|Timbiras|Pássaro Cativo|Lira dos Vinte|Dit[ti]+es|Ballads|Poems|Verses|Songs from|Rimas|Lusíadas|Prosas Profanas/i.test(book.title);
   return text.trim().split(/\n[ \t]*\n(?:[ \t]*\n)*/).map(block => {
     const lines = block.split("\n").map(line => line.trim().replace(/[\t ]{2,}/g, " "));
-    if (verse) return lines.join("\n");
+    if (verse || book.doc) return lines.join("\n");
     let result = lines[0];
     for (let i = 1; i < lines.length; i++) {
       const previous = lines[i - 1];

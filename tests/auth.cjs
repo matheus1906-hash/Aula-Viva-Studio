@@ -7,7 +7,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); 
   const ctx = await b.newContext({ viewport: { width: 1280, height: 860 }, locale: "pt-BR" });
   await ctx.route("https://fonts.**", (r) => r.abort());
   await ctx.route("https://cdn.jsdelivr.net/**", (r) => r.abort());
-  const p = await ctx.newPage();
+  const p = await ctx.newPage(); await p.route("**/api/conta**", (r) => r.fulfill({ status: 200, contentType: "application/json", body: "{\"ativo\":false}" })); /* contas na nuvem desligadas: testa o modo local */
   p.on("pageerror", (e) => errs.push(e.message));
   await p.goto(url); await p.waitForSelector(".auth");
   ok(await p.locator(".auth h1").isVisible(), "tela de boas-vindas aparece");
@@ -45,7 +45,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); 
   ok(/Aguarde/.test(await p.textContent(".auth-msg")), "bloqueio após 5 tentativas");
   // recuperação com o código
   await p.evaluate(() => localStorage.setItem("av:lockout", JSON.stringify({ fails: 0, until: 0 })));
-  await p.click("text=Esqueci minha senha");
+  await p.click("text=Esqueci minha senha"); await p.waitForSelector("#au-rec"); await p.waitForTimeout(400);
   const PW2 = "Giz&Quadro-77x";
   await p.fill("#au-rec", code.toLowerCase()); await p.fill("#au-pw", PW2); await p.fill("#au-pw2", PW2); await p.click(".auth-go");
   await p.waitForSelector(".auth", { state: "detached", timeout: 20000 });
@@ -54,7 +54,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); 
   await p.evaluate(() => (location.hash = "config")); await p.waitForTimeout(400);
   ok(await p.locator("text=Conta e segurança").isVisible(), "painel Conta e segurança nas configurações");
   // modo visitante
-  const p2 = await (await b.newContext({ locale: "pt-BR" })).newPage();
+  const p2 = await (await b.newContext({ locale: "pt-BR" })).newPage(); await p2.route("**/api/conta**", (r) => r.fulfill({ status: 200, contentType: "application/json", body: "{\"ativo\":false}" })); /* contas na nuvem desligadas: testa o modo local */
   await p2.goto(url); await p2.waitForSelector(".auth");
   await p2.click("text=Explorar sem criar conta"); await p2.waitForSelector(".auth", { state: "detached" });
   await p2.evaluate(() => AV.LS.set("chat", [{ role: "user", text: "oi" }]));

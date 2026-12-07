@@ -227,10 +227,10 @@
   AV.loadLivros = loadLivros;
   const LANG_NAME = { pt: "Português", en: "English", es: "Español" };
   /* disciplinas (nichos) da estante, na ordem em que aparecem */
-  const NICHOS = ["Literatura brasileira", "Literatura em língua portuguesa", "Infantil e juvenil", "Língua Portuguesa", "Ciências", "Matemática", "Geografia", "História", "Filosofia e Sociologia", "Arte e Música", "Educação", "Inglês", "Espanhol"];
+  const NICHOS = ["Documentos oficiais e legislação", "Literatura brasileira", "Literatura em língua portuguesa", "Infantil e juvenil", "Língua Portuguesa", "Ciências", "Matemática", "Geografia", "História", "Filosofia e Sociologia", "Arte e Música", "Educação", "Inglês", "Espanhol"];
   const nichoOrder = (g) => { const i = NICHOS.indexOf(g); return i < 0 ? 99 : i; };
   /* capa ilustrada gerada pelo app (cor por disciplina, título e autor) para livros sem capa própria */
-  const COVER_COLORS = { "Literatura brasileira": ["#0B6E5F", "#F4C95D"], "Literatura em língua portuguesa": ["#7C2D12", "#FDE68A"], "Infantil e juvenil": ["#DB2777", "#FFF1F2"], "Língua Portuguesa": ["#1D4ED8", "#DBEAFE"],
+  const COVER_COLORS = { "Documentos oficiais e legislação": ["#14532D", "#DCFCE7"], "Literatura brasileira": ["#0B6E5F", "#F4C95D"], "Literatura em língua portuguesa": ["#7C2D12", "#FDE68A"], "Infantil e juvenil": ["#DB2777", "#FFF1F2"], "Língua Portuguesa": ["#1D4ED8", "#DBEAFE"],
     "Ciências": ["#047857", "#D1FAE5"], "Matemática": ["#4338CA", "#E0E7FF"], "Geografia": ["#0369A1", "#E0F2FE"], "História": ["#92400E", "#FEF3C7"], "Filosofia e Sociologia": ["#374151", "#F3F4F6"],
     "Arte e Música": ["#9D174D", "#FCE7F3"], "Educação": ["#0F766E", "#CCFBF1"], "Inglês": ["#1E3A8A", "#FEE2E2"], "Espanhol": ["#B91C1C", "#FEF9C3"] };
   function genCover(b) {
@@ -251,7 +251,7 @@
       h("div", { class: "bk-cover" }, b.cover ? h("img", { src: b.cover, alt: AV.t("Capa de") + " " + b.title }) : genCover(b)),
       h("div", { style: { display: "grid", gap: "12px", minWidth: 0 } },
         h("p", { class: "muted", "data-notr": "" }, (b.authors || []).join(", ")),
-        h("div", { class: "chips" }, h("span", { class: "chip pri" }, b.credit ? "CC BY 4.0" : "Domínio público"), b.year ? h("span", { class: "chip", "data-notr": "" }, String(b.year)) : null, h("span", { class: "chip", "data-notr": "" }, LANG_NAME[b.lang] || b.lang), h("span", { class: "chip" }, AV.t(b.group)), b.pages ? h("span", { class: "chip" }, b.pages + " " + AV.t("páginas")) : null),
+        h("div", { class: "chips" }, h("span", { class: "chip pri" }, b.doc ? "Documento oficial" : b.credit ? "CC BY 4.0" : "Domínio público"), b.year ? h("span", { class: "chip", "data-notr": "" }, String(b.year)) : null, h("span", { class: "chip", "data-notr": "" }, LANG_NAME[b.lang] || b.lang), h("span", { class: "chip" }, AV.t(b.group)), b.pages ? h("span", { class: "chip" }, b.pages + " " + AV.t("páginas")) : null),
         b.credit ? h("p", { class: "small muted", "data-notr": "" }, b.credit) : null,
         b.bytes ? h("button", { class: "btn pri", onclick: () => AV.readBook(b) }, AV.icon("book"), AV.t("Ler na plataforma"))
           : h("div", { class: "row" }, h("a", { class: "btn pri", href: b.read, target: "_blank", rel: "noopener noreferrer" }, AV.icon("book"), AV.t("Ler grátis online")),
@@ -262,6 +262,37 @@
           h("button", { class: "btn sm", onclick: () => RefStore.add(ref) }, AV.icon("plus"), "Salvar"),
           h("button", { class: "btn sm", onclick: () => AV.aiCreateDialog({ kind: "atividade", topic: AV.t("Leitura de") + " \u201c" + b.title + "\u201d, " + (b.authors || [])[0], extra: "Atividade de leitura e interpretação sobre a obra, com contexto do autor e da época." }) }, AV.icon("sparkle"), "Atividade sobre o livro")))), { large: true });
   }
+  /* ficha de estudo dentro da plataforma: para obras protegidas por direito autoral (o texto integral não pode ser hospedado) */
+  AV.fichaObra = function (o) {
+    const key = "ficha:" + norm(o.title).slice(0, 80), cache = AV.LS.get("fichas", {});
+    const out = h("div", { style: { display: "grid", gap: "12px" } });
+    const list = (t, arr) => Array.isArray(arr) && arr.length ? h("section", null, h("h3", null, t), h("ul", { style: { margin: "6px 0 0", paddingLeft: "18px" } }, arr.map((x) => h("li", null, typeof x === "string" ? x : h("span", null, h("b", null, (x.termo || x.titulo || "") + ": "), x.explicacao || x.texto || ""))))) : null;
+    const show = (f) => { out.textContent = ""; out.append(
+      f.contexto ? h("section", null, h("h3", null, "Contexto da obra"), h("p", null, f.contexto)) : null,
+      list("Ideias principais", f.ideias), list("Conceitos-chave", f.conceitos), list("Como usar em sala de aula", f.aplicacao),
+      list("Perguntas para discussão", f.perguntas), list("Leituras relacionadas", f.relacionadas),
+      h("p", { class: "small muted" }, "Ficha gerada pela IA a partir dos dados da obra. Confira antes de citar.")); };
+    const gen = async (e) => {
+      const btn = e && e.currentTarget; if (btn) AV.busy(btn, true, "Gerando a ficha...");
+      try {
+        const f = await AV.AI.json("Monte uma ficha de estudo, em português, para professores, sobre a obra \"" + o.title + "\" de " + ((o.authors || []).join("; ") || "autor não informado") + (o.year ? " (" + o.year + ")" : "") + ". Dados do catálogo: " + (o.summary || "") + " Palavras-chave: " + (o.keywords || []).join(", ") + ". Não invente citações literais nem números de página. Formato JSON: {\"contexto\":\"2 a 4 frases sobre autor, época e importância\",\"ideias\":[5 a 8 ideias principais explicadas em 1 a 2 frases],\"conceitos\":[{\"termo\":\"\",\"explicacao\":\"\"} 4 a 6],\"aplicacao\":[3 a 5 sugestões práticas para a sala de aula],\"perguntas\":[4 a 6 perguntas para discussão],\"relacionadas\":[3 a 5 obras relacionadas, com autor]}");
+        cache[key] = f; AV.LS.set("fichas", cache); show(f);
+      } catch (er) { AV.toast(AV.AI.explain(er)); }
+      if (btn) AV.busy(btn, false);
+    };
+    AV.dialog(o.title, h("div", { class: "ficha", style: { display: "grid", gap: "12px" } },
+      h("p", { class: "muted", "data-notr": "" }, (o.authors || []).join("; ") || "Autor não informado"),
+      h("div", { class: "chips" }, [o.year, o.publisher, (o.area || [])[0]].filter(Boolean).map((t) => h("span", { class: "chip" }, String(t))), o.open ? h("span", { class: "chip pri" }, "Acesso aberto") : h("span", { class: "chip" }, "Obra protegida: estude pela ficha")),
+      o.summary ? h("section", null, h("h3", null, "Resumo"), h("p", null, o.summary)) : null,
+      (o.keywords || []).length ? h("div", { class: "chips" }, o.keywords.map((k) => h("span", { class: "chip" }, k))) : null,
+      h("section", null, h("h3", null, "Referência (ABNT)"), h("p", { class: "small", "data-notr": "" }, AV.abnt(o))),
+      out,
+      h("div", { class: "row" },
+        h("button", { class: "btn pri", onclick: gen }, AV.icon("sparkle"), cache[key] ? "Gerar de novo" : "Gerar ficha completa com a IA"),
+        h("button", { class: "btn", onclick: () => AV.aiCreateDialog({ kind: "atividade", topic: "Estudo de “" + o.title + "”, " + ((o.authors || [])[0] || ""), extra: "Material de estudo sobre a obra, com contexto, ideias centrais e atividades. " + (o.summary || "") }) }, AV.icon("wand"), "Criar material sobre a obra"),
+        h("button", { class: "btn", onclick: () => AV.copy(AV.abnt(o)) }, AV.icon("copy"), "Copiar ABNT"))));
+    if (cache[key]) show(cache[key]);
+  };
   async function loadAcervo() { if (acervo) return acervo; if (AV.ACERVO_INLINE) return (acervo = AV.ACERVO_INLINE); const r = await fetch("data/acervo.json"); if (!r.ok) throw new Error("Não foi possível carregar o acervo."); return (acervo = await r.json()); }
   AV.loadAcervo = loadAcervo;
   /* busca ao vivo em catálogos abertos (funciona fora do claude.ai) */
@@ -323,7 +354,7 @@
       const tabs = h("div", { class: "tabs", role: "tablist" }); let tab = "livros"; const body = h("div", { style: { display: "grid", gap: "14px", gridTemplateColumns: "minmax(0,1fr)" } });
       [["livros", "Livros grátis com capa"], ["busca", "Acervo acadêmico"], ["repos", "Repositórios e bibliotecas digitais"], ["refs", "Minhas referências"]].forEach(([k, l]) => tabs.appendChild(h("button", { role: "tab", "aria-selected": k === tab ? "true" : "false", onclick: (e) => { tab = k; tabs.querySelectorAll("button").forEach((b) => b.setAttribute("aria-selected", b === e.currentTarget)); draw(); } }, l)));
       main.appendChild(h("div", { class: "wrap" }, AV.pageHead("Livros e e-books", "Acervo comentado de obras de educação, e-books gratuitos, artigos, teses e documentos oficiais, com busca inteligente, referências em ABNT e atalhos para as principais bibliotecas digitais.", "shelf", "amber"), tabs, body));
-      loadAcervo().then((a) => { [...new Set((a.obras || []).flatMap((o) => o.area || []))].sort().forEach((x) => areaSel.appendChild(h("option", { value: x }, x))); draw(); }).catch((e) => { body.textContent = ""; body.appendChild(h("div", { class: "empty" }, e.message)); });
+      Promise.all([loadAcervo(), loadLivros().catch(() => null)]).then(([a]) => { [...new Set((a.obras || []).flatMap((o) => o.area || []))].sort().forEach((x) => areaSel.appendChild(h("option", { value: x }, x))); draw(); }).catch((e) => { body.textContent = ""; body.appendChild(h("div", { class: "empty" }, e.message)); });
       draw();
       return () => { if (ctrl) ctrl.abort(); };
       function draw() {
@@ -338,7 +369,7 @@
       }
       function item(o, saved) {
         o = Object.assign({}, o, { url: AV.safeUrl(o.url) });
-        const localBook = saved && livros && livros.find(b => b.id === o.bookId || b.read === o.url || (o.type === "ebook" && b.title === o.title));
+        const localBook = livros && livros.find(b => (o.bookId && b.id === o.bookId) || b.read === o.url || (o.type === "ebook" && b.title === o.title));
         const tags = [TYPES[o.type] ? TYPES[o.type].replace(/s$/, "").replace("E-book gratuito", "E-book") : o.type, o.year, (o.area || [])[0], o.lang && o.lang !== "pt" ? o.lang.toUpperCase() : null, o.source].filter(Boolean);
         return h("article", { class: "book" },
           h("div", { class: "book-cover", style: { background: AV.GRAD[["blue", "teal", "violet", "amber", "rose", "green", "indigo", "orange"][Math.abs(hash(o.title)) % 8]] }, "aria-hidden": "true" }, h("b", null, initials(o.title))),
@@ -347,7 +378,7 @@
             h("div", { class: "chips" }, tags.map((t) => h("span", { class: "chip" }, String(t))), o.open ? h("span", { class: "chip pri" }, "Acesso aberto") : null),
             o.summary ? h("p", { class: "small" }, o.summary) : null,
             h("div", { class: "row" },
-              localBook ? h("button", { class: "btn sm", onclick: () => AV.readBook(localBook) }, AV.t("Ler na plataforma")) : o.url ? h("a", { class: "btn sm", href: o.url, target: "_blank", rel: "noopener noreferrer" }, AV.icon("link"), o.open ? "Ler / baixar" : "Ver") : h("a", { class: "btn sm", href: "https://scholar.google.com/scholar?q=" + encodeURIComponent('"' + o.title + '" ' + ((o.authors || [])[0] || "").split(",")[0]), target: "_blank", rel: "noopener noreferrer" }, AV.icon("search"), "Encontrar"),
+              localBook ? h("button", { class: "btn sm pri", onclick: () => AV.readBook(localBook) }, AV.icon("book"), AV.t("Ler na plataforma")) : h("button", { class: "btn sm pri", onclick: () => AV.fichaObra(o) }, AV.icon("book"), AV.t("Ficha de estudo")),
               h("button", { class: "btn sm", onclick: () => AV.copy(AV.abnt(o)) }, AV.icon("copy"), "ABNT"),
               saved ? h("button", { class: "btn sm ghost danger", onclick: () => { RefStore.remove(o.title); draw(); } }, AV.icon("trash"), "Remover") : h("button", { class: "btn sm", onclick: () => RefStore.add(o) }, AV.icon("plus"), "Salvar"),
               h("button", { class: "btn sm", onclick: () => { const l = AV.LS.get("sources", []); l.push({ id: AV.uid(), title: o.title, text: AV.abnt(o) + "\n\n" + (o.summary || "") + "\nPalavras-chave: " + (o.keywords || []).join(", "), on: true }); AV.LS.set("sources", l); AV.toast("Adicionado ao Estúdio de fontes."); } }, AV.icon("book"), "Estúdio"))));

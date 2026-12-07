@@ -84,6 +84,22 @@ for (const livro of livros) {
   if (edicao.inline !== false) textosInline[livro.id] = gzipSync(formatted).toString("base64");
 }
 fs.writeFileSync("dist/data/livros.json", JSON.stringify(livros));
+/* acervo acadêmico: cada obra com texto hospedado aponta para o livro/documento lido no leitor da plataforma */
+{
+  const nrm = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+  const ALIAS = { "o alienista": "papeis avulsos", "memorias postumas de bras cubas": "memorias postumas de bras cubas" };
+  const hosted = livros.filter((b) => b.bytes);
+  let ligadas = 0;
+  for (const o of obras) {
+    let b = hosted.find((x) => x.obra === o.id);
+    if (!b && o.type === "ebook") {
+      const t = ALIAS[nrm(o.title)] || nrm(o.title), autor = nrm((o.authors || [])[0]).split(" ").pop();
+      b = hosted.find((x) => nrm(x.title) === t && nrm((x.authors || []).join(" ")).includes(autor));
+    }
+    if (b) { o.bookId = b.id; ligadas++; }
+  }
+  console.log("acervo acadêmico: obras lidas na plataforma", ligadas, "de", obras.length);
+}
 /* BNCC oficial e escolas do Censo Escolar (INEP): o site carrega sob demanda */
 const bnccRaw = fs.readFileSync("data/bncc.json", "utf8");
 for (const dir of ["dist/data", "dist/site/data"]) { fs.mkdirSync(dir + "/escolas", { recursive: true }); fs.writeFileSync(dir + "/bncc.json", bnccRaw); }

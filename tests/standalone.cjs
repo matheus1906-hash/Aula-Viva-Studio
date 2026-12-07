@@ -16,7 +16,7 @@ const root = path.join(__dirname, "..");
     r.fulfill({ json: { text: content, engine: body.engine === "auto" ? "groq" : body.engine }, headers: { "access-control-allow-origin": "null" } });
   });
   await ctx.addInitScript(() => { if (!localStorage.getItem("av:profile")) localStorage.setItem("av:profile", JSON.stringify({ lang: "pt" })); });
-  const p = await ctx.newPage();
+  const p = await ctx.newPage(); await p.route("**/api/conta**", (r) => r.fulfill({ status: 200, contentType: "application/json", body: "{\"ativo\":false}" })); /* contas na nuvem desligadas: testa o modo local */
   p.on("pageerror", (e) => errs.push(e.message)); p.on("console", (m) => m.type() === "error" && !/fonts|ERR_FAILED/.test(m.text()) && errs.push(m.text()));
   await p.goto("file://" + path.join(root, "dist/aulaviva-studio-standalone.html")); await p.click("text=Explorar sem criar conta"); await p.waitForTimeout(400);
   await p.evaluate(() => (location.hash = "config")); await p.waitForTimeout(400);

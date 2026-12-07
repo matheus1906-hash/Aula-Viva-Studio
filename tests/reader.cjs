@@ -4,7 +4,7 @@ const url = "file://" + path.join(__dirname, "..", "dist/aulaviva-studio-standal
 let fails = 0; const ok = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fails++; };
 (async () => {
   const b = await chromium.launch(); const errs = [];
-  const p = await (await b.newContext({ viewport: { width: 1366, height: 900 }, locale: "pt-BR" })).newPage();
+  const p = await (await b.newContext({ viewport: { width: 1366, height: 900 }, locale: "pt-BR" })).newPage(); await p.route("**/api/conta**", (r) => r.fulfill({ status: 200, contentType: "application/json", body: "{\"ativo\":false}" })); /* contas na nuvem desligadas: testa o modo local */
   p.on("pageerror", (e) => errs.push(e.message));
   await p.goto(url); await p.click("text=Explorar sem criar conta");
   await p.evaluate(() => (location.hash = "modelos")); await p.waitForTimeout(1500);

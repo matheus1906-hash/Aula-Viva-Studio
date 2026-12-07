@@ -21,7 +21,7 @@ const srv = http.createServer((q, r) => { const f = path.join(root, "dist", deco
     sample.json = async () => JSON.parse(doc);
     window.claude = { use: async (n) => (n === "sample" ? sample : null) };
   }, DOC);
-  const p = await ctx.newPage(); p.on("pageerror", (e) => errs.push(e.message));
+  const p = await ctx.newPage(); await p.route("**/api/conta**", (r) => r.fulfill({ status: 200, contentType: "application/json", body: "{\"ativo\":false}" })); /* contas na nuvem desligadas: testa o modo local */ p.on("pageerror", (e) => errs.push(e.message));
   await p.goto("http://localhost:8801/aulaviva-studio.html"); await p.waitForTimeout(400);
   await p.click("text=Criar com IA"); await p.fill("#ai-topic", "Ciclo da água"); await p.waitForSelector("#bncc-level option[value='EF-5']", { state: "attached" }); await p.selectOption("#bncc-level", "EF-5"); await p.selectOption("#bncc-comp", "CI"); await p.waitForSelector(".bncc-item.on"); await p.click("text=Gerar material");
   await p.waitForTimeout(1300);
@@ -50,7 +50,7 @@ const srv = http.createServer((q, r) => { const f = path.join(root, "dist", deco
     r.fulfill({ json: { text: DOC, engine: "groq" }, headers: { "access-control-allow-origin": "null" } });
   });
   await c2.addInitScript(() => { localStorage.setItem("av:profile", JSON.stringify({ lang: "pt" })); localStorage.setItem("av:aicfg", JSON.stringify({ active: "groq", keys: {}, models: {}, base: {} })); });
-  const p2 = await c2.newPage(); p2.on("pageerror", (e) => errs.push(e.message));
+  const p2 = await c2.newPage(); await p2.route("**/api/conta**", (r) => r.fulfill({ status: 200, contentType: "application/json", body: "{\"ativo\":false}" })); /* contas na nuvem desligadas: testa o modo local */ p2.on("pageerror", (e) => errs.push(e.message));
   await p2.goto("file://" + path.join(root, "dist/aulaviva-studio-standalone.html")); await p2.click("text=Explorar sem criar conta"); await p2.waitForTimeout(400);
   await p2.click("text=Criar com IA"); await p2.fill("#ai-topic", "Ciclo da água"); await p2.waitForSelector("#bncc-level option[value='EF-5']", { state: "attached" }); await p2.selectOption("#bncc-level", "EF-5"); await p2.selectOption("#bncc-comp", "CI"); await p2.waitForSelector(".bncc-item.on"); await p2.click("text=Gerar material");
   await p2.waitForSelector("text=Abrir no editor", { timeout: 15000 });
@@ -63,7 +63,7 @@ const srv = http.createServer((q, r) => { const f = path.join(root, "dist", deco
     const content = first ? "isto não é JSON" : calls.length === 2 ? JSON.stringify({ blocks: Array.from({ length: 6 }, () => ({ type: "open_question", prompt: "Responda." })) }) : DOC;
     r.fulfill({ contentType: "text/event-stream", headers: { "access-control-allow-origin": "null" }, body: "data: " + JSON.stringify({ engine: first ? "reserva" : "groq", choices: [{ delta: { content: "" } }] }) + "\n\ndata: " + JSON.stringify({ choices: [{ delta: { content } }] }) + "\n\ndata: [DONE]\n\n" });
   });
-  const p3 = await c2.newPage(); p3.on("pageerror", (e) => errs.push(e.message));
+  const p3 = await c2.newPage(); await p3.route("**/api/conta**", (r) => r.fulfill({ status: 200, contentType: "application/json", body: "{\"ativo\":false}" })); /* contas na nuvem desligadas: testa o modo local */ p3.on("pageerror", (e) => errs.push(e.message));
   await p3.goto("file://" + path.join(root, "dist/aulaviva-studio-standalone.html")); await p3.click("text=Explorar sem criar conta"); await p3.waitForTimeout(300);
   await p3.fill("#hero-q", "Uma apostila simples sobre o ciclo da água para o 5º ano");
   await p3.keyboard.press("Enter");

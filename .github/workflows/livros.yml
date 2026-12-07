@@ -21,6 +21,10 @@ jobs:
       - run: npm ci
       - name: Baixar os textos
         run: python3 tools/livros-baixar.py . /tmp/livros-res.json
+      - name: Baixar os documentos oficiais (leis, BNCC, diretrizes)
+        run: |
+          sudo apt-get install -y poppler-utils >/dev/null
+          python3 tools/docs-baixar.py .
       - name: Conferir com o build (tamanho de cada texto)
         run: node build.mjs
       - name: Gravar no repositório
