@@ -208,10 +208,26 @@ const axeRun = (p, exclude) => p.evaluate(async (ex) => (await axe.run({ exclude
   }
   ok(pdf && pdf.size > 20000 && Buffer.from(pdf.b64, "base64").slice(0, 5).toString() === "%PDF-", "PDF gerado (" + (pdf && pdf.size) + " bytes)");
   ok(png && Buffer.from(png.b64, "base64").slice(1, 4).toString() === "PNG", "PNG do slide atual gerado");
+  /* a janela de exportação fica na frente do estúdio (antes ficava escondida atrás dele) e tem formatos variados */
+  await p.click(".sl-top button:has-text('Exportar')"); await p.waitForSelector("[data-export=pdfnotes]");
+  ok(await p.evaluate(() => { const b = document.querySelector("[data-export=pdf]").getBoundingClientRect(); const el = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2); return !!(el && el.closest(".dlg")); }), "janela de exportação aparece na frente do estúdio");
+  ok((await p.locator("[data-export]").count()) >= 14, "exportação com muitos formatos (" + (await p.locator("[data-export]").count()) + ")");
+  await p.keyboard.press("Escape");
+  for (const [kind, ext] of [["pdfnotes", ".pdf"], ["hand3", ".pdf"], ["jpgzip", ".zip"], ["html", ".html"], ["txt", ".txt"], ["canva", ".pptx"]]) {
+    const n0 = (await p.evaluate(() => window.__saved.length));
+    await p.click(".sl-top button:has-text('Exportar')"); await p.click("[data-export=" + kind + "]");
+    await p.waitForFunction((n) => window.__saved.length > n, n0, { timeout: 120000 });
+    const f = (await p.evaluate(() => window.__saved)).slice(-1)[0];
+    const buf = Buffer.from(f.b64, "base64");
+    const good = f.name.endsWith(ext) && f.size > 200 && (ext === ".pdf" ? buf.slice(0, 5).toString() === "%PDF-" : ext === ".zip" || ext === ".pptx" ? buf.slice(0, 2).toString() === "PK" : ext === ".html" ? buf.toString().includes("<img") : buf.toString().includes("Slide 1"));
+    ok(good, "exporta " + kind + " (" + f.name + ", " + f.size + " bytes)");
+  }
+  ok(await until(async () => !(await p.locator(".dlg").count())), "janela fecha depois de exportar");
   await p.click(".sl-top button:has-text('Exportar')"); ok(await until(async () => (await p.locator(".sl-anote").count()) === 1), "exportar avisa que animações não vão para PPTX/PDF/PNG");
   if (await p.locator("[data-export=webm1]").count()) {
-    await p.click("[data-export=webm1]"); await p.waitForFunction(() => window.__saved.length >= 4, null, { timeout: 120000 });
-    const wb = (await p.evaluate(() => window.__saved))[3]; ok(wb.name.endsWith(".webm") && Buffer.from(wb.b64, "base64").readUInt32BE(0) === 0x1A45DFA3, "vídeo WebM do slide com animações (" + wb.size + " bytes)");
+    const n1 = await p.evaluate(() => window.__saved.length);
+    await p.click("[data-export=webm1]"); await p.waitForFunction((n) => window.__saved.length > n, n1, { timeout: 120000 });
+    const wb = (await p.evaluate(() => window.__saved)).slice(-1)[0]; ok(wb.name.endsWith(".webm") && Buffer.from(wb.b64, "base64").readUInt32BE(0) === 0x1A45DFA3, "vídeo WebM do slide com animações (" + wb.size + " bytes)");
   } else { ok(true, "WebM indisponível neste navegador (opção escondida)"); await p.keyboard.press("Escape"); }
   await until(async () => (await p.locator(".dlg").count()) === 0);
 

@@ -78,23 +78,45 @@
   }
 
   /* ------------------------------------------------------------ sessão */
+  /* a sessão fica salva neste aparelho por 30 dias (localStorage), renovada sozinha; só sai ao clicar em Sair ou se o servidor recusar */
+  const KEEP_DAYS = 30;
+  const store = { get() { try { return JSON.parse(localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY) || "null"); } catch (e) { return null; } },
+    set(v) { try { if (v) localStorage.setItem(SESSION_KEY, JSON.stringify(v)); else localStorage.removeItem(SESSION_KEY); sessionStorage.removeItem(SESSION_KEY); } catch (e) {} } };
   function setSession(s) {
-    session = s ? { access_token: s.access_token, refresh_token: s.refresh_token, expires_at: s.expires_at || Math.floor(Date.now() / 1000) + (s.expires_in || 3600), user: s.user || (session && session.user) } : null;
-    try { if (session) sessionStorage.setItem(SESSION_KEY, JSON.stringify(session)); else sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+    const keep = (session && session.keep_until) || Date.now() + KEEP_DAYS * 864e5;
+    session = s ? { access_token: s.access_token, refresh_token: s.refresh_token, expires_at: s.expires_at || Math.floor(Date.now() / 1000) + (s.expires_in || 3600), user: s.user || (session && session.user), keep_until: s.keep_until || keep } : null;
+    store.set(session);
     clearTimeout(refreshTimer);
     if (session) refreshTimer = setTimeout(refresh, Math.max(30, session.expires_at - Date.now() / 1000 - 120) * 1000);
   }
-  async function refresh() {
-    if (!session) return;
-    try { setSession(await sb("/auth/v1/token?grant_type=refresh_token", { method: "POST", body: { refresh_token: session.refresh_token }, token: config.anon })); }
-    catch (e) { setSession(null); AV.toast(AV.t("Sua sessão terminou. Entre de novo.")); setTimeout(() => location.reload(), 1500); }
+  let refreshing = null;
+  function refresh() {
+    if (!session) return Promise.resolve();
+    return refreshing || (refreshing = (async () => {
+      try { setSession(await sb("/auth/v1/token?grant_type=refresh_token", { method: "POST", body: { refresh_token: session.refresh_token }, token: config.anon })); }
+      catch (e) {
+        /* sem internet ou servidor instável: mantém a sessão e tenta de novo daqui a pouco */
+        if (!e || !e.status || e.status >= 500 || e.status === 429) { clearTimeout(refreshTimer); refreshTimer = setTimeout(refresh, 30e3); return; }
+        setSession(null); AV.toast(AV.t("Sua sessão terminou. Entre de novo.")); setTimeout(() => location.reload(), 1500);
+      } finally { refreshing = null; }
+    })());
   }
+  /* abas em segundo plano atrasam os timers: ao voltar para a aba, renova se estiver perto de vencer */
+  const wake = () => { if (session && session.expires_at - Date.now() / 1000 < 300) refresh(); };
+  if (typeof addEventListener === "function") { addEventListener("visibilitychange", () => { if (!document.hidden) wake(); }); addEventListener("focus", wake); addEventListener("online", wake); }
   async function restore() {
-    let s = null; try { s = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null"); } catch (e) {}
-    if (!s) return false;
+    const s = store.get();
+    if (!s || !s.refresh_token || (s.keep_until && s.keep_until < Date.now())) { store.set(null); return false; }
     session = s;
-    try { await refresh(); return !!session && (await sb("/rest/v1/rpc/sessao_verificada", { method: "POST", body: {} })) === true; }
-    catch (e) { setSession(null); return false; }
+    try {
+      if (session.expires_at - Date.now() / 1000 < 300) await refresh();
+      else setSession(session);
+      if (!session) return false;
+      return (await sb("/rest/v1/rpc/sessao_verificada", { method: "POST", body: {} })) === true;
+    } catch (e) {
+      if (!e || !e.status || e.status >= 500) return !!session; /* sem internet: entra com o que está salvo */
+      setSession(null); return false;
+    }
   }
 
   /* ------------------------------------------------------------ escolas (Censo Escolar INEP) */

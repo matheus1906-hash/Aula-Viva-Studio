@@ -19,6 +19,8 @@ let fails = 0; const ok = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); 
   await p.click(".auth-go"); await p.waitForTimeout(200);
   ok(/fraca|caracteres/i.test(await p.textContent(".auth-msg")), "senha fraca recusada");
   const PW = "Lousa-Verde#2026";
+  ok(await p.isChecked("#au-remember"), "manter conectado (30 dias) já vem marcado");
+  await p.uncheck("#au-remember"); /* aqui testamos o bloqueio: sem lembrar o aparelho */
   await p.fill("#au-pw", PW); await p.fill("#au-pw2", PW); await p.click(".auth-go");
   await p.waitForSelector(".auth-code", { timeout: 20000 });
   const code = (await p.textContent(".auth-code")).trim();
@@ -36,7 +38,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); 
   await p.reload(); await p.waitForSelector(".auth");
   await p.fill("#au-pw", "errada-1"); await p.click(".auth-go"); await p.waitForTimeout(1500);
   ok(/incorreta/i.test(await p.textContent(".auth-msg")), "senha errada recusada");
-  await p.fill("#au-pw", PW); await p.click(".auth-go"); await p.waitForSelector(".auth", { state: "detached", timeout: 20000 });
+  await p.uncheck("#au-remember"); await p.fill("#au-pw", PW); await p.click(".auth-go"); await p.waitForSelector(".auth", { state: "detached", timeout: 20000 });
   const back = await p.evaluate(() => [AV.LS.get("ai", {}).keys && AV.LS.get("ai", {}).keys.groq, AV.LS.get("profile", {}).name]);
   ok(back[0] === "gsk_SEGREDO" && back[1] === "Profa. Teste", "dados voltam após desbloquear");
   // bloqueio progressivo

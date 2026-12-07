@@ -59,7 +59,7 @@
     const eye = h("button", { class: "btn ghost sm icon", type: "button", "aria-label": "Mostrar senha", onclick: () => { const t = pw.type === "password" ? "text" : "password"; pw.type = t; pw2.type = t; } }, AV.icon("eye"));
     const meter = h("div", { class: "auth-meter", "aria-hidden": "true" }, h("i"), h("i"), h("i"), h("i"));
     const meterTxt = h("span", { class: "small muted", "aria-live": "polite" });
-    const remember = h("input", { type: "checkbox", id: "au-remember" });
+    const remember = h("input", { type: "checkbox", id: "au-remember", checked: true });
     pw.addEventListener("input", () => { const s = AV.Vault.strength(pw.value); [...meter.children].forEach((b, i) => (b.className = i < s ? "s" + s : "")); meterTxt.textContent = mode === "login" ? "" : AV.t(["Muito fraca", "Fraca", "Razoável", "Boa", "Forte"][s]); });
     const submit = h("button", { class: "btn pri auth-go", type: "submit" });
     const form = h("form", { class: "auth-form", novalidate: true, onsubmit: (e) => { e.preventDefault(); go(); } });
@@ -82,7 +82,7 @@
       card.insertBefore(slot, card.lastChild);
       card.lastChild.lastChild.textContent = AV.t("Conta institucional protegida por senha, código enviado ao e-mail e verificação em 2 etapas. Seus materiais ficam criptografados neste aparelho.");
       AV.Conta.mount(slot, async ({ password, user }) => {
-        try { await openVault(password, user); finish(); }
+        try { await openVault(password, user); await AV.Vault.remember(30).catch(() => {}); finish(); }
         catch (e) { AV.toast(AV.t("Não foi possível abrir os materiais deste aparelho.")); }
       });
       card.insertBefore(h("div", { class: "auth-links" }, h("button", { type: "button", class: "btn ghost sm", onclick: () => { AV.Vault.guestMode(); finish(); AV.toast(AV.t("Modo visitante: nada é salvo e a IA exige entrar na conta.")); } }, AV.t("Explorar sem entrar"))), card.lastChild);
@@ -103,7 +103,7 @@
           h("button", { class: "btn pri auth-go", type: "button", onclick: () => { mode = "signup"; draw(); } }, AV.t("Criar conta neste aparelho")));
       } else if (mode === "login") {
         add(form, h("h2", null, AV.t("Que bom ter você de volta")), field("Senha", pw, eye),
-          h("label", { class: "check" }, remember, AV.t("Manter conectado neste aparelho por 7 dias")), msg, submit);
+          h("label", { class: "check" }, remember, AV.t("Manter conectado neste aparelho por 30 dias")), msg, submit);
         submit.textContent = AV.t("Entrar");
         altLinks.append(h("button", { type: "button", class: "btn ghost sm", onclick: () => { mode = "recover"; draw(); } }, AV.t("Esqueci minha senha")));
       } else if (mode === "signup") {
@@ -111,7 +111,7 @@
           exists ? h("p", { class: "note" }, AV.t("Já existe uma conta neste aparelho. Criar outra apaga a conta atual e todos os dados dela.")) : null,
           h("a", { href: "planos.html", class: "note info" }, AV.t("14 dias gratuitos · Planos mensal e anual")),
           field("Seu nome", name), field("Crie uma senha (mínimo 8 caracteres)", pw, eye), h("div", { class: "row", style: { gap: "10px" } }, meter, meterTxt), field("Repita a senha", pw2),
-          h("label", { class: "check" }, remember, AV.t("Manter conectado neste aparelho por 7 dias")), msg, submit);
+          h("label", { class: "check" }, remember, AV.t("Manter conectado neste aparelho por 30 dias")), msg, submit);
         submit.textContent = AV.t("Criar conta e entrar");
       } else {
         add(form, h("h2", null, AV.t("Recuperar o acesso")), h("p", { class: "small muted" }, AV.t("Use o código de recuperação que você guardou ao criar a conta. Ele permite definir uma nova senha sem perder seus materiais.")),
@@ -138,11 +138,11 @@
         else {
           if (exists) { const ks = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith("av:v:")) ks.push(k); } ks.forEach((k) => localStorage.removeItem(k)); localStorage.removeItem("av:vaultmeta"); await AV.Vault.forget(); }
           const code = await AV.Vault.create(pw.value, name.value.trim());
-          if (remember.checked) await AV.Vault.remember(7);
+          if (remember.checked) await AV.Vault.remember(30);
           pw.value = pw2.value = "";
           return showRecovery(code);
         }
-        if (remember.checked) await AV.Vault.remember(7);
+        if (remember.checked) await AV.Vault.remember(30);
         pw.value = pw2.value = ""; finish();
       } catch (e) {
         submit.textContent = label;

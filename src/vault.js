@@ -5,7 +5,7 @@
      (PBKDF2-SHA-256, 600 mil iterações) ou com o código de recuperação. Nada é enviado a servidores. */
   if (!AV.STANDALONE || !window.crypto || !crypto.subtle) return;
   const C = crypto.subtle, enc = new TextEncoder(), dec = new TextDecoder();
-  const ITER = 600000, PLAIN = new Set(["ui", "vaultmeta", "lockout"]);
+  const ITER = 600000, PLAIN = new Set(["ui", "vaultmeta", "lockout", "sb"]);
   function b64(buffer) {
     const bytes = new Uint8Array(buffer), chunks = [];
     for (let i = 0; i < bytes.length; i += 16384) chunks.push(String.fromCharCode(...bytes.subarray(i, i + 16384)));

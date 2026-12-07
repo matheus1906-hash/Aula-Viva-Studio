@@ -25,6 +25,8 @@ const srv = http.createServer((q, r) => { let f = path.join(root, decodeURICompo
     const req = route.request(), u = new URL(req.url()), body = req.postData() ? JSON.parse(req.postData()) : {};
     if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" } });
     const p = u.pathname;
+    if (p === "/rest/v1/rpc/sessao_verificada") return json(route, st.verified.has(current));
+    if (p === "/auth/v1/token" && u.searchParams.get("grant_type") === "refresh_token") return json(route, { access_token: tok(current, st.factor && st.factor.verified ? "aal2" : "aal1"), refresh_token: "r9", expires_in: 3600 });
     if (p === "/rest/v1/rpc/cpf_disponivel") return json(route, body.p_cpf === "52998224725");
     if (p === "/rest/v1/rpc/telefone_disponivel") return json(route, body.p_telefone !== "64911112222");
     if (p === "/rest/v1/perfis" && req.method() === "GET" && st.noProfile) return json(route, []);
@@ -84,8 +86,12 @@ const srv = http.createServer((q, r) => { let f = path.join(root, decodeURICompo
   await p.waitForSelector(".auth", { state: "detached", timeout: 15000 });
   ok(st.factor.verified, "2 etapas ativadas e app liberado");
   ok(await p.evaluate(() => AV.Vault.owner() === "u-1"), "cofre dos materiais vinculado à conta");
+  /* continua conectado depois de recarregar (sessão salva no aparelho por 30 dias, não só na aba) */
+  ok(await p.evaluate(() => !!JSON.parse(localStorage.getItem("av:sb") || "null")), "sessão salva no aparelho (não some ao fechar a aba)");
+  await p.reload(); await p.waitForTimeout(2500);
+  ok((await p.locator(".auth").count()) === 0, "recarregar a página mantém a pessoa conectada");
   // sair e entrar de novo: senha + código do e-mail + app
-  await p.evaluate(() => { sessionStorage.clear(); }); await p.reload(); await p.waitForSelector("#cd-email");
+  await p.evaluate(() => { sessionStorage.clear(); localStorage.removeItem("av:sb"); }); await p.reload(); await p.waitForSelector("#cd-email");
   await p.fill("#cd-email", "ana@escola.br"); await p.fill("#cd-pw", "senha-errada"); await p.click(".auth-go"); await p.waitForTimeout(300);
   ok(/incorretos/.test(await p.textContent(".auth-msg")), "senha errada é recusada");
   await p.fill("#cd-pw", "Lousa-Verde#2026x"); await p.click(".auth-go"); await p.waitForSelector("#cd-code");
@@ -98,7 +104,7 @@ const srv = http.createServer((q, r) => { let f = path.join(root, decodeURICompo
   ok(await p.evaluate(() => AV.Vault.unlocked() && AV.Conta.active()), "login completo: senha + e-mail + app, cofre aberto");
   // cadastro que não foi confirmado: o login manda um código novo e, sem perfil, pede para completar o cadastro
   const p2 = await ctx.newPage(); p2.on("pageerror", (e) => errs.push(e.message));
-  await p2.addInitScript(() => sessionStorage.clear());
+  await p2.addInitScript(() => { sessionStorage.clear(); localStorage.removeItem("av:sb"); });
   st.users["bia@escola.br"] = "Lousa-Azul#2026x"; st.unconfirmed.add("bia@escola.br"); st.noProfile = true; const savedFactor = st.factor; st.factor = null;
   await p2.goto("http://localhost:8851/"); await p2.waitForSelector("#cd-email");
   await p2.fill("#cd-email", "bia@escola.br"); await p2.fill("#cd-pw", "Lousa-Azul#2026x"); await p2.click(".auth-go");
@@ -110,14 +116,14 @@ const srv = http.createServer((q, r) => { let f = path.join(root, decodeURICompo
   await p2.close(); st.noProfile = false; st.factor = savedFactor;
   // volta do link do e-mail
   const p3 = await ctx.newPage(); p3.on("pageerror", (e) => errs.push(e.message));
-  await p3.addInitScript(() => sessionStorage.clear());
+  await p3.addInitScript(() => { sessionStorage.clear(); localStorage.removeItem("av:sb"); });
   await p3.goto("http://localhost:8851/#access_token=" + tok("sess-link") + "&refresh_token=def&expires_in=3600&type=signup");
   await p3.waitForSelector("h2:has-text('E-mail confirmado')", { timeout: 8000 }).catch(() => {});
   ok(await p3.locator("h2:has-text('E-mail confirmado')").count() === 1 && !/access_token/.test(await p3.evaluate(() => location.href)), "link de confirmação: entra direto (pede só a senha) e limpa o endereço");
   await p3.close();
   // link de redefinição de senha: abre "Criar nova senha"
   const p4 = await ctx.newPage(); p4.on("pageerror", (e) => errs.push(e.message));
-  await p4.addInitScript(() => sessionStorage.clear());
+  await p4.addInitScript(() => { sessionStorage.clear(); localStorage.removeItem("av:sb"); });
   await p4.goto("http://localhost:8851/#access_token=" + tok("sess-rec") + "&refresh_token=ghi&expires_in=3600&type=recovery");
   await p4.waitForSelector("h2:has-text('Criar nova senha')", { timeout: 8000 }).catch(() => {});
   ok(await p4.locator("h2:has-text('Criar nova senha')").count() === 1, "link de redefinição de senha abre a tela de nova senha");

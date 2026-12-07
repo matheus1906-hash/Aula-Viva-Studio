@@ -620,7 +620,7 @@
     deck.slides.forEach((s, i) => { const cov = COVERISH.includes(s.layout); applyAnims(s, (e) => magicFor(e, cov)); if (i) { s.transition = cov ? "zoom" : "push"; s.tdur = 0.7; } });
   }
   /* vídeo WebM: canvas + MediaRecorder com o mesmo renderizador e as animações */
-  async function toWebM(deck, idxs, onProgress, signal) {
+  async function toWebM(deck, idxs, onProgress, signal, fmt) {
     if (typeof MediaRecorder === "undefined") throw new Error("Seu navegador não permite gravar vídeo (MediaRecorder). Use uma versão recente do Chrome, Edge ou Firefox.");
     const slides = idxs.map((i) => deck.slides[i]), imgs = {};
     for (const s of slides) await prepare(s, imgs);
@@ -648,11 +648,11 @@
       let finished = false, timer = 0;
       const stream = cv.captureStream(30), stop = () => { try { stream.getTracks().forEach((tr) => tr.stop()); } catch (e) {} };
       const fail = (msg) => { if (finished) return; finished = true; clearTimeout(timer); stop(); reject(Object.assign(new Error(msg), msg === "Exportação cancelada." ? { name: "AbortError" } : {})); };
-      let mime = ""; for (const ty of ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"]) { try { if (!MediaRecorder.isTypeSupported || MediaRecorder.isTypeSupported(ty)) { mime = ty; break; } } catch (e) {} }
+      let mime = ""; for (const ty of (fmt === "mp4" ? ["video/mp4;codecs=avc1", "video/mp4"] : ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"])) { try { if (!MediaRecorder.isTypeSupported || MediaRecorder.isTypeSupported(ty)) { mime = ty; break; } } catch (e) {} }
       const rec = new MediaRecorder(stream, Object.assign({ videoBitsPerSecond: 6000000 }, mime ? { mimeType: mime } : {})), chunks = [];
       rec.ondataavailable = (ev) => { if (ev.data && ev.data.size) chunks.push(ev.data); };
       rec.onerror = () => fail("Não foi possível gravar o vídeo. Tente novamente.");
-      rec.onstop = () => { if (finished) return; finished = true; stop(); const blob = new Blob(chunks, { type: "video/webm" }); if (!blob.size) reject(new Error("O vídeo ficou vazio. Mantenha esta aba visível durante a exportação.")); else resolve(blob); };
+      rec.onstop = () => { if (finished) return; finished = true; stop(); const blob = new Blob(chunks, { type: fmt === "mp4" ? "video/mp4" : "video/webm" }); if (!blob.size) reject(new Error("O vídeo ficou vazio. Mantenha esta aba visível durante a exportação.")); else resolve(blob); };
       if (signal) signal.addEventListener("abort", () => { try { if (rec.state !== "inactive") rec.stop(); } catch (e) {} fail("Exportação cancelada."); });
       frameAt(0); rec.start(250);
       const t0 = performance.now();
@@ -729,6 +729,60 @@
     }
     pdf.setProperties({ title: deck.title, creator: "AulaViva Studio" });
     return pdf.output("blob");
+  }
+  /* PDF com notas do apresentador (A4 em pé: slide em cima, notas embaixo) e folheto para imprimir (2, 3, 4 ou 6 por página) */
+  async function loadPDF() {
+    if (!(window.jspdf && window.jspdf.jsPDF)) await AV.loadScript(AV.LIBS.jspdf);
+    const J = window.jspdf && (window.jspdf.jsPDF || window.jspdf.default);
+    if (!J) throw new Error("Não foi possível carregar o gerador de PDF.");
+    return J;
+  }
+  async function toPDFHandout(deck, per, onProgress) {
+    const J = await loadPDF(), pdf = new J({ orientation: "portrait", unit: "pt", format: "a4", compress: true });
+    const PW = 595.28, PH = 841.89, M = 36, notes = per === "notes", n = notes ? 1 : per;
+    const cols = n >= 4 ? 2 : 1, rows = Math.ceil(n / cols), gap = 16;
+    const lines = per === 3; /* 3 por página: linhas para anotação ao lado */
+    for (let i = 0; i < deck.slides.length; i++) {
+      const k = i % n; if (i && !k) pdf.addPage("a4", "portrait");
+      const s = deck.slides[i], c = await slideCanvas(s, notes ? 1600 : 1100);
+      let w = (PW - 2 * M - (cols - 1) * gap) / cols; if (lines) w = (PW - 2 * M) * 0.55;
+      let h = w * H / W; const cellH = notes ? h : (PH - 2 * M - 20 - (rows - 1) * gap) / rows;
+      if (!notes && h > cellH) { h = cellH; w = h * W / H; }
+      const x = M + (k % cols) * (w + gap), y = M + 20 + Math.floor(k / cols) * (cellH + gap);
+      if (!k) { pdf.setFontSize(9); pdf.setTextColor(110); pdf.text(deck.title.slice(0, 90), M, M + 4); }
+      pdf.addImage(c.toDataURL("image/jpeg", 0.88), "JPEG", x, y, w, h, undefined, "FAST");
+      pdf.setDrawColor(200); pdf.rect(x, y, w, h);
+      pdf.setFontSize(8); pdf.setTextColor(120); pdf.text(String(i + 1), x, y + h + 10);
+      if (lines) { pdf.setDrawColor(210); for (let l = 0; l < 8; l++) { const ly = y + 14 + l * (h - 14) / 8; pdf.line(x + w + 16, ly, PW - M, ly); } }
+      if (notes) {
+        pdf.setFontSize(12); pdf.setTextColor(30); pdf.text("Notas do apresentador", M, y + h + 34);
+        pdf.setFontSize(11); pdf.setTextColor(60);
+        const txt = pdf.splitTextToSize(s.notes || "—", PW - 2 * M); pdf.text(txt.slice(0, 34), M, y + h + 54);
+      }
+      onProgress && onProgress((i + 1) / deck.slides.length);
+    }
+    pdf.setProperties({ title: deck.title, creator: "AulaViva Studio" });
+    return pdf.output("blob");
+  }
+  async function slideBlob(s, type, width) { const c = await slideCanvas(s, width || 1920); return new Promise((res) => c.toBlob(res, type, 0.92)); }
+  async function toImagesZip(deck, type, onProgress) {
+    if (!window.JSZip) await AV.loadScript(AV.LIBS.jszip);
+    const zip = new window.JSZip(), ext = type === "image/jpeg" ? "jpg" : "png";
+    for (let i = 0; i < deck.slides.length; i++) { zip.file("slide-" + String(i + 1).padStart(2, "0") + "." + ext, await slideBlob(deck.slides[i], type)); onProgress && onProgress((i + 1) / deck.slides.length); }
+    return zip.generateAsync({ type: "blob" });
+  }
+  /* apresentação em HTML: um arquivo só, abre em qualquer navegador, com setas, tela cheia e transição suave */
+  async function toHTML(deck, onProgress) {
+    const imgs = [];
+    for (let i = 0; i < deck.slides.length; i++) { imgs.push((await slideCanvas(deck.slides[i], 1600)).toDataURL("image/jpeg", 0.86)); onProgress && onProgress((i + 1) / deck.slides.length); }
+    const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    const notes = deck.slides.map((s) => s.notes || "");
+    return new Blob(['<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(deck.title) + '</title><style>html,body{margin:0;height:100%;background:#0b0f0e;color:#fff;font-family:system-ui,sans-serif;overflow:hidden}#s{position:fixed;inset:0;display:grid;place-items:center}#s img{position:absolute;max-width:100vw;max-height:100vh;width:auto;height:auto;opacity:0;transform:scale(.985);transition:opacity .5s ease,transform .5s ease}#s img.on{opacity:1;transform:none}#b{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:rgba(0,0,0,.55);padding:6px 10px;border-radius:999px;font-size:14px;opacity:.15;transition:opacity .2s}#b:hover{opacity:1}button{background:none;border:0;color:#fff;font-size:20px;cursor:pointer;padding:4px 10px}#n{position:fixed;left:0;right:0;bottom:64px;margin:auto;max-width:900px;background:rgba(0,0,0,.75);padding:12px 16px;border-radius:12px;display:none;white-space:pre-wrap}</style></head><body><div id="s">' + imgs.map((u, i) => '<img alt="Slide ' + (i + 1) + '" src="' + u + '">').join("") + '</div><div id="n"></div><div id="b"><button id="p" aria-label="Anterior">‹</button><span id="c"></span><button id="x" aria-label="Próximo">›</button><button id="f" aria-label="Tela cheia">⛶</button><button id="t" aria-label="Notas">✎</button></div><script>var I=[].slice.call(document.querySelectorAll("#s img")),N=' + JSON.stringify(notes).replace(/</g, "\\u003c") + ',k=0;function go(i){k=Math.max(0,Math.min(I.length-1,i));I.forEach(function(m,j){m.classList.toggle("on",j===k)});c.textContent=(k+1)+" / "+I.length;n.textContent=N[k]||"Sem notas.";location.hash=k+1}var c=document.getElementById("c"),n=document.getElementById("n");document.getElementById("p").onclick=function(){go(k-1)};document.getElementById("x").onclick=function(){go(k+1)};document.getElementById("f").onclick=function(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()};document.getElementById("t").onclick=function(){n.style.display=n.style.display==="block"?"none":"block"};document.getElementById("s").onclick=function(e){go(e.clientX<innerWidth/3?k-1:k+1)};addEventListener("keydown",function(e){if(["ArrowRight","PageDown"," ","Enter"].indexOf(e.key)>=0)go(k+1);else if(["ArrowLeft","PageUp","Backspace"].indexOf(e.key)>=0)go(k-1);else if(e.key==="Home")go(0);else if(e.key==="End")go(I.length-1);else if(e.key==="f")document.getElementById("f").onclick()});go((parseInt(location.hash.slice(1))||1)-1);<\/script></body></html>'], { type: "text/html" });
+  }
+  /* roteiro em texto: títulos, textos e notas de cada slide */
+  function slideTexts(s) { return s.els.filter((e) => e.type === "text" && e.text.trim()).sort((a, b) => a.y - b.y || a.x - b.x).map((e) => e.text.trim()); }
+  function toOutline(deck) {
+    return new Blob([deck.title + "\n" + "=".repeat(Math.min(60, deck.title.length)) + "\n\n" + deck.slides.map((s, i) => "Slide " + (i + 1) + "\n" + slideTexts(s).map((t) => "  " + t.replace(/\n/g, "\n  ")).join("\n") + (s.notes ? "\n  [Notas] " + s.notes : "")).join("\n\n") + "\n"], { type: "text/plain;charset=utf-8" });
   }
   async function toPNG(s) { const c = await slideCanvas(s, 1920); return new Promise((res) => c.toBlob(res, "image/png")); }
 
@@ -2204,34 +2258,68 @@
     }
     function exportDialog() {
       endEdit();
+      const IMPORT = { canva: "No Canva: Criar um design > Importar arquivo > escolha o .pptx baixado.", google: "No Google Slides: Arquivo > Importar slides > Fazer upload > escolha o .pptx baixado.", keynote: "No Keynote: Arquivo > Abrir > escolha o .pptx baixado." };
       const run = async (btn, kind) => {
-        AV.busy(btn, true, "Gerando…");
+        const label = btn.querySelector("b"), old = label ? label.textContent : "";
+        const prog = (verb) => (f) => { if (label) label.textContent = AV.t(verb) + " " + Math.round(f * 100) + "%" + (/Gravando/.test(verb) ? " · " + AV.t("mantenha esta aba aberta") : ""); };
+        btn.disabled = true; btn.setAttribute("aria-busy", "true"); if (label) label.textContent = AV.t("Gerando…");
         try {
-          const name = AV.slug(deck.title);
-          if (kind === "pptx") await AV.saveFile(name + ".pptx", await toPPTX(deck));
-          else if (kind === "pdf") await AV.saveFile(name + ".pdf", await toPDF(deck, (f) => { if (btn.lastChild) btn.lastChild.textContent = " " + AV.t("Gerando") + " " + Math.round(f * 100) + "%"; }));
-          else if (kind === "png") await AV.saveFile(name + "-slide-" + (cur + 1) + ".png", await toPNG(slide()));
+          const name = AV.slug(deck.title) || "apresentacao";
+          if (["pptx", "canva", "google", "keynote"].includes(kind)) { await AV.saveFile(name + ".pptx", await toPPTX(deck)); if (IMPORT[kind]) AV.toast(IMPORT[kind], 9000); }
+          else if (kind === "pdf") await AV.saveFile(name + ".pdf", await toPDF(deck, prog("Gerando")));
+          else if (kind === "pdfnotes") await AV.saveFile(name + "-com-notas.pdf", await toPDFHandout(deck, "notes", prog("Gerando")));
+          else if (/^hand\d$/.test(kind)) await AV.saveFile(name + "-folheto-" + kind.slice(4) + "-por-pagina.pdf", await toPDFHandout(deck, +kind.slice(4), prog("Gerando")));
+          else if (kind === "png") await AV.saveFile(name + "-slide-" + (cur + 1) + ".png", await slideBlob(slide(), "image/png"));
+          else if (kind === "jpg") await AV.saveFile(name + "-slide-" + (cur + 1) + ".jpg", await slideBlob(slide(), "image/jpeg"));
+          else if (kind === "pngzip") await AV.saveFile(name + "-slides-png.zip", await toImagesZip(deck, "image/png", prog("Gerando")));
+          else if (kind === "jpgzip") await AV.saveFile(name + "-slides-jpg.zip", await toImagesZip(deck, "image/jpeg", prog("Gerando")));
+          else if (kind === "html") await AV.saveFile(name + ".html", await toHTML(deck, prog("Gerando")));
+          else if (kind === "txt") await AV.saveFile(name + "-roteiro.txt", toOutline(deck));
+          else if (kind === "doc") { d.close(); AV.createAndOpen("projeto", deck.title, [{ type: "heading", text: deck.title, level: 1 }].concat(...deck.slides.map((sl, i) => { const t = slideTexts(sl); return [{ type: "heading", text: (i + 1) + ". " + (t[0] || "Slide " + (i + 1)).split("\n")[0], level: 2 }].concat(t.slice(1).map((x) => ({ type: "paragraph", text: x })), sl.notes ? [{ type: "callout", style: "dica", text: sl.notes }] : []); }))); return; }
           else {
-            ac = new AbortController(); const prog = (f) => { if (btn.lastChild) btn.lastChild.textContent = " " + AV.t("Gravando") + " " + Math.round(f * 100) + "% · " + AV.t("mantenha esta aba aberta"); };
-            const blob = await toWebM(deck, kind === "webm1" ? [cur] : deck.slides.map((_, i) => i), prog, ac.signal); ac = null;
-            await AV.saveFile(name + (kind === "webm1" ? "-slide-" + (cur + 1) : "") + ".webm", blob);
+            ac = new AbortController(); const mp4 = kind === "mp4", one = kind === "webm1";
+            const blob = await toWebM(deck, one ? [cur] : deck.slides.map((_, i) => i), prog("Gravando"), ac.signal, mp4 ? "mp4" : "webm"); ac = null;
+            await AV.saveFile(name + (one ? "-slide-" + (cur + 1) : "") + (mp4 ? ".mp4" : ".webm"), blob);
           }
           d.close();
         } catch (e) { if (!(e && e.name === "AbortError")) AV.toast((e && e.message) || "Não foi possível exportar."); }
-        AV.busy(btn, false);
+        if (btn.isConnected) { btn.disabled = false; btn.removeAttribute("aria-busy"); if (label) label.textContent = old; }
       };
       let ac = null;
       const animated = deck.slides.some((s) => hasAnim(s) || (s.transition && s.transition !== "none"));
       const item = (kind, ext, color, title, desc) => h("button", { "data-export": kind, onclick: (ev) => run(ev.currentTarget, kind) }, AV.fileBadge(ext, color), h("b", null, title), h("span", null, desc));
       const canRec = typeof MediaRecorder !== "undefined" && !!document.createElement("canvas").captureStream;
-      const d = AV.dialog("Exportar apresentação", h("div", { style: { display: "grid", gap: "12px" } },
-        animated ? h("p", { class: "note info sl-anote", role: "note" }, "Animações e transições não vão para o PowerPoint, o PDF nem a imagem PNG: nesses formatos os elementos saem já na posição final. Para levar o movimento, exporte em vídeo (WebM).") : null,
-        h("div", { class: "menu" },
-        item("pptx", "pptx", "#C2410C", "PowerPoint (.pptx)", "Textos, formas, tabelas e gráficos editáveis; abre no PowerPoint e no Google Slides, com notas"),
-        item("pdf", "pdf", "#B91C1C", "PDF", "Um slide por página, pronto para imprimir ou enviar"),
-        item("png", "png", "#0B6E5F", "Imagem do slide atual (PNG)", "Slide " + (cur + 1) + " em alta resolução (1920 × 1080)"),
-        canRec ? item("webm1", "webm", "#7C3AED", "Vídeo do slide atual (WebM)", "Com animações; gravado em tempo real") : null,
-        canRec ? item("webm", "webm", "#6D28D9", "Vídeo da apresentação (WebM)", "Todos os slides com animações e transições; demora o tempo do vídeo") : null)), { onClose: () => ac && ac.abort() });
+      let canMp4 = false; try { canMp4 = canRec && !!MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported("video/mp4"); } catch (e) {}
+      const group = (t, ...items) => h("section", { class: "sl-exg" }, h("h3", null, t), h("div", { class: "menu" }, items.filter(Boolean)));
+      const n = deck.slides.length;
+      const share = AV.Share && AV.Share.available() ? h("button", { class: "btn pri", style: { width: "100%" }, onclick: () => { d.close(); AV.Share.dialog({ kind: "deck", id: deck.id, title: deck.title, data: deck }); } }, AV.icon("link"), AV.t("Compartilhar por link (sem baixar arquivo)")) : null;
+      const d = AV.dialog("Compartilhar e exportar", h("div", { class: "sl-export", style: { display: "grid", gap: "14px" } },
+        share,
+        animated ? h("p", { class: "note info sl-anote", role: "note" }, "Animações e transições vão no vídeo (WebM/MP4), na apresentação HTML e no PowerPoint só como posição final. Para levar o movimento, exporte em vídeo.") : null,
+        group("Editáveis",
+          item("pptx", "pptx", "#C2410C", "PowerPoint (.pptx)", "Textos, formas, tabelas e gráficos editáveis, com notas"),
+          item("canva", "pptx", "#00A3B4", "Para o Canva", "Baixa o .pptx pronto para importar no Canva"),
+          item("google", "pptx", "#F4B400", "Para o Google Slides", "Baixa o .pptx pronto para importar no Google Slides"),
+          item("keynote", "pptx", "#2563EB", "Para o Keynote (Mac/iPad)", "Baixa o .pptx que abre no Keynote"),
+          item("doc", "doc", "#1D4ED8", "Documento no editor", "Transforma os slides em um documento editável (exporta Word/PDF)")),
+        group("PDF",
+          item("pdf", "pdf", "#B91C1C", "PDF (um slide por página)", "Pronto para enviar, projetar ou imprimir"),
+          item("pdfnotes", "pdf", "#991B1B", "PDF com notas do apresentador", "A4: slide em cima e suas notas embaixo"),
+          item("hand2", "pdf", "#7F1D1D", "Folheto: 2 por página", "Para entregar aos alunos"),
+          item("hand3", "pdf", "#7F1D1D", "Folheto: 3 por página com linhas", "Espaço para anotações ao lado de cada slide"),
+          item("hand6", "pdf", "#7F1D1D", "Folheto: 6 por página", "Economiza papel na impressão")),
+        group("Imagens",
+          item("png", "png", "#0B6E5F", "PNG do slide atual", "Slide " + (cur + 1) + " em 1920 × 1080"),
+          item("jpg", "jpg", "#0F766E", "JPG do slide atual", "Arquivo menor, ideal para WhatsApp e redes"),
+          item("pngzip", "zip", "#065F46", "Todos os slides em PNG (.zip)", n + " imagens em alta resolução"),
+          item("jpgzip", "zip", "#065F46", "Todos os slides em JPG (.zip)", n + " imagens leves")),
+        group("Vídeo e apresentação",
+          canRec ? item("webm1", "webm", "#7C3AED", "Vídeo do slide atual (WebM)", "Com animações; gravado em tempo real") : null,
+          canRec ? item("webm", "webm", "#6D28D9", "Vídeo da apresentação (WebM)", "Todos os slides com animações e transições") : null,
+          canMp4 ? item("mp4", "mp4", "#5B21B6", "Vídeo da apresentação (MP4)", "Formato aceito em todo lugar (celular, YouTube, WhatsApp)") : null,
+          item("html", "html", "#EA580C", "Apresentação em HTML", "Um arquivo que abre em qualquer navegador, com setas, tela cheia e notas")),
+        group("Texto",
+          item("txt", "txt", "#475569", "Roteiro em texto (.txt)", "Todos os textos e notas, slide a slide"))), { onClose: () => ac && ac.abort() });
     }
     function improveTargets() { const s = slide(), pick = selected().filter((e) => e.type === "text"); return { pick, targets: pick.length ? pick : s.els.filter((e) => e.type === "text" && e.text.trim() && !["credit", "qmark", "vst", "kicker"].includes(e.role) && !/^l\d$/.test(e.role || "")) }; }
     async function runImprove(ask, o) {

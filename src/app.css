@@ -197,7 +197,7 @@ textarea.in{min-height:90px;resize:vertical;line-height:1.5}
 @media (max-width:1000px){.ed-mobile-tabs{display:flex}.ed[data-show="edit"] .preview{display:none}.ed[data-show="preview"] .blocks-col{display:none}}
 
 /* Diálogos e folhas */
-.ovl{position:fixed;inset:0;z-index:40;background:rgba(15,23,42,.5);display:grid;place-items:center;padding:16px;animation:fade .15s ease}
+.ovl{position:fixed;inset:0;z-index:56;background:rgba(15,23,42,.5);display:grid;place-items:center;padding:16px;animation:fade .15s ease}
 .dlg{width:min(100%,720px);max-height:calc(100vh - 32px);overflow:auto;background:var(--surface);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.35);padding:20px;display:grid;gap:14px;animation:up .18s ease}
 .dlg.lg{width:min(100%,980px)}
 .dlg-h{display:flex;align-items:center;gap:10px}
@@ -205,7 +205,7 @@ textarea.in{min-height:90px;resize:vertical;line-height:1.5}
 @media (max-width:600px){.ovl{place-items:end stretch;padding:0}.dlg{width:100%;max-height:92vh;border-radius:18px 18px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}}
 @keyframes fade{from{opacity:0}}
 @keyframes up{from{transform:translateY(12px);opacity:0}}
-.toasts{position:fixed;z-index:50;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));display:grid;gap:8px;max-width:min(92vw,360px)}
+.toasts{position:fixed;z-index:58;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));display:grid;gap:8px;max-width:min(92vw,360px)}
 .toast{background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;font-weight:700;font-size:.92rem;box-shadow:var(--shadow);animation:up .2s ease}
 .toast-act{margin-left:12px;padding:4px 10px;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit;font-weight:800;cursor:pointer;pointer-events:auto}
 .ed-ai{display:grid;gap:8px;margin:10px 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
@@ -778,3 +778,5 @@ html.sl-lock,html.sl-lock body{overflow:hidden}
   .sl-file{flex:1 1 auto}
   .sl-ed [data-tip]:hover::after{display:none}
 }
+.sl-exg h3{font:700 .78rem var(--f-b);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 6px}
+.sl-export .menu button[aria-busy=true]{opacity:.7;cursor:progress}
