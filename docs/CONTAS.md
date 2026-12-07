@@ -106,9 +106,20 @@ Opcional:
 - Todo cadastro começa com **14 dias grátis**, contados pelo relógio do servidor. O professor não consegue alterar a data.
 - **E-mail, CPF e celular são únicos**: a mesma pessoa não cria outra conta (nem ganha outro teste grátis).
 - Depois dos 14 dias, sem assinatura, a IA responde "Assine um plano" (os materiais continuam salvos).
-- Para liberar uma assinatura (até existir o pagamento on-line), no Supabase → **Table Editor → perfis**, edite a linha
-  do professor: `plano` = `mensal` ou `anual` e `assinatura_ate` = a data de vencimento. (O Table Editor usa a chave de
-  administrador; o professor não consegue fazer isso pelo site.)
+- Para liberar uma assinatura (até existir o pagamento on-line), rode no **SQL Editor** do Supabase, trocando o e-mail e a data:
+
+  ```sql
+  begin;
+  set local role service_role;
+  select set_config('request.jwt.claims', '{"role":"service_role"}', true);
+  update public.perfis
+  set plano = 'anual', assinatura_ate = '2027-12-31'   -- 'mensal' ou 'anual' e a data de vencimento
+  where email = 'professor@escola.br';
+  commit;
+  select email, plano, assinatura_ate from public.perfis where email = 'professor@escola.br';
+  ```
+
+  O comando age como o servidor do site (chave secreta); pelo site, o professor nunca consegue mudar o próprio plano.
 
 ## RLS sempre ligado
 
