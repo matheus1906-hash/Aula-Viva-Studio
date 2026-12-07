@@ -199,6 +199,11 @@ revoke all on public.perfis, public.sessoes_verificadas, public.eventos_seguranc
 grant select, insert, update on public.perfis to authenticated;
 grant select, delete on public.sessoes_verificadas to authenticated;
 grant select on public.eventos_seguranca to authenticated;
+-- o servidor (chave secreta = papel service_role) grava as sessões confirmadas, lê o plano e registra eventos.
+-- Projetos novos do Supabase não dão essa permissão sozinhos a tabelas novas: ela precisa ser explícita.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on public.perfis, public.sessoes_verificadas, public.eventos_seguranca to service_role;
+grant execute on function public.sessao_verificada(), public.acesso_ativo(), public.telefone_disponivel(text), public.cpf_disponivel(text) to service_role;
 
 -- limpeza de sessões vencidas (rode de vez em quando ou agende com pg_cron)
 create or replace function public.limpar_sessoes() returns void language sql security definer set search_path = public as $$

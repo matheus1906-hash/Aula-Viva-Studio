@@ -132,4 +132,9 @@ set role dono;
 update public.perfis set plano = 'anual', assinatura_ate = '2099-12-31' where id = '11111111-1111-1111-1111-111111111111';
 reset role;
 select assert_true((select plano from public.perfis where id = '11111111-1111-1111-1111-111111111111') = 'anual', 'dono do projeto libera um plano pelo painel do Supabase');
+-- o servidor (service_role) consegue gravar a sessão confirmada e ler o plano
+set role service_role;
+insert into public.sessoes_verificadas (session_id, user_id) values ('cccccccc-0000-0000-0000-000000000009', '11111111-1111-1111-1111-111111111111') on conflict (session_id) do nothing;
+select assert_true((select count(*) from public.perfis where id = '11111111-1111-1111-1111-111111111111') = 1, 'servidor (chave secreta) grava sessões e lê o plano');
+reset role;
 select 'TODOS OS TESTES DO BANCO PASSARAM' as resultado;
