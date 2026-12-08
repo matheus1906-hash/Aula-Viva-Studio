@@ -67,7 +67,8 @@ const Fundo: React.FC<{ claro?: number }> = ({ claro = 0 }) => {
         const x = W * (0.2 + 0.6 * random("bx" + i)) + Math.sin(f / (70 + i * 20) + i) * 120;
         const y = H * (0.2 + 0.6 * random("by" + i)) + Math.cos(f / (90 + i * 15) + i) * 100;
         const r = Math.max(W, H) * (0.35 + 0.1 * i);
-        return <div key={i} style={{ position: "absolute", left: x - r / 2, top: y - r / 2, width: r, height: r, borderRadius: "50%", background: i === 1 ? C.laranja : C.azul, opacity: claro ? 0.08 : 0.16, filter: "blur(120px)" }} />;
+        const cor = i === 1 ? "255,111,0" : "0,102,204", op = claro ? 0.1 : 0.22;
+        return <div key={i} style={{ position: "absolute", left: x - r, top: y - r, width: r * 2, height: r * 2, background: `radial-gradient(circle, rgba(${cor},${op}) 0%, rgba(${cor},${op * 0.45}) 30%, rgba(${cor},0) 65%)` }} />;
       })}
     </AbsoluteFill>
   );
@@ -124,7 +125,7 @@ const MFA: React.FC<{ de: number; ate: number }> = ({ de, ate }) => {
   const code = ["482", "917"];
   return (
     <div style={{ position: "absolute", right: V ? W / 2 - 230 : 70, top: V ? H * 0.06 : 70, width: 460, opacity: o * 0.92, transform: `scale(${0.8 + 0.2 * k})`, transformOrigin: "top right" }}>
-      <div style={{ background: "rgba(30,30,47,.72)", backdropFilter: "blur(10px)", border: `2px solid ${C.azulClaro}`, borderRadius: 24, padding: "20px 26px", color: "#fff", fontFamily: CORPO, display: "flex", alignItems: "center", gap: 20 }}>
+      <div style={{ background: "rgba(30,30,47,.8)", border: `2px solid ${C.azulClaro}`, borderRadius: 24, padding: "20px 26px", color: "#fff", fontFamily: CORPO, display: "flex", alignItems: "center", gap: 20 }}>
         <svg width="70" height="70" viewBox="0 0 70 70"><circle cx="35" cy="35" r="30" stroke="rgba(255,255,255,.2)" strokeWidth="6" fill="none" /><circle cx="35" cy="35" r="30" stroke={C.laranja} strokeWidth="6" fill="none" strokeDasharray={188} strokeDashoffset={188 * (1 - left / 30)} transform="rotate(-90 35 35)" strokeLinecap="round" /><text x="35" y="42" textAnchor="middle" fill="#fff" fontSize="20" fontFamily={TIT} fontWeight="700">{Math.ceil(left)}s</text></svg>
         <div><div style={{ fontSize: 20, opacity: 0.8 }}>Código de verificação (MFA)</div><div style={{ fontFamily: TIT, fontWeight: 800, fontSize: 46, letterSpacing: 6 }}>{code.join(" ")}</div></div>
       </div>
