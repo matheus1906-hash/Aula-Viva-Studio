@@ -18,7 +18,14 @@ for (let i = 0; i < 30; i++) {
   if (i === 29) { console.log("A chave do IndexNow ainda não está no site; nada enviado."); process.exit(0); }
   await sleep(20000);
 }
-const xml = await (await fetch(SITE + "/sitemap.xml", { cache: "no-store" })).text();
+/* depois de um push: espera a Vercel publicar a mesma versão do sitemap gerada aqui */
+const local = fs.existsSync("dist/site/sitemap.xml") ? fs.readFileSync("dist/site/sitemap.xml", "utf8").replace(/<lastmod>[^<]*<\/lastmod>/g, "") : "";
+let xml = "";
+for (let i = 0; i < 45; i++) {
+  xml = await (await fetch(SITE + "/sitemap.xml?v=" + Date.now(), { cache: "no-store" })).text();
+  if (!local || xml.replace(/<lastmod>[^<]*<\/lastmod>/g, "") === local) break;
+  await sleep(20000);
+}
 const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 let prev = new Set();
 try { prev = new Set(fs.readFileSync(prevFile, "utf8").split("\n").filter(Boolean)); } catch (e) {}
