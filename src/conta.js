@@ -119,48 +119,94 @@
     }
   }
 
-  /* ------------------------------------------------------------ escolas (Censo Escolar INEP) */
+  /* ------------------------------------------------------------ escolas (Censo Escolar INEP) e ensino superior (Censo da Educação Superior) */
   const UFS = "AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO".split(" ");
-  const REDE = { 1: "Federal", 2: "Estadual", 3: "Municipal", 4: "Privada" };
+  const UF_NOMES = { AC: "Acre", AL: "Alagoas", AM: "Amazonas", AP: "Amapá", BA: "Bahia", CE: "Ceará", DF: "Distrito Federal", ES: "Espírito Santo", GO: "Goiás", MA: "Maranhão", MG: "Minas Gerais", MS: "Mato Grosso do Sul", MT: "Mato Grosso", PA: "Pará", PB: "Paraíba", PE: "Pernambuco", PI: "Piauí", PR: "Paraná", RJ: "Rio de Janeiro", RN: "Rio Grande do Norte", RO: "Rondônia", RR: "Roraima", RS: "Rio Grande do Sul", SC: "Santa Catarina", SE: "Sergipe", SP: "São Paulo", TO: "Tocantins" };
+  /* rede: 1-4 educação básica; 5-9 ensino superior */
+  const REDE = { 1: "Federal", 2: "Estadual", 3: "Municipal", 4: "Privada", 5: "Superior · pública federal", 6: "Superior · pública estadual", 7: "Superior · pública municipal", 8: "Superior · privada", 9: "Superior · especial" };
+  const FILTROS = [["", "Todas"], ["3", "Municipais"], ["2", "Estaduais"], ["1", "Federais"], ["4", "Privadas"], ["sup", "Faculdades e universidades"]];
   const cacheUf = new Map();
   async function escolasDa(uf) {
     if (!cacheUf.has(uf)) cacheUf.set(uf, fetch("data/escolas/" + uf + ".json", { credentials: "omit" }).then((r) => { if (!r.ok) throw new Error(); return r.json(); }).catch((e) => { cacheUf.delete(uf); throw e; }));
     return cacheUf.get(uf);
   }
-  function schoolPicker() {
-    const state = { uf: "", municipio: 0, municipioNome: "", escola: null };
-    const ufSel = h("select", { class: "in", id: "cd-uf", "aria-label": AV.t("Estado") }, h("option", { value: "" }, AV.t("Estado")), UFS.map((u) => h("option", { value: u }, u)));
+  /* o INEP abrevia muito (EMEF, CMEI, EE...): a busca entende as siglas e o nome por extenso, em qualquer ordem */
+  const SIGLAS = { em: "escola municipal", emef: "escola municipal de ensino fundamental", emei: "escola municipal de educacao infantil", emeief: "escola municipal de educacao infantil e ensino fundamental", ee: "escola estadual", eee: "escola estadual de ensino", eeef: "escola estadual de ensino fundamental", eeefm: "escola estadual de ensino fundamental e medio", eem: "escola estadual de ensino medio", eef: "escola de ensino fundamental", cmei: "centro municipal de educacao infantil", cei: "centro de educacao infantil", ceinf: "centro de educacao infantil", cemei: "centro municipal de educacao infantil", creche: "creche", esc: "escola", col: "colegio", ce: "colegio estadual centro educacional", cee: "centro educacional estadual", ced: "centro educacional", cef: "centro de ensino fundamental", cem: "centro de ensino medio", caic: "centro de atencao integral a crianca", ciep: "centro integrado de educacao publica", etec: "escola tecnica estadual", fatec: "faculdade de tecnologia", if: "instituto federal", uf: "universidade federal", prof: "professor professora", profa: "professora", dr: "doutor", dra: "doutora", pe: "padre", sta: "santa", sto: "santo", n: "nossa", sra: "senhora", mun: "municipal", est: "estadual", inf: "infantil", fund: "fundamental", ens: "ensino", educ: "educacao", ed: "educacao", tec: "tecnico tecnica", int: "integral", apae: "apae associacao de pais e amigos dos excepcionais", senai: "senai", sesi: "sesi", sesc: "sesc", senac: "senac" };
+  const STOP = new Set(["de", "da", "do", "das", "dos", "e", "a", "o"]);
+  const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+  const AMBIG = new Set(["em", "pe", "n", "if", "ed", "est", "int", "inf", "ce", "sta", "sto", "mun", "fund", "tec"]);   /* também são palavras comuns: só viram sigla no começo do nome */
+  const expand = (s) => norm(s).split(" ").map((w, i) => (SIGLAS[w] && (i === 0 || !AMBIG.has(w)) ? w + " " + SIGLAS[w] : w)).join(" ");
+  const MIN = new Set(["de", "da", "do", "das", "dos", "e", "em", "na", "no", "a", "o"]);
+  const SIGLA_KEEP = /^(EM|EMEF|EMEI|EMEIF|EE|EEE|EEEF|EEEFM|EEM|EEF|CMEI|CEI|CEINF|CEMEI|CE|CEE|CED|CEF|CEM|CAIC|CIEP|ETEC|FATEC|APAE|SENAI|SESI|SESC|SENAC|IF|IFG|UFG|USP|UFRJ|UFMG|UNESP|UNICAMP|EJA|CEJA|CEEJA|II|III|IV|VI|VII|VIII|IX|XI|XII)$/;
+  const pretty = (s) => { let paren = false; return String(s).split(/(\s+|-|\/|\(|\)|,)/).map((w, i) => {
+    if (w === "(") paren = true; if (w === ")") paren = false;
+    if (!/[A-Za-zÀ-ú]/.test(w)) return w;
+    const up = w.toUpperCase(), lo = w.toLowerCase();
+    if (SIGLA_KEEP.test(up) || (paren && /^[A-ZÀ-Ú]{2,10}$/.test(w))) return up;
+    return i > 0 && MIN.has(lo) ? lo : lo.charAt(0).toUpperCase() + lo.slice(1);
+  }).join(""); };
+  function schoolPicker(initial) {
+    const state = { uf: "", municipio: 0, municipioNome: "", escola: null, filtro: "", mostrar: 40, manual: false };
+    const ufSel = h("select", { class: "in", id: "cd-uf", "aria-label": AV.t("Estado") }, h("option", { value: "" }, AV.t("Estado")), UFS.map((u) => h("option", { value: u }, u + " · " + UF_NOMES[u])));
     const munSel = h("select", { class: "in", id: "cd-mun", disabled: true, "aria-label": AV.t("Cidade") }, h("option", { value: "" }, AV.t("Cidade")));
-    const q = h("input", { class: "in", id: "cd-escola", type: "search", disabled: true, autocomplete: "off", placeholder: AV.t("Digite o nome da escola"), "aria-label": AV.t("Instituição") });
+    const q = h("input", { class: "in", id: "cd-escola", type: "search", disabled: true, autocomplete: "off", placeholder: AV.t("Digite parte do nome (ex.: municipal joão, CMEI, universidade)"), "aria-label": AV.t("Instituição") });
+    const chips = h("div", { class: "chips cd-filtros", role: "group", "aria-label": AV.t("Tipo de instituição") });
+    const count = h("p", { class: "small muted", "aria-live": "polite" });
     const results = h("div", { class: "cd-results", role: "listbox" });
     const chosen = h("p", { class: "small", "aria-live": "polite" });
-    let data = null;
-    ufSel.addEventListener("change", async () => {
-      Object.assign(state, { uf: ufSel.value, municipio: 0, escola: null }); munSel.textContent = ""; munSel.disabled = true; q.disabled = true; results.textContent = ""; chosen.textContent = "";
-      if (!state.uf) return;
+    const manualIn = h("input", { class: "in", id: "cd-escola-manual", maxlength: 200, autocomplete: "organization", placeholder: AV.t("Nome completo da instituição") });
+    const manualBox = h("div", { class: "cd-manual", hidden: true }, h("p", { class: "small muted" }, AV.t("Escreva o nome da sua instituição. Ela fica registrada no seu cadastro mesmo que ainda não apareça na lista oficial.")), manualIn);
+    const manualBtn = h("button", { type: "button", class: "btn ghost sm", disabled: true, onclick: () => { state.manual = !state.manual; manualBox.hidden = !state.manual; manualBtn.textContent = AV.t(state.manual ? "Voltar para a lista" : "Minha instituição não está na lista"); if (state.manual) { state.escola = null; chosen.textContent = ""; manualIn.value = q.value; manualIn.focus(); } } }, AV.t("Minha instituição não está na lista"));
+    let data = null, index = null;
+    FILTROS.forEach(([k, l]) => chips.appendChild(h("button", { type: "button", class: "chip", "aria-pressed": String(k === state.filtro), onclick: (ev) => { state.filtro = k; state.mostrar = 40; [...chips.children].forEach((b) => b.setAttribute("aria-pressed", String(b === ev.currentTarget))); draw(); } }, AV.t(l))));
+    async function loadUf(uf) {
+      Object.assign(state, { uf, municipio: 0, escola: null }); munSel.textContent = ""; munSel.disabled = true; q.disabled = true; manualBtn.disabled = true; results.textContent = ""; chosen.textContent = ""; count.textContent = "";
+      if (!uf) return;
       munSel.appendChild(h("option", { value: "" }, AV.t("Carregando cidades…")));
       try {
-        data = await escolasDa(state.uf);
-        munSel.textContent = ""; munSel.appendChild(h("option", { value: "" }, AV.t("Cidade")));
+        data = await escolasDa(uf); index = null;
+        munSel.textContent = ""; munSel.appendChild(h("option", { value: "" }, AV.t("Cidade") + " (" + Object.keys(data.municipios).length + ")"));
         Object.entries(data.municipios).sort((a, b) => a[1].localeCompare(b[1], "pt")).forEach(([c, n]) => munSel.appendChild(h("option", { value: c }, n)));
         munSel.disabled = false;
       } catch (e) { munSel.textContent = ""; munSel.appendChild(h("option", { value: "" }, AV.t("Não foi possível carregar"))); }
-    });
-    munSel.addEventListener("change", () => { state.municipio = +munSel.value || 0; state.municipioNome = data && data.municipios[munSel.value] || ""; state.escola = null; chosen.textContent = ""; q.disabled = !state.municipio; q.value = ""; draw(); if (state.municipio) q.focus(); });
-    const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-    function draw() {
-      results.textContent = "";
-      if (!data || !state.municipio) return;
-      const t = norm(q.value.trim());
-      const list = data.escolas.filter((e) => e[2] === state.municipio && (!t || norm(e[1] + " " + e[4]).includes(t))).slice(0, 40);
-      list.forEach((e) => results.appendChild(h("button", { type: "button", role: "option", class: "cd-opt", onclick: () => pick(e) }, h("b", { "data-notr": "" }, e[1]), h("small", { "data-notr": "" }, REDE[e[3]] + (e[4] ? " · " + e[4] : "") + " · INEP " + e[0]))));
-      if (!list.length) results.appendChild(h("p", { class: "small muted" }, AV.t("Nenhuma escola encontrada nesta cidade com esse nome.")));
     }
-    function pick(e) { state.escola = { inep: e[0], nome: e[1] }; q.value = e[1]; results.textContent = ""; chosen.textContent = "✓ " + e[1] + " (INEP " + e[0] + ")"; }
-    q.addEventListener("input", () => { state.escola = null; chosen.textContent = ""; draw(); });
+    ufSel.addEventListener("change", () => loadUf(ufSel.value));
+    function setMun(v) { state.municipio = +v || 0; state.municipioNome = (data && data.municipios[v]) || ""; state.escola = null; state.mostrar = 40; chosen.textContent = ""; q.disabled = !state.municipio; manualBtn.disabled = !state.municipio; q.value = ""; draw(); }
+    munSel.addEventListener("change", () => { setMun(munSel.value); if (state.municipio) q.focus(); });
+    function draw() {
+      results.textContent = ""; count.textContent = "";
+      if (!data || !state.municipio) return;
+      if (!index) index = new Map();
+      const toks = norm(q.value).split(" ").filter((t) => t && !STOP.has(t));
+      const f = state.filtro;
+      const list = data.escolas.filter((e) => {
+        if (e[2] !== state.municipio) return false;
+        if (f === "sup" ? e[3] < 5 : f && String(e[3]) !== f) return false;
+        if (!toks.length) return true;
+        let x = index.get(e[0]); if (!x) { x = expand(e[1] + " " + (e[4] || "") + " " + (e[3] >= 5 ? "faculdade universidade ensino superior" : "")) + " " + e[0]; index.set(e[0], x); }
+        return toks.every((t) => x.includes(t));
+      }).sort((a, b) => (a[5] ? 1 : 0) - (b[5] ? 1 : 0) || a[1].localeCompare(b[1], "pt"));
+      count.textContent = list.length + " " + AV.t(list.length === 1 ? "instituição encontrada" : "instituições encontradas") + " " + AV.t("em") + " " + state.municipioNome;
+      list.slice(0, state.mostrar).forEach((e) => results.appendChild(h("button", { type: "button", role: "option", class: "cd-opt", onclick: () => pick(e) }, h("b", { "data-notr": "" }, pretty(e[1])),
+        h("small", { "data-notr": "" }, REDE[e[3]] + (e[4] ? " · " + pretty(e[4]) : "") + (e[5] ? " · " + AV.t("paralisada no Censo") : "") + (e[3] >= 5 ? " · e-MEC " + (e[0] - 90000000) : " · INEP " + e[0])))));
+      if (list.length > state.mostrar) results.appendChild(h("button", { type: "button", class: "btn sm", onclick: () => { state.mostrar += 80; draw(); } }, AV.t("Mostrar mais") + " (" + (list.length - state.mostrar) + ")"));
+      if (!list.length) results.appendChild(h("p", { class: "small muted" }, AV.t("Nenhuma instituição encontrada com esse nome. Tente outra palavra, troque o filtro ou use \"Minha instituição não está na lista\".")));
+    }
+    function pick(e) { state.escola = { inep: e[0], nome: pretty(e[1]) }; state.manual = false; manualBox.hidden = true; q.value = pretty(e[1]); results.textContent = ""; count.textContent = ""; chosen.textContent = "✓ " + pretty(e[1]) + " (" + (e[3] >= 5 ? "e-MEC " + (e[0] - 90000000) : "INEP " + e[0]) + ")"; }
+    q.addEventListener("input", AV.debounce ? AV.debounce(() => { state.escola = null; state.mostrar = 40; chosen.textContent = ""; draw(); }, 120) : () => { state.escola = null; chosen.textContent = ""; draw(); });
+    /* edição do cadastro: já abre com o estado, a cidade e a instituição atuais */
+    if (initial && initial.uf) (async () => {
+      ufSel.value = initial.uf; await loadUf(initial.uf);
+      if (initial.municipio_ibge) { munSel.value = String(initial.municipio_ibge); setMun(munSel.value); }
+      if (initial.escola_nome) { state.escola = { inep: initial.escola_inep || 0, nome: initial.escola_nome }; chosen.textContent = "✓ " + initial.escola_nome; }
+    })();
     return {
-      el: h("div", { class: "cd-school" }, h("div", { class: "row", style: { flexWrap: "nowrap", gap: "8px" } }, ufSel, munSel), q, results, chosen),
-      value: () => (state.escola ? { uf: state.uf, municipio: state.municipioNome, municipio_ibge: state.municipio, escola_inep: state.escola.inep, escola_nome: state.escola.nome } : null)
+      el: h("div", { class: "cd-school" }, h("div", { class: "row", style: { flexWrap: "nowrap", gap: "8px" } }, ufSel, munSel), chips, q, count, results, chosen, manualBtn, manualBox),
+      value: () => {
+        if (!state.municipio) return null;
+        if (state.manual) { const n = manualIn.value.trim().replace(/\s+/g, " "); return n.length >= 3 ? { uf: state.uf, municipio: state.municipioNome, municipio_ibge: state.municipio, escola_inep: 0, escola_nome: n.slice(0, 200) } : null; }
+        return state.escola ? { uf: state.uf, municipio: state.municipioNome, municipio_ibge: state.municipio, escola_inep: state.escola.inep, escola_nome: state.escola.nome } : null;
+      }
     };
   }
 
@@ -503,6 +549,20 @@
     } catch (x) { area.append(h("p", null, AV.t("Não foi possível iniciar a ativação agora.")), msg); done && setTimeout(() => done(false), 2500); }
   }
 
+  /* trocar a instituição depois do cadastro (mudou de escola, trabalha em outra rede, faculdade...) */
+  function trocarEscola(p) {
+    const school = schoolPicker(p);
+    const msg = h("p", { class: "small", role: "alert" });
+    const d = AV.dialog(AV.t("Alterar instituição"), h("div", { style: { display: "grid", gap: "10px" } },
+      h("p", { class: "small muted" }, AV.t("Escolha o estado, a cidade e a instituição onde você trabalha ou estuda: escolas públicas e privadas, institutos federais, faculdades e universidades.")),
+      school.el, msg,
+      h("div", { class: "row" }, h("button", { class: "btn pri", id: "cd-salvar-escola", onclick: async () => {
+        const v = school.value(); if (!v) { msg.textContent = AV.t("Escolha a instituição na lista ou escreva o nome dela."); return; }
+        try { await sb("/rest/v1/perfis?id=eq." + session.user.id, { method: "PATCH", body: v, prefer: "return=minimal" }); d.close(); AV.toast(AV.t("Instituição atualizada.")); AV.route(); }
+        catch (x) { msg.textContent = x.message; }
+      } }, AV.t("Salvar")), h("button", { class: "btn ghost", onclick: () => d.close() }, AV.t("Cancelar")))));
+  }
+
   /* ------------------------------------------------------------ painel "Conta e segurança" (institucional) */
   function panel() {
     if (!session) return null;
@@ -517,9 +577,11 @@
       h("h3", null, AV.t("Atividade recente da conta")), events);
     (async () => {
       try {
-        const [p] = await sb("/rest/v1/perfis?select=nome,email,telefone,cpf,uf,municipio,escola_nome,escola_inep&id=eq." + session.user.id);
+        const [p] = await sb("/rest/v1/perfis?select=nome,email,telefone,cpf,uf,municipio,municipio_ibge,escola_nome,escola_inep&id=eq." + session.user.id);
         info.textContent = "";
-        if (p) info.append(h("p", null, h("b", { "data-notr": "" }, p.nome), " · ", h("span", { "data-notr": "" }, p.email)), h("p", { class: "muted" }, h("span", { "data-notr": "" }, p.escola_nome + " (INEP " + p.escola_inep + ") · " + p.municipio + "/" + p.uf), " · CPF ***." + p.cpf.slice(3, 6) + ".***-" + p.cpf.slice(9)));
+        const cod = (p) => (!p.escola_inep ? "" : p.escola_inep >= 90000000 ? " (e-MEC " + (p.escola_inep - 90000000) + ")" : " (INEP " + p.escola_inep + ")");
+        if (p) info.append(h("p", null, h("b", { "data-notr": "" }, p.nome), " · ", h("span", { "data-notr": "" }, p.email)), h("p", { class: "muted" }, h("span", { "data-notr": "" }, p.escola_nome + cod(p) + " · " + p.municipio + "/" + p.uf), " · CPF ***." + p.cpf.slice(3, 6) + ".***-" + p.cpf.slice(9)),
+          h("button", { class: "btn sm", id: "cd-trocar-escola", onclick: () => trocarEscola(p) }, AV.icon("pen"), AV.t("Alterar instituição")));
         const a = await accessInfo().catch(() => null);
         if (a) info.append(h("p", null, h("span", { class: "chip " + (a.active ? "pri" : "acc") }, a.plano === "vitalicio" ? AV.t("Acesso vitalício") : a.plano === "teste" ? AV.t("Teste gratuito") : AV.t(a.plano === "anual" ? "Plano anual" : "Plano mensal")), " ",
           a.plano === "vitalicio" ? AV.t("sem data para acabar") : a.active ? AV.t("válido até") + " " + new Date(a.until).toLocaleDateString() + " (" + a.days + " " + AV.t(a.days === 1 ? "dia" : "dias") + ")" : h("a", { href: "planos.html", target: "_blank", rel: "noopener" }, AV.t("Teste encerrado: ver planos"))));
@@ -550,6 +612,6 @@
     userId: () => (session && session.user && session.user.id) || "",
     report: (tipo, detalhe) => { if (session) conta("evento", { tipo, detalhe }).catch(() => {}); },
     /* utilidades puras (também usadas nos testes) */
-    cpfValido, emailValido, telefoneValido, maskCpf, maskPhone
+    cpfValido, emailValido, telefoneValido, maskCpf, maskPhone, schoolPicker, prettyName: (s) => pretty(s), searchText: (s) => expand(s)
   };
 })(globalThis.AV = globalThis.AV || {});

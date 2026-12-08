@@ -5,7 +5,7 @@
   "scripts": {
     "build": "node build.mjs",
     "test": "node tests/importers.test.mjs && node tests/exporters.test.mjs && node tests/atividades.test.mjs && node tests/api.test.mjs && node tests/intent.test.mjs && node tests/shield.test.mjs && node tests/conta.test.mjs && node tests/kinds.test.mjs && node tests/research.test.mjs && node tests/imagens.test.mjs && node tests/supabase-keys.test.mjs",
-    "test:e2e": "node tests/smoke.cjs && node tests/regress.cjs && node tests/standalone.cjs && node tests/auth.cjs && node tests/reader.cjs && node tests/acervo.cjs && node tests/share.cjs && node tests/conta-ui.cjs && node tests/nuvem.cjs && node tests/seo.cjs && node tests/slides.cjs && node tests/slides-fx.cjs && node tests/motion.cjs",
+    "test:e2e": "node tests/smoke.cjs && node tests/regress.cjs && node tests/standalone.cjs && node tests/auth.cjs && node tests/reader.cjs && node tests/acervo.cjs && node tests/share.cjs && node tests/conta-ui.cjs && node tests/nuvem.cjs && node tests/escolas.cjs && node tests/seo.cjs && node tests/slides.cjs && node tests/slides-fx.cjs && node tests/motion.cjs",
     "test:a11y": "node tests/a11y.cjs",
     "perf": "node tests/perf.cjs"
   },

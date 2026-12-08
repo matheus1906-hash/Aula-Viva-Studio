@@ -8,7 +8,7 @@ const srv = http.createServer((q, r) => { let f = path.join(root, decodeURICompo
   const b = await chromium.launch(); const errs = [];
   const SB = "https://teste123.supabase.co";
   const users = { "ana@escola.br": "Lousa-Verde#2026x" };
-  const rows = new Map(); let clock = 0; let plano = "teste";
+  const rows = new Map(); let clock = 0; let plano = "teste"; let patched = null;
   const stamp = () => new Date(Date.UTC(2026, 0, 1) + (++clock) * 1000).toISOString();
   const json = (route, o, status = 200) => route.fulfill({ status, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(o) });
   const tok = (sid) => "h." + Buffer.from(JSON.stringify({ sub: "u-1", session_id: sid, aal: "aal1" })).toString("base64url") + ".s";
@@ -29,7 +29,8 @@ const srv = http.createServer((q, r) => { let f = path.join(root, decodeURICompo
       if (p === "/auth/v1/token" && u.searchParams.get("grant_type") === "password") { if (users[body.email] !== body.password) return json(route, { msg: "Invalid login credentials" }, 400); sid = name + "-" + (++n); return json(route, { access_token: tok(sid), refresh_token: "r", expires_in: 3600, user: { id: "u-1", email: body.email, user_metadata: { nome: "Ana" } } }); }
       if (p === "/auth/v1/token") return json(route, { access_token: tok(sid), refresh_token: "r", expires_in: 3600 });
       if (p === "/auth/v1/user") return json(route, { id: "u-1", email: "ana@escola.br", user_metadata: { nome: "Ana" }, factors: [] });
-      if (p === "/rest/v1/perfis") return json(route, [{ plano, teste_ate: new Date(Date.now() + 5 * 864e5).toISOString(), assinatura_ate: plano === "vitalicio" ? "2999-12-31T23:59:59+00:00" : null, nome: "Ana", email: "ana@escola.br", telefone: "64999998888", cpf: "52998224725", uf: "GO", municipio: "Rio Verde", escola_nome: "Escola", escola_inep: 1 }]);
+      if (p === "/rest/v1/perfis" && req.method() === "PATCH") { patched = body; return route.fulfill({ status: 204, headers: { "access-control-allow-origin": "*" } }); }
+      if (p === "/rest/v1/perfis") return json(route, [{ plano, teste_ate: new Date(Date.now() + 5 * 864e5).toISOString(), assinatura_ate: plano === "vitalicio" ? "2999-12-31T23:59:59+00:00" : null, nome: "Ana", email: "ana@escola.br", telefone: "64999998888", cpf: "52998224725", uf: "GO", municipio: "Rio Verde", municipio_ibge: 5218805, escola_nome: "Escola", escola_inep: 52000001 }]);
       if (p === "/rest/v1/dados_usuario") {
         if (!verified.has(sid)) return json(route, { message: "permission denied" }, 403);
         if (req.method() === "POST") {
@@ -104,6 +105,12 @@ const srv = http.createServer((q, r) => { let f = path.join(root, decodeURICompo
   plano = "vitalicio";
   await B.page.evaluate(() => (location.hash = "config")); await B.page.waitForSelector("text=Acesso vitalício", { timeout: 8000 }).catch(() => {});
   ok(await B.page.locator("text=Acesso vitalício").count() > 0, "configurações mostram o acesso vitalício");
+  /* trocar a instituição depois do cadastro */
+  await B.page.click("#cd-trocar-escola"); await B.page.waitForSelector(".ovl #cd-uf");
+  await B.page.waitForFunction(() => document.querySelector(".ovl #cd-mun").options.length > 200, null, { timeout: 10000 }).catch(() => {});
+  await B.page.fill(".ovl #cd-escola", "universidade"); await B.page.click(".ovl .cd-filtros button:has-text('Faculdades e universidades')"); await B.page.waitForTimeout(300);
+  await B.page.locator(".ovl .cd-opt").first().click(); await B.page.click("#cd-salvar-escola"); await B.page.waitForTimeout(500);
+  ok(patched && patched.municipio === "Rio Verde" && patched.escola_inep > 90000000, "configurações: troca a instituição por uma universidade da mesma cidade");
   ok(!errs.length, "sem erros de página " + errs.join(" | "));
   await b.close(); srv.close(); process.exit(fails ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

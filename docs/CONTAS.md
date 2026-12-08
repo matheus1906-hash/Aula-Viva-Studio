@@ -166,3 +166,18 @@ refeita e os materiais voltam da conta. As chaves de IA de cada pessoa continuam
 
 Rode `supabase/liberar-acesso.sql` no SQL Editor trocando o e-mail. Quem já tem conta recebe o acesso na
 hora; quem ainda vai se cadastrar com esse e-mail já entra com o acesso vitalício.
+
+## Base de instituições (cadastro e configurações)
+
+`data/escolas/<UF>.json` traz todas as instituições de ensino do Brasil, por estado e cidade (5.570 municípios):
+escolas de educação básica do Censo Escolar (em atividade e paralisadas; redes federal, estadual, municipal e
+privada) e todas as instituições de ensino superior do Censo da Educação Superior (universidades, centros
+universitários, faculdades, institutos federais e CEFETs, públicas e privadas), em cada cidade onde têm sede ou
+curso presencial. Para atualizar com um Censo novo:
+
+```bash
+python3 -I tools/escolas-gerar.py microdados_ed_basica_<ano>.csv microdados_censo_da_educacao_superior_<ano>.zip data/escolas
+```
+
+Instituições do ensino superior usam o código `90000000 + código e-MEC`; instituições digitadas à mão
+("Minha instituição não está na lista") ficam com o código 0.
