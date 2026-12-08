@@ -148,10 +148,10 @@ fs.writeFileSync("dist/aulaviva-studio-standalone.html", solo.replace('<svg widt
 fs.mkdirSync("dist/site", { recursive: true });
 /* site oficial: cabeçalho de SEO (título, descrição, dados estruturados) e conteúdo para quem não roda JavaScript */
 fs.writeFileSync("dist/site/index.html", fs.readFileSync("dist/aulaviva-studio-standalone.html", "utf8")
-  .replace("<title>AulaViva Studio</title>", () => "<title>" + HOME_TITLE + "</title>" + homeHead())
+  .replace(/<meta name="description"[^>]*>/, "").replace("<title>AulaViva Studio</title>", () => "<title>" + HOME_TITLE + "</title>" + homeHead({ modelos: modelos.length, livros: livros.length }))
   .replace("<body>", () => "<body>" + NOSCRIPT));
 fs.copyFileSync("data/og.png", "dist/site/og.png");
-const seo = buildSeo({ outDir: "dist/site", modelos, bncc: JSON.parse(bnccRaw) });
+const seo = buildSeo({ outDir: "dist/site", modelos, bncc: JSON.parse(bnccRaw), livros, obras });
 console.log("SEO: páginas no sitemap", seo.pages);
 // Apenas a distribuição offline transporta o acervo inteiro no HTML.
 const offline = fs.readFileSync("dist/site/index.html", "utf8").replace("AV.STANDALONE=true;", () =>

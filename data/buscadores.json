@@ -1,0 +1,6 @@
+{
+  "_como_usar": "Cole aqui o código 'content' da meta tag de verificação de cada buscador (é público, não é senha). Ex.: google = valor de <meta name=\"google-site-verification\" content=\"...\">",
+  "google": "",
+  "bing": "",
+  "yandex": ""
+}

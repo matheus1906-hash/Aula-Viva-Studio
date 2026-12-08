@@ -1,0 +1,38 @@
+name: buscadores
+# Depois de cada publicação na Vercel, avisa os buscadores (IndexNow) das páginas novas.
+# Toda segunda-feira reenvia o sitemap inteiro.
+on:
+  deployment_status:
+  schedule:
+    - cron: "17 9 * * 1"
+  workflow_dispatch:
+    inputs:
+      tudo:
+        description: "Enviar todas as páginas"
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: buscadores
+  cancel-in-progress: false
+jobs:
+  indexnow:
+    if: github.event_name != 'deployment_status' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/cache/restore@v4
+        with:
+          path: .indexnow-urls.txt
+          key: indexnow-${{ github.run_id }}
+          restore-keys: indexnow-
+      - run: node tools/indexnow.mjs ${{ (github.event_name == 'schedule' || inputs.tudo) && '--all' || '' }} .indexnow-urls.txt
+      - uses: actions/cache/save@v4
+        with:
+          path: .indexnow-urls.txt
+          key: indexnow-${{ github.run_id }}

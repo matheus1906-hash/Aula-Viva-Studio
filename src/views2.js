@@ -344,6 +344,17 @@
       } else { const grid = h("div", { class: "shelf" }); shelf.appendChild(grid); AV.renderChunked(grid, l, (b) => bookCard(b, bookDetail), 24); }
     }
   };
+  /* links diretos vindos do Google e das páginas públicas: #livro/<id> e #obra/<id> */
+  V.livro = { title: "Livros e e-books", nav: "acervo", render(main, arg) {
+    const r = V.acervo.render(main);
+    loadLivros().then((l) => { const b = l.find((x) => x.id === decodeURIComponent(arg || "")); if (b) bookDetail(b); }).catch(() => {});
+    return r;
+  } };
+  V.obra = { title: "Livros e e-books", nav: "acervo", render(main, arg) {
+    const r = V.acervo.render(main);
+    loadAcervo().then((a) => { const o = (a.obras || a || []).find((x) => x.id === decodeURIComponent(arg || "")); if (o && AV.fichaObra) AV.fichaObra(o); }).catch(() => {});
+    return r;
+  } };
   V.acervo = {
     title: "Livros e e-books",
     render(main) {

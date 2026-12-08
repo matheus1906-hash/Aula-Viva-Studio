@@ -802,3 +802,5 @@ html.sl-lock,html.sl-lock body{overflow:hidden}
 .sl-tA{background:linear-gradient(135deg,#94a3b8,#cbd5e1)}
 .sl-tB{background:linear-gradient(135deg,var(--pri,#0B6E5F),#34d399)}
 .sl-tcard>span{font-size:.72rem;line-height:1.15}
+
+.auth-explore{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:14px;font-size:.9rem}.auth-explore a{color:inherit;text-decoration:underline;text-underline-offset:3px;opacity:.9}.auth-explore a:hover{opacity:1}

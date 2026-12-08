@@ -22,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [smoke, regress, standalone, auth, reader, acervo, share, conta-ui, nuvem, slides, slides-fx, motion, live, a11y, perf]
+        suite: [smoke, regress, standalone, auth, reader, acervo, share, conta-ui, nuvem, seo, slides, slides-fx, motion, live, a11y, perf]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

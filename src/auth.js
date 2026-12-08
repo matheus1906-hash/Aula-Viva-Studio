@@ -52,7 +52,9 @@
       h("p", { class: "auth-lead" }, AV.t("A plataforma que prepara suas aulas com você: crie materiais completos com IA, transforme-os em PDF interativo, Word ou PowerPoint e leve para a sala em minutos.")),
       h("ul", { class: "auth-feats" },
         [["wand", "Materiais alinhados à BNCC em português, inglês e espanhol"], ["film", "Vídeos animados, atividades e 590 modelos prontos"], ["shelf", "Biblioteca com livros reais em domínio público"], ["exam", "Provas e listas com gabarito e versão do aluno"]].map(([i, t]) => h("li", null, AV.appIcon(i, "transparent"), AV.t(t)))),
-      imgs.length ? h("div", { class: "auth-gallery" }, h("div", { class: "auth-frame" }, imgs), cap, dots) : null);
+      imgs.length ? h("div", { class: "auth-gallery" }, h("div", { class: "auth-frame" }, imgs), cap, dots) : null,
+      h("nav", { class: "auth-explore", "aria-label": AV.t("Conheça sem entrar") }, h("b", null, AV.t("Conheça sem entrar:")),
+        [["/temas/", "Guias para professores"], ["/modelos/", "Modelos prontos"], ["/bncc/", "Habilidades da BNCC"], ["/biblioteca/", "Livros grátis"], ["/acervo/", "Acervo acadêmico"]].map(([u, t]) => h("a", { href: u }, AV.t(t)))));
     /* formulário */
     const msg = h("p", { class: "auth-msg", role: "alert" });
     const name = h("input", { class: "in", id: "au-name", autocomplete: "name", placeholder: "Profa. Ana Souza", maxlength: 80 });
