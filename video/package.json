@@ -1,0 +1,26 @@
+{
+  "name": "aulaviva-video-lancamento",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Vídeo de lançamento do AulaViva Studio (16:9 e 9:16, 4K) feito com Remotion",
+  "scripts": {
+    "preparar": "python3 tools/trilha.py && node tools/qr.mjs",
+    "studio": "remotion studio",
+    "render:pc": "remotion render LancamentoPC out/aulaviva-lancamento-pc-4k.mov --codec=prores --prores-profile=standard",
+    "render:mobile": "remotion render LancamentoMobile out/aulaviva-lancamento-mobile-4k.mov --codec=prores --prores-profile=standard",
+    "mp4": "for v in pc mobile; do ffmpeg -y -i out/aulaviva-lancamento-$v-4k.mov -c:v libx264 -preset slow -crf 16 -pix_fmt yuv420p -profile:v high -level 5.1 -c:a aac -b:a 320k -movflags +faststart out/aulaviva-lancamento-$v-4k.mp4; done",
+    "entregas": "node tools/entregas.mjs out/entregas"
+  },
+  "dependencies": {
+    "@fontsource/montserrat": "^5.3.1",
+    "@fontsource/open-sans": "^5.3.1",
+    "@remotion/cli": "^4.0.549",
+    "@remotion/media-utils": "^4.0.549",
+    "@types/react": "^19.3.3",
+    "qrcode": "^1.5.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.549",
+    "typescript": "^7.0.2"
+  }
+}
