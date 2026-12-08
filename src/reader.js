@@ -28,14 +28,25 @@
     }
     return pages;
   }
+  /* digitalização: no site, as partes vêm da CDN do GitHub e são juntadas aqui; no arquivo offline, do disco */
+  async function scanSource(book) {
+    if (!AV.SCAN_CDN || !book.facsimileParts || !book.facsimileParts.length || location.protocol === "file:") return { url: "data/facsimiles/" + encodeURIComponent(book.id) + ".pdf" };
+    const parts = await Promise.all(book.facsimileParts.map(async (n) => { const r = await fetch(AV.SCAN_CDN + encodeURIComponent(n), { credentials: "omit", referrerPolicy: "no-referrer" }); if (!r.ok) throw new Error("scan " + r.status); return new Uint8Array(await r.arrayBuffer()); }));
+    const all = new Uint8Array(parts.reduce((n, p) => n + p.length, 0)); let o = 0; parts.forEach((p) => { all.set(p, o); o += p.length; });
+    if (book.facsimileSha256 && crypto.subtle) { const hx = [...new Uint8Array(await crypto.subtle.digest("SHA-256", all))].map((b) => b.toString(16).padStart(2, "0")).join(""); if (hx !== book.facsimileSha256) throw new Error("scan hash"); }
+    return { data: all };
+  }
   async function loadText(book, signal) {
     let response;
     if (AV.TEXTOS_INLINE) {
       const bytes = Uint8Array.from(atob(AV.TEXTOS_INLINE[book.id]), (c) => c.charCodeAt(0));
       response = new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip")));
     } else {
-      response = await fetch("data/textos/" + encodeURIComponent(book.id) + ".txt?v=" + book.bytes, { signal, credentials: "omit", redirect: "error", referrerPolicy: "no-referrer" });
+      response = await fetch("data/textos/" + encodeURIComponent(book.id) + ".txt.gz?v=" + book.bytes, { signal, credentials: "omit", redirect: "error", referrerPolicy: "no-referrer" });
       if (!response.ok) throw new Error();
+      /* o arquivo vem comprimido; se o servidor já descomprimiu no caminho, usa direto */
+      const raw = new Uint8Array(await response.arrayBuffer());
+      response = raw[0] === 0x1f && raw[1] === 0x8b ? new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("gzip"))) : new Response(raw);
     }
     const buffer = await response.arrayBuffer();
     if (buffer.byteLength !== book.bytes) throw new Error();
@@ -152,7 +163,7 @@
             const lib = await import("./reader-pdf/pdf.min.mjs");
             if (closed || ticket !== generation) return;
             lib.GlobalWorkerOptions.workerSrc = "./reader-pdf/pdf.worker.min.mjs";
-            loading = lib.getDocument({ url: "data/facsimiles/" + encodeURIComponent(book.id) + ".pdf", isEvalSupported: false, enableXfa: false, useSystemFonts: true, wasmUrl: "reader-pdf/wasm/", standardFontDataUrl: "reader-pdf/standard_fonts/", cMapUrl: "reader-pdf/cmaps/", cMapPacked: true });
+            loading = lib.getDocument({ ...(await scanSource(book)), isEvalSupported: false, enableXfa: false, useSystemFonts: true, wasmUrl: "reader-pdf/wasm/", standardFontDataUrl: "reader-pdf/standard_fonts/", cMapUrl: "reader-pdf/cmaps/", cMapPacked: true });
           }
           pdf = await loading.promise;
           const sh = await pdf.getPage(page() + 1);

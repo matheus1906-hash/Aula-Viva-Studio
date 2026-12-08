@@ -1,3 +1,4 @@
+import { execSync } from "node:child_process";
 import fs from "node:fs";
 import { createHash } from "node:crypto";
 import { readingText } from "./reading-text.mjs";
@@ -67,6 +68,7 @@ const acervo = { repositorios: repos, obras };
 const { extras, edicoes } = JSON.parse(fs.readFileSync("data/edicoes.json", "utf8"));
 const livros = JSON.parse(fs.readFileSync("data/livros.json", "utf8")).concat(extras);
 const textosInline = {};
+fs.rmSync("dist/site/data/textos", { recursive: true, force: true });
 for (const dir of ["dist/data/textos", "dist/site/data/textos"]) fs.mkdirSync(dir, { recursive: true });
 for (const livro of livros) {
   const edicao = edicoes[livro.id];
@@ -79,7 +81,8 @@ for (const livro of livros) {
   livro.bytes = formatted.length;
   livro.local = "data/textos/" + livro.id + ".txt";
   fs.writeFileSync("dist/" + livro.local, formatted);
-  fs.writeFileSync("dist/site/" + livro.local, formatted);
+  /* no site, o texto vai comprimido (o leitor descomprime): cada versão publicada fica bem menor */
+  fs.writeFileSync("dist/site/" + livro.local + ".gz", gzipSync(formatted, { level: 9 }));
   /* a versão offline (um arquivo só) leva só o acervo original; os demais livros abrem pelo site */
   if (edicao.inline !== false) textosInline[livro.id] = gzipSync(formatted).toString("base64");
 }
@@ -101,7 +104,7 @@ for (const livro of livros) {
     const txt = Buffer.from(parts.join("\n").replace(/\n{3,}/g, "\n\n").trim() + "\n");
     const livro = { id, title, authors: ["Brasil. Ministério da Educação"], year: 2018, group: "Documentos oficiais e legislação", area: "Educação", lang: "pt", doc: true, obra,
       credit: "Habilidades da BNCC (MEC, 2018), organizadas a partir dos dados abertos bncc-dados (CC BY 4.0)", read: "http://basenacionalcomum.mec.gov.br/", bytes: txt.length, local: "data/textos/" + id + ".txt" };
-    fs.writeFileSync("dist/" + livro.local, txt); fs.writeFileSync("dist/site/" + livro.local, txt);
+    fs.writeFileSync("dist/" + livro.local, txt); fs.writeFileSync("dist/site/" + livro.local + ".gz", gzipSync(txt, { level: 9 }));
     textosInline[id] = gzipSync(txt).toString("base64");
     livros.push(livro);
   };
@@ -140,7 +143,15 @@ const shotsInline = JSON.stringify(shotFiles.map((f) => "data:image/webp;base64,
 const CSP = JSON.parse(fs.readFileSync("vercel.json", "utf8")).headers[0].headers.find((x) => x.key === "Content-Security-Policy").value.replace(/;\s*frame-ancestors[^;]*/, "");
 
 fs.writeFileSync("dist/csp.txt", CSP);
-const inline = "globalThis.AV=globalThis.AV||{};AV.STANDALONE=true;AV.BNCC_INLINE=" + bnccRaw.replace(/<\//g, "<\\/") + ";AV.LOGIN_SHOTS=" + shots + ";AV.MODELOS_INLINE=" + JSON.stringify(modelos).replace(/<\//g, "<\\/") + ";AV.ACERVO_INLINE=" + JSON.stringify(acervo).replace(/<\//g, "<\\/") + ";AV.LIVROS_INLINE=" + JSON.stringify(livros).replace(/<\//g, "<\\/") + ";\n";
+/* digitalizações: partes de até 6 MB servidas pela CDN do GitHub (jsDelivr), no commit desta versão */
+{
+  const files = fs.readdirSync("data/facsimiles").sort();
+  for (const book of livros.filter((b) => b.facsimile)) { const f = book.id + ".pdf"; book.facsimileParts = files.filter((n) => n === f || n.startsWith(f + ".")); }
+}
+let SCAN_SHA = process.env.VERCEL_GIT_COMMIT_SHA || "";
+if (!/^[0-9a-f]{40}$/.test(SCAN_SHA)) { try { SCAN_SHA = execSync("git rev-parse HEAD", { encoding: "utf8" }).trim(); } catch (e) { SCAN_SHA = "main"; } }
+const SCAN_CDN = "https://cdn.jsdelivr.net/gh/matheus1906-hash/Aula-Viva-Studio@" + SCAN_SHA + "/data/facsimiles/";
+const inline = "globalThis.AV=globalThis.AV||{};AV.STANDALONE=true;AV.SCAN_CDN=" + JSON.stringify(SCAN_CDN) + ";AV.BNCC_INLINE=" + bnccRaw.replace(/<\//g, "<\\/") + ";AV.LOGIN_SHOTS=" + shots + ";AV.MODELOS_INLINE=" + JSON.stringify(modelos).replace(/<\//g, "<\\/") + ";AV.ACERVO_INLINE=" + JSON.stringify(acervo).replace(/<\//g, "<\\/") + ";AV.LIVROS_INLINE=" + JSON.stringify(livros).replace(/<\//g, "<\\/") + ";\n";
 const solo = shellSrc.replace("<!--ICONS-->", () => icons).replace("/*CSS*/", () => css).replace("/*JS*/", () => inline + js)
   .replace("<title>", '<!doctype html><html lang="pt-BR" translate="no" class="notranslate"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="' + CSP + '"><meta name="referrer" content="no-referrer"><title>').replace("<style>", "<style>body{margin:0}") + "</body></html>";
 fs.writeFileSync("dist/aulaviva-studio-standalone.html", solo.replace('<svg width="0"', '</head><body><svg width="0"'));
@@ -161,8 +172,11 @@ const offline = fs.readFileSync("dist/site/index.html", "utf8").replace("AV.STAN
 fs.writeFileSync("dist/aulaviva-studio-standalone.html", offline);
 for (const dir of ["dist", "dist/site"]) {
   const scanDir = dir + "/data/facsimiles";
-  fs.mkdirSync(scanDir, { recursive: true });
   const files = fs.readdirSync("data/facsimiles").sort();
+  /* no site, as digitalizações (centenas de MB) não entram em cada versão da Vercel: o leitor baixa as
+     partes pela CDN do GitHub (jsDelivr), fixadas no commit publicado */
+  if (dir === "dist/site") { fs.rmSync(scanDir, { recursive: true, force: true }); continue; }
+  fs.mkdirSync(scanDir, { recursive: true });
   for (const book of livros.filter(b => b.facsimile)) {
     const file = book.id + ".pdf";
     const parts = files.filter(name => name === file || name.startsWith(file + "."));
