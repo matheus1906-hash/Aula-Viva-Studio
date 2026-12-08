@@ -151,6 +151,8 @@ fs.writeFileSync("dist/site/index.html", fs.readFileSync("dist/aulaviva-studio-s
   .replace(/<meta name="description"[^>]*>/, "").replace("<title>AulaViva Studio</title>", () => "<title>" + HOME_TITLE + "</title>" + homeHead({ modelos: modelos.length, livros: livros.length }))
   .replace("<body>", () => "<body>" + NOSCRIPT));
 fs.copyFileSync("data/og.png", "dist/site/og.png");
+/* arquivos de verificação dos buscadores (Google Search Console, Bing): publicados na raiz, sem alteração */
+if (fs.existsSync("data/verificacao")) for (const f of fs.readdirSync("data/verificacao")) if (/^(google[0-9a-f]+\.html|BingSiteAuth\.xml|yandex_[0-9a-f]+\.html)$/.test(f)) fs.copyFileSync("data/verificacao/" + f, "dist/site/" + f);
 const seo = buildSeo({ outDir: "dist/site", modelos, bncc: JSON.parse(bnccRaw), livros, obras });
 console.log("SEO: páginas no sitemap", seo.pages);
 // Apenas a distribuição offline transporta o acervo inteiro no HTML.
