@@ -1,6 +1,8 @@
 // Gera os materiais de apoio do vídeo: legendas (SRT/VTT), roteiro em PDF, storyboard em PDF,
 // assets gráficos (SVG + PNG) e o documento de licenças. Uso: node tools/entregas.mjs <pasta-de-saida>
-import fs from "node:fs"; import path from "node:path"; import { chromium } from "playwright";
+import fs from "node:fs"; import path from "node:path"; import { createRequire } from "node:module"; import { execSync } from "node:child_process";
+const req = createRequire(import.meta.url); let pw; try { pw = req("playwright"); } catch { pw = req(execSync("npm root -g").toString().trim() + "/playwright"); }
+const { chromium } = pw;
 const OUT = path.resolve(process.argv[2] || "out/entregas");
 for (const d of ["", "legendas", "documentos", "assets/svg", "assets/png"]) fs.mkdirSync(path.join(OUT, d), { recursive: true });
 
@@ -40,7 +42,7 @@ const roteiro = `<!doctype html><meta charset="utf-8">${fontes}<h1>Roteiro — L
 
 const storyboard = (ver, w, h) => `<!doctype html><meta charset="utf-8"><style>${css}@page{size:A4 ${ver === "PC" ? "landscape" : "portrait"};margin:12mm}.g{display:grid;grid-template-columns:repeat(${ver === "PC" ? 3 : 3},1fr);gap:10pt}.q{break-inside:avoid;border:1px solid #E3E7EF;border-radius:8pt;overflow:hidden}.q img{width:100%;display:block;aspect-ratio:${w}/${h};object-fit:cover}.q div{padding:6pt 8pt;font-size:9pt}.q b{color:#0066CC}</style>
 <h1>Storyboard — versão ${ver === "PC" ? "computador (16:9)" : "celular (9:16)"}</h1><div class="sub">Quadros reais do vídeo, um por cena.</div>
-<div class="g">${CENAS.map((c) => { const img = path.resolve(`out/teste/${ver}-${c[4]}.png`); return `<div class="q"><img src="file://${img}"><div><span class="t">${c[0]}</span> · <b>${c[1]}</b><br>${c[2]}</div></div>`; }).join("")}</div>`;
+<div class="g">${CENAS.map((c) => { const img = "data:image/png;base64," + fs.readFileSync(`out/teste/${ver}-${c[4]}.png`).toString("base64"); return `<div class="q"><img src="${img}"><div><span class="t">${c[0]}</span> · <b>${c[1]}</b><br>${c[2]}</div></div>`; }).join("")}</div>`;
 
 const licencas = `# Licenças — vídeo de lançamento do AulaViva Studio
 
