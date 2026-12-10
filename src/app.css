@@ -804,3 +804,23 @@ html.sl-lock,html.sl-lock body{overflow:hidden}
 .sl-tcard>span{font-size:.72rem;line-height:1.15}
 
 .auth-explore{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:14px;font-size:.9rem}.auth-explore a{color:inherit;text-decoration:underline;text-underline-offset:3px;opacity:.9}.auth-explore a:hover{opacity:1}
+
+/* Ditado por voz (todo o site) */
+.voz-fab{position:fixed;z-index:60;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(80px + env(safe-area-inset-bottom,0px));width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--pri);display:grid;place-items:center;box-shadow:0 6px 18px -6px rgba(0,0,0,.35);cursor:pointer;transition:background .15s,color .15s,transform .15s}
+.voz-fab.in-field{width:34px;height:34px;box-shadow:none;background:transparent;border-color:transparent}
+.voz-fab:hover,.voz-fab:focus-visible{background:var(--pri);color:#fff}
+.voz-fab svg{width:20px;height:20px}
+.voz-fab.on{background:#DC2626;color:#fff;border-color:#DC2626}
+.voz-fab .voz-onda{position:absolute;inset:-4px;border-radius:50%;border:3px solid #DC2626;opacity:0;pointer-events:none}
+.voz-fab.on .voz-onda{animation:voz-pulso 1.2s ease-out infinite}
+@keyframes voz-pulso{0%{transform:scale(.9);opacity:.7}100%{transform:scale(1.45);opacity:0}}
+.voz-bolha{position:fixed;z-index:61;max-width:320px;background:var(--ink);color:var(--bg);padding:8px 12px;border-radius:12px;font-size:.9rem;box-shadow:var(--shadow);pointer-events:none}
+.voz-bolha::before{content:"🎙 ";}
+@media (max-width:860px){.voz-fab{bottom:calc(136px + env(safe-area-inset-bottom,0px))}}
+@media (prefers-reduced-motion:reduce){.voz-fab.on .voz-onda{animation:none;opacity:.6}}
+#chat-in + .row .btn[aria-pressed="true"],.composer .btn[aria-pressed="true"]{background:#DC2626;color:#fff;border-color:#DC2626}
+
+/* Perguntas rápidas da IA antes de criar algo grande */
+.saber-qs{display:grid;gap:16px}
+.saber-q{display:grid;gap:8px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.saber-q .chip[aria-pressed="true"]{background:var(--pri);color:#fff;border-color:var(--pri)}

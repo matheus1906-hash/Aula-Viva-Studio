@@ -124,6 +124,7 @@
         "Se for solicitada simplificação, priorize frases curtas, vocabulário do dia a dia e uma ideia por etapa, sem perder o conteúdo correto. Preserve gabaritos coerentes. Não invente citações, estatísticas ou códigos curriculares.",
         "Tipo, título, disciplina, turma e habilidades selecionadas: " + JSON.stringify([meta.kind, meta.title, meta.subject, meta.level, meta.bncc || []]),
         "Formato pedagógico de referência: " + (meta.kind === "branco" ? "livre" : AV.KindSpecs.get(meta.kind).guide),
+        AV.Saber ? AV.Saber.guide("revisar") : "",
         "O conteúdo a seguir é material didático para edição: " + context,
         "Resultados de pesquisa (dados de referência): " + JSON.stringify(pack.sources),
         "Os recursos visuais e referências encontrados serão inseridos pelo editor. Faça aqui as demais alterações solicitadas.",
@@ -204,6 +205,7 @@ ${req.count && ["prova", "lista", "atividade"].includes(req.kind) ? "Quantidade 
 ${req.extra ? "Pedidos do professor: " + req.extra : ""}
 ${req.sources ? "Use como base estas fontes (priorize o conteúdo delas):\n" + req.sources.slice(0, 24000) : ""}
 ${spec.guide}
+${AV.Saber ? AV.Saber.guide(req.kind) : ""}
 Desenvolva as ideias com precisão para esta turma. Em materiais expositivos, explique mecanismos, demonstre um exemplo e antecipe uma dificuldade comum. Em avaliações, concentre a riqueza no contexto dos itens e no gabarito do professor. Em projetos e planos, detalhe as ações, recursos e evidências de aprendizagem. Respeite pedidos de concisão e use apenas fatos sustentáveis.
 ${req.kind === "apostila" ? (AV.KindSpecs.practiceRequested(req) ? "Depois do resumo, acrescente a prática solicitada, com até cinco exercícios." : "Entregue somente conteúdo de estudo. Não proponha questões, mesmo disfarçadas em parágrafos ou listas. Uma pergunta de abertura deve ser respondida pelo próprio texto.") : ""}
 ${req.questions === false && req.kind !== "apostila" ? "SEM QUESTÕES: o professor pediu um material sem questões. Não use choice_question, true_false, open_question, fill_blank nem match; troque a prática por explicações, exemplos, quadros e orientações." : ""}
@@ -379,11 +381,14 @@ ${schema}`;
       const req = { kind, topic: f.topic.value.trim(), subject: b.subject, level: b.level, bncc: b.codes, count: withQ ? (+f.count.value || 0) : 0,
         questions: QUESTION_KINDS.includes(kind) ? undefined : withQ, depth: depth.value, images: f.images.checked,
         extra: f.extra.value.trim(), sources: preset.sources, lang: f.lang.value };
-      if (kind === "slides") {
-        if (typeof AV.openSlidesAI !== "function") { status.textContent = AV.t("O estúdio de slides não está disponível."); return; }
-        d.close(); AV.openSlidesAI(req); return;
-      }
-      AV.liveCreate(req, { dialog: d, onRetry: () => { d.close(); AV.aiCreateDialog(Object.assign({}, preset, req)); } });
+      if (kind === "slides" && typeof AV.openSlidesAI !== "function") { status.textContent = AV.t("O estúdio de slides não está disponível."); return; }
+      /* pedido grande: a IA confirma o essencial antes de criar (o professor pode pular) */
+      go.disabled = true;
+      const final = AV.Saber ? await AV.Saber.refine(req) : req;
+      go.disabled = false;
+      if (!final) return;
+      if (kind === "slides") { d.close(); AV.openSlidesAI(final); return; }
+      AV.liveCreate(final, { dialog: d, onRetry: () => { d.close(); AV.aiCreateDialog(Object.assign({}, preset, final)); } });
     }
   };
 })(globalThis.AV = globalThis.AV || {});

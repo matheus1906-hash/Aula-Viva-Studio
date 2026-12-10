@@ -1327,7 +1327,7 @@
       "\nREGRAS: exatamente " + req.count + " slides. O primeiro é a capa (layout \"cover\") e o último é o encerramento (\"closing\"). Escolha o layout pelo conteúdo e VARIE (nunca o mesmo layout três vezes seguidas): seção para abrir partes, lista para tópicos, duas colunas ou comparação para contrastes, linha do tempo para processos e datas, números (stats) para dados, cartões para ideias-chave, citação para frases marcantes, imagem e texto para algo que se vê. Slide não é apostila: pouco texto, frases curtas e palavras-chave; a explicação completa vai nas notas do apresentador. Conteúdo correto, atualizado e adequado à faixa etária. " +
       (quizOk ? "Inclua slides de quiz (layout \"quiz\") com 4 alternativas e a resposta correta, como o professor pediu. " : "Não inclua perguntas, exercícios nem quiz. ") +
       "Use \"imageQuery\" nos slides que ficam melhores com uma foto ou ilustração real (prefira o layout \"image\" nesses slides)." +
-      (req.extra ? "\nPedidos do professor: " + req.extra : "") + "\nFormato JSON: " + spec;
+      (req.extra ? "\nPedidos do professor: " + req.extra : "") + (AV.Saber ? "\n" + AV.Saber.guide("slides") : "") + "\nFormato JSON: " + spec;
     step("Escrevendo os slides com a IA…", 0.12); live && live.stage("plan");
     let wrote = false;
     const out = await AV.AI.json(prompt, { tier: "complex", lang: req.lang, signal, onText: live ? (u) => { if (!wrote) { wrote = true; live.stage("write"); } live.text(u && u.text != null ? u.text : u); } : undefined });

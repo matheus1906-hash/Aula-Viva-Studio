@@ -50,7 +50,9 @@
           if (typeof AV.openSlidesAI !== "function") { AV.go("slides"); return; }
           const slidesReq = Object.assign({}, req, { count: 0 });
           /* com ano e componente reconhecidos, escolhe a BNCC e já começa; senão o professor completa o formulário */
-          AV.bnccAuto(req).then((auto) => AV.openSlidesAI(auto ? Object.assign(slidesReq, { bncc: auto.codes, subject: auto.subject, autostart: true }) : slidesReq))
+          const refine = (r) => (AV.Saber ? AV.Saber.refine(r) : Promise.resolve(r));
+          AV.bnccAuto(req).then((auto) => (auto ? refine(Object.assign(slidesReq, { bncc: auto.codes, subject: auto.subject, autostart: true })) : slidesReq))
+            .then((r) => r && AV.openSlidesAI(r))
             .catch(() => AV.openSlidesAI(slidesReq));
           return;
         }
@@ -59,7 +61,8 @@
         AV.bnccAuto(req).then((auto) => {
           if (!auto) { AV.aiCreateDialog(req); AV.toast(AV.t("Escolha o ano, o componente e as habilidades da BNCC para continuar.")); return; }
           Object.assign(req, { bncc: auto.codes, subject: auto.subject, level: req.level });
-          AV.liveCreate(req, { onRetry: () => { AV.closeDialogs(); AV.aiCreateDialog(req); } });
+          /* pedido grande: a IA confirma o essencial antes de criar (o professor pode pular) */
+          return (AV.Saber ? AV.Saber.refine(req) : Promise.resolve(req)).then((r) => { if (r) AV.liveCreate(r, { onRetry: () => { AV.closeDialogs(); AV.aiCreateDialog(r); } }); });
         }).catch(() => AV.aiCreateDialog(req));
       };
       const daily = AV.homePlanner();
@@ -550,7 +553,8 @@
           h("p", { class: "muted small" }, AV.t("Escolha o que aparece no início, a ordem das seções, a velocidade da rolagem e se o site usa animações.")),
           typeof AV.motionSettingsEl === "function" ? AV.motionSettingsEl() : null,
           h("div", { class: "row" }, h("button", { class: "btn", type: "button", onclick: () => AV.customizeHome() }, AV.icon("gear"), AV.t("Personalizar início")))),
-        h("section", { class: "card", id: "cfg-ia", style: { display: "grid", gap: "12px" } }, h("h2", null, "Inteligência artificial"), AV.aiSettingsPanel()),
+        typeof AV.vozSettingsEl === "function" ? h("section", { class: "card", id: "cfg-voz-sec", style: { display: "grid", gap: "12px" } }, h("h2", null, AV.t("Ditado por voz")), AV.vozSettingsEl()) : null,
+        h("section", { class: "card", id: "cfg-ia", style: { display: "grid", gap: "12px" } }, h("h2", null, "Inteligência artificial"), typeof AV.saberSettingsEl === "function" ? AV.saberSettingsEl() : null, AV.aiSettingsPanel()),
         AV.securityPanel ? AV.securityPanel() : null,
         h("section", { class: "card", style: { display: "grid", gap: "12px" } }, h("h2", null, "Seus dados (LGPD)"),
           h("p", { class: "muted small" }, "Seus materiais ficam na sua conta, visíveis só para você, e uma cópia fica neste navegador."),

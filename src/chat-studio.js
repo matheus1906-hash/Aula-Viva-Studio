@@ -3,7 +3,8 @@
   /* orientação comum do estudo de textos: fiel às fontes, completo e adaptado à turma */
   const STUDY = "Você é um professor especialista em transformar textos em material de estudo. Leia todas as fontes com atenção antes de responder, use somente o que está nelas, não invente fatos nem fontes, seja completo (não deixe de fora ideias importantes), organize do geral para o específico e adapte o vocabulário à turma indicada. ";
   const h = AV.h, V = AV.views;
-  const ROLE = "Você é o assistente do AulaViva Studio, especialista em educação básica brasileira (BNCC, DC-GO, metodologias ativas, avaliação, inclusão). Ajude o professor a planejar e criar projetos e materiais do zero. Faça no máximo uma ou duas perguntas por vez quando faltar informação; quando tiver o suficiente, entregue o conteúdo completo e organizado com títulos (#), listas (-) e **negrito**. Responda no idioma em que o professor escrever.";
+  const ROLE = "Você é o assistente do AulaViva Studio, especialista em educação básica brasileira (BNCC, DC-GO, metodologias ativas, avaliação, inclusão). Ajude o professor a planejar e criar projetos e materiais do zero. Seja fiel ao pedido: entenda o que, para quem e para quê. Se o pedido for grande (projeto, sequência, plano, avaliação, apresentação) e faltar algo que muda o resultado (turma, duração ou número de aulas, objetivo, produto final, perfil da turma), faça ANTES de 1 a 3 perguntas curtas, numeradas, cada uma com opções sugeridas entre parênteses; não pergunte o que já foi dito e, se o professor disser para seguir, siga com suposições razoáveis e diga quais foram. Quando tiver o suficiente, entregue o conteúdo completo e organizado com títulos (#), listas (-) e **negrito**, e termine com uma linha sugerindo o próximo passo (ex.: transformar em material, criar a avaliação, gerar slides). Responda no idioma em que o professor escrever.";
+  const roleFull = () => ROLE + (AV.Saber ? "\n\n" + AV.Saber.guide("chat") : "");
   function textToDoc(text, kind, title) {
     const r = AV.importers && AV.importers.textToBlocks ? AV.importers.textToBlocks(String(text).replace(/^#+\s*/gm, ""), { title }) : { blocks: [{ type: "paragraph", text }] };
     AV.createAndOpen(kind || "apostila", title || r.title || "Material", r.blocks);
@@ -15,15 +16,15 @@
     render(main) {
       let msgs = AV.LS.get("chat", []); let ctrl = null;
       const box = h("div", { class: "msgs", "aria-live": "polite" });
-      const ta = h("textarea", { class: "in", id: "chat-in", rows: 2, placeholder: "Ex.: Quero criar um projeto sobre o Cerrado para o 4º ano, com 6 aulas e uma feira de ciências no final", onkeydown: (e) => { if (e.key === "Enter" && !e.shiftKey && innerWidth > 860) { e.preventDefault(); send(); } } });
+      const ta = h("textarea", { class: "in", id: "chat-in", rows: 2, "data-novoz": "", placeholder: "Ex.: Quero criar um projeto sobre o Cerrado para o 4º ano, com 6 aulas e uma feira de ciências no final", onkeydown: (e) => { if (e.key === "Enter" && !e.shiftKey && innerWidth > 860) { e.preventDefault(); send(); } } });
       const sendBtn = h("button", { class: "btn pri", onclick: send, "aria-label": "Enviar" }, AV.icon("send"));
-      const mic = h("button", { class: "btn icon", hidden: true, "aria-label": "Ditar", title: "Ditar", onclick: dictate }, AV.icon("mic"));
+      const mic = h("button", { class: "btn icon", hidden: true, "aria-label": "Ditar por voz", title: "Ditar por voz", "aria-pressed": "false", onpointerdown: (e) => e.preventDefault(), onclick: () => dictate() }, AV.icon("mic"));
       const ideas = ["Monte um projeto interdisciplinar sobre água para o 5º ano", "Crie uma sequência didática de 6 aulas sobre frações", "Preciso de uma avaliação diagnóstica de leitura para o 2º ano", "Sugira uma aula prática sobre migrações em Rio Verde", "Adapte uma atividade de matemática para aluno com TEA"];
       main.appendChild(h("div", { class: "wrap", style: { maxWidth: "900px" } },
         h("div", { class: "head" }, h("div", null, h("h1", null, "Chat livre"), h("p", null, "Converse para criar um projeto do zero. Quando gostar do resultado, transforme em material.")),
           h("div", { class: "row" }, h("button", { class: "btn", onclick: toDoc }, AV.icon("doc"), "Transformar em material"), h("button", { class: "btn ghost", onclick: async () => { if (msgs.length && !(await AV.confirm("Nova conversa?", "A conversa atual será apagada.", "Começar de novo"))) return; if (ctrl) ctrl.abort(); msgs = []; AV.LS.set("chat", msgs); draw(); } }, AV.icon("trash"), "Nova conversa"))),
         h("div", { class: "chat" }, box, h("div", { class: "composer" }, ta, h("div", { class: "row" }, mic, sendBtn)))));
-      AV.cap.dictation.then((d) => { if (d) mic.hidden = false; });
+      AV.Voz.available().then((ok) => { if (ok) mic.hidden = false; });
       draw();
       function draw() {
         box.textContent = "";
@@ -47,9 +48,9 @@
         const live = box.lastChild; live.textContent = "Pensando...";
         const mine = msgs, my = (ctrl = new AbortController()); sendBtn.disabled = true;
         try {
-          const hist = msgs.slice(0, -1).slice(-16).map((m, i) => ({ role: m.role, content: i === 0 && m.role === "user" ? ROLE + "\n\n" + m.content : m.content }));
+          const hist = msgs.slice(0, -1).slice(-16).map((m, i) => ({ role: m.role, content: i === 0 && m.role === "user" ? roleFull() + "\n\n" + m.content : m.content }));
           if (hist[0] && hist[0].role !== "user") hist.shift();
-          if (hist[0] && !hist[0].content.startsWith(ROLE)) hist[0] = { role: "user", content: ROLE + "\n\n" + hist[0].content };
+          if (hist[0] && !hist[0].content.startsWith(ROLE)) hist[0] = { role: "user", content: roleFull() + "\n\n" + hist[0].content };
           let last = 0;
           const out = await AV.AI.text(hist, { signal: my.signal, onText: (u) => { const now = performance.now(); if (now - last > 120) { last = now; live.textContent = u.text; box.scrollTop = box.scrollHeight; } } });
           if (mine[mine.length - 1]) mine[mine.length - 1].content = out;
@@ -62,16 +63,11 @@
         const conv = msgs.map((m) => (m.role === "user" ? "PROFESSOR: " : "ASSISTENTE: ") + m.content).join("\n\n").slice(-30000);
         AV.liveCreate({ kind: "projeto", topic: "o projeto/material construído nesta conversa", extra: "Transforme fielmente o resultado final da conversa em material (escolha o tipo adequado no título). Conversa:\n" + conv });
       }
-      let dictOn = false, dictBound = false;
-      async function dictate() {
-        const d = await AV.cap.dictation; if (!d) return;
-        if (dictOn) { dictOn = false; mic.setAttribute("aria-pressed", "false"); try { await d.stop(); } catch (e) {} return; }
-        if (!dictBound) { dictBound = true; d.onFinal(({ text }) => { ta.value += (ta.value ? " " : "") + text; }); }
-        dictOn = true; mic.setAttribute("aria-pressed", "true");
-        d.start().catch(() => { dictOn = false; mic.setAttribute("aria-pressed", "false"); });
-        AV.toast("Fale agora. Toque de novo para parar.");
-      }
-      return () => { if (ctrl) ctrl.abort(); if (dictOn) AV.cap.dictation.then((d) => d && d.stop()); };
+      /* microfone do chat: usa o ditado do site (pontuação falada e "enviar" manda a mensagem) */
+      const onVoz = (e) => mic.setAttribute("aria-pressed", String(!!(e.detail.on && e.detail.target === ta)));
+      document.addEventListener("av-voz", onVoz);
+      function dictate() { AV.Voz.toggle(ta); }
+      return () => { if (ctrl) ctrl.abort(); document.removeEventListener("av-voz", onVoz); if (AV.Voz.listening()) AV.Voz.stop(); };
     }
   };
 
