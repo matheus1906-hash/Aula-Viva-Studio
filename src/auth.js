@@ -17,7 +17,6 @@
       if (!AV.Vault) return;
       if (top !== self) { document.body.textContent = "O AulaViva Studio não pode ser aberto dentro de outra página por segurança."; throw new Error("framed"); }
       const institutional = AV.Conta ? await AV.Conta.loadConfig() : false;
-      if (AV.Site) await AV.Site.load(); /* textos, fotos e avisos editados pela administração */
       const sharedLink = /^#ver\/[0-9a-f]{64}$/i.test(location.hash);
       if (institutional) {
         const back = (await AV.Conta.restore()) && AV.Vault.exists() && (await AV.Vault.resume());
@@ -38,31 +37,22 @@
     const exists = AV.Vault.exists();
     let mode = exists ? "login" : "signup";
     const root = h("div", { class: "auth", role: "main", "aria-label": "Entrar no AulaViva Studio" });
-    /* vitrine (textos e fotos editáveis pela administração em /admin) */
-    const S = AV.Site;
-    const vit = S ? S.get("vitrine") : null;
-    const fotos = S ? vit.fotos.map((f, i) => ({ src: S.photo(f.src), t: S.txt("vitrine", "fotos", i) || {} })).filter((f) => f.src).slice(0, 12)
-      : (AV.LOGIN_SHOTS || []).map((src, i) => ({ src, t: { titulo: AV.t((SHOTS[i] || SHOTS[0])[0]), texto: AV.t((SHOTS[i] || SHOTS[0])[1]) } }));
-    const capOf = (f) => { const custom = S && S.custom("vitrine"); const tt = f.t || {}; return [custom ? tt.titulo || "" : AV.t(tt.titulo || ""), custom ? tt.texto || "" : AV.t(tt.texto || "")]; };
-    const imgs = fotos.map((f, i) => h("img", { src: f.src, alt: capOf(f)[0] || "AulaViva Studio", class: i ? "" : "on", decoding: "async" }));
-    const cap = h("div", { class: "auth-cap", "aria-live": "polite" });
+    /* vitrine */
+    const imgs = (AV.LOGIN_SHOTS || []).map((src, i) => h("img", { src, alt: AV.t(SHOTS[i] ? SHOTS[i][0] : "AulaViva Studio"), class: i ? "" : "on", decoding: "async" }));
+    const cap = h("div", { class: "auth-cap", "aria-live": "polite" }, h("b", null, AV.t(SHOTS[0][0])), h("span", null, AV.t(SHOTS[0][1])));
     const dots = h("div", { class: "auth-dots", role: "tablist", "aria-label": "Amostras" });
     let cur = 0, timer = null;
-    const show = (i) => { if (!imgs.length) return; cur = (i + imgs.length) % imgs.length; imgs.forEach((im, k) => im.classList.toggle("on", k === cur)); [...dots.children].forEach((d, k) => d.setAttribute("aria-selected", k === cur ? "true" : "false")); const c = capOf(fotos[cur]); cap.textContent = ""; if (c[0]) cap.append(h("b", null, c[0])); if (c[1]) cap.append(h("span", null, c[1])); };
+    const show = (i) => { cur = (i + imgs.length) % imgs.length; imgs.forEach((im, k) => im.classList.toggle("on", k === cur)); [...dots.children].forEach((d, k) => d.setAttribute("aria-selected", k === cur ? "true" : "false")); const s = SHOTS[cur] || SHOTS[0]; cap.textContent = ""; cap.append(h("b", null, AV.t(s[0])), h("span", null, AV.t(s[1]))); };
     imgs.forEach((_, i) => dots.appendChild(h("button", { type: "button", role: "tab", "aria-label": AV.t("Amostra") + " " + (i + 1), "aria-selected": i ? "false" : "true", onclick: () => { show(i); restart(); } })));
-    const restart = () => { clearInterval(timer); if (imgs.length > 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches) timer = setInterval(() => show(cur + 1), 4800); };
-    show(0); restart();
-    const ICONS = ["wand", "film", "shelf", "exam"];
-    const feats = S ? (S.txt("vitrine", "destaques") || []).filter((t) => String(t).trim()).slice(0, 6) : ["Materiais alinhados à BNCC em português, inglês e espanhol", "Vídeos animados, atividades e 590 modelos prontos", "Biblioteca com livros reais em domínio público", "Provas e listas com gabarito e versão do aluno"].map(AV.t);
-    const aviso = S ? S.banner() : null;
+    const restart = () => { clearInterval(timer); if (!matchMedia("(prefers-reduced-motion: reduce)").matches) timer = setInterval(() => show(cur + 1), 4800); };
+    restart();
     const showcase = h("section", { class: "auth-show" },
-      aviso,
       h("div", { class: "auth-brand" }, h("span", { class: "auth-logo" }, AV.icon("logo")), h("b", null, "AulaViva"), h("span", null, "Studio")),
-      h("h1", null, S ? S.txt("vitrine", "titulo") : AV.t("Bem-vindo(a) ao AulaViva Studio")),
-      h("p", { class: "auth-lead" }, S ? S.txt("vitrine", "texto") : AV.t("A plataforma que prepara suas aulas com você: crie materiais completos com IA, transforme-os em PDF interativo, Word ou PowerPoint e leve para a sala em minutos.")),
-      feats.length ? h("ul", { class: "auth-feats" }, feats.map((t, i) => h("li", null, AV.appIcon(ICONS[i % ICONS.length], "transparent"), t))) : null,
-      imgs.length ? h("div", { class: "auth-gallery" }, h("div", { class: "auth-frame" }, imgs), cap, imgs.length > 1 ? dots : null) : null,
-      ...(S ? S.extras() : []),
+      h("h1", null, AV.t("Bem-vindo(a) ao AulaViva Studio")),
+      h("p", { class: "auth-lead" }, AV.t("A plataforma que prepara suas aulas com você: crie materiais completos com IA, transforme-os em PDF interativo, Word ou PowerPoint e leve para a sala em minutos.")),
+      h("ul", { class: "auth-feats" },
+        [["wand", "Materiais alinhados à BNCC em português, inglês e espanhol"], ["film", "Vídeos animados, atividades e 590 modelos prontos"], ["shelf", "Biblioteca com livros reais em domínio público"], ["exam", "Provas e listas com gabarito e versão do aluno"]].map(([i, t]) => h("li", null, AV.appIcon(i, "transparent"), AV.t(t)))),
+      imgs.length ? h("div", { class: "auth-gallery" }, h("div", { class: "auth-frame" }, imgs), cap, dots) : null,
       h("nav", { class: "auth-explore", "aria-label": AV.t("Conheça sem entrar") }, h("b", null, AV.t("Conheça sem entrar:")),
         [["/temas/", "Guias para professores"], ["/modelos/", "Modelos prontos"], ["/bncc/", "Habilidades da BNCC"], ["/biblioteca/", "Livros grátis"], ["/acervo/", "Acervo acadêmico"]].map(([u, t]) => h("a", { href: u }, AV.t(t)))));
     /* formulário */
