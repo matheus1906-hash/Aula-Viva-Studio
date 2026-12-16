@@ -1254,10 +1254,56 @@
   function imgSize(src) { return loadImg(src).then((im) => (im ? { iw: im.naturalWidth, ih: im.naturalHeight } : { iw: 0, ih: 0 })); }
   function pickFile(cb) { const inp = h("input", { type: "file", accept: "image/png,image/jpeg,image/gif,image/webp", style: { display: "none" }, onchange: () => { const f = inp.files && inp.files[0]; inp.remove(); if (f) cb(f); } }); document.body.appendChild(inp); inp.click(); }
 
+  /* ---------------- entender o pedido em linguagem natural ---------------- */
+  const NUMW = { tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10, onze: 11, doze: 12, treze: 13, quatorze: 14, catorze: 14, quinze: 15, dezesseis: 16, dezessete: 17, dezoito: 18, vinte: 20 };
+  const nrm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const SUBJ_RE = "(?:matem[aá]tica|portugu[eê]s|l[ií]ngua portuguesa|ci[eê]ncias|hist[oó]ria|geografia|artes?|educa[cç][aã]o f[ií]sica|ingl[eê]s|espanhol|f[ií]sica|qu[ií]mica|biologia|filosofia|sociologia|ensino religioso)";
+  function ageLevel(age) {
+    if (age <= 1) return "Educação Infantil · Bebês (0 a 1a6m)";
+    if (age <= 3) return "Educação Infantil · Crianças bem pequenas (1a7m a 3a11m)";
+    if (age <= 5) return "Educação Infantil · Crianças pequenas (4 a 5 anos)";
+    if (age <= 14) return (age - 5) + "º ano do Ensino Fundamental";
+    return Math.min(3, age - 14) + "ª série do Ensino Médio";
+  }
+  AV.slidesParse = function (text) {
+    const raw = String(text || "").replace(/\s+/g, " ").trim(), t = nrm(raw);
+    const pr = AV.parseRequest ? AV.parseRequest(raw) : {};
+    const out = { topic: "", count: 0, level: pr.level || "", subject: pr.subject || "", quiz: undefined, images: pr.images, lang: undefined };
+    const cm = /\b(\d{1,2}|tres|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|treze|quatorze|catorze|quinze|dezesseis|dezessete|dezoito|vinte)\s+(?:slides?|telas?|laminas?|paginas?)\b/.exec(t);
+    if (cm) out.count = Math.max(3, Math.min(20, +cm[1] || NUMW[cm[1]] || 0));
+    out.quiz = /\bsem\s+(?:nenhum\s+|nenhuma\s+)?(?:quiz|perguntas?|questoes|exercicios|atividades?)\b/.test(t) ? false : /\b(?:quiz+|perguntas?|questoes|exercicios|desafios?|jogo|gincana|teste\s+rapido|verificacao)\b/.test(t) ? true : undefined;
+    if (/\b(?:em|in)\s+(?:ingles|english)\b/.test(t)) out.lang = "en"; else if (/\b(?:em|en)\s+(?:espanhol|espanol|spanish|castelhano)\b/.test(t)) out.lang = "es";
+    if (out.lang && /lingua (?:inglesa|espanhola)/i.test(nrm(out.subject)) && !/\b(?:aula|disciplina|materia)\s+de\s+(?:ingles|espanhol)\b/.test(t)) out.subject = "";
+    const age = /\b(?:criancas|alunos|estudantes|turma|idade)\s+(?:de|com)\s+(\d{1,2})\s+anos\b/.exec(t) || /\b(\d{1,2})\s+anos\s+de\s+idade\b/.exec(t);
+    if (!out.level && age) out.level = ageLevel(+age[1]);
+    if (!out.level && /\beducacao infantil\b/.test(t)) out.level = "Educação Infantil · Crianças pequenas (4 a 5 anos)";
+    /* o tema: tira do texto o que já foi entendido (quantidade, turma, quiz, idioma, imagens) */
+    let s = " " + raw + " ";
+    const cut = [
+      /^\s*(?:por favor,?\s*)?(?:(?:voc[eê]\s+)?(?:pode|poderia|consegue)\s+)?(?:me\s+)?(?:crie|cria|criar|fa[çc]a|faz|fazer|gere|gera|gerar|monte|monta|montar|prepare|preparar|elabore|elaborar|quero|queria|gostaria de|preciso de|preciso)?\s*(?:uma?\s+|umas?\s+)?(?:\d{1,2}\s+)?(?:apresenta[çc](?:[ãa]o|[õo]es)(?:\s+de\s+slides)?|slides?|aula\s+em\s+slides|powerpoint)?\s*(?:com\s+\d{1,2}\s+slides\s*)?(?:(?:para|pra)\s+(?:a\s+)?aula\s+)?(?:sobre|acerca\s+d[eoa]s?|a\s+respeito\s+d[eoa]s?|de|do|da|dos|das)?\s+/i,
+      /,?\s*\b(?:com|em|de)?\s*(?:\d{1,2}|tr[eê]s|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|treze|quatorze|catorze|quinze|vinte)\s+(?:slides?|telas?|l[aâ]minas?|p[aá]ginas?)\b/gi,
+      /,?\s*\b(?:para|pra|pro|no|na)\s+(?:o\s+|a\s+|os\s+|as\s+)?(?:\d{1,2}\s*[ºo°ª]?\s*(?:e\s+\d{1,2}\s*[ºo°ª]?\s*)?(?:anos?|s[ée]ries?)(?:\s+do\s+(?:ensino\s+)?(?:fundamental|m[ée]dio))?(?:\s+[A-E]\b)?|educa[çc][ãa]o\s+infantil|ensino\s+m[ée]dio|ensino\s+fundamental(?:\s+(?:I{1,2}|1|2))?|EJA|fundamental\s+(?:I{1,2}|1|2))/gi,
+      /,?\s*\b(?:para|pra)\s+(?:crian[çc]as|alunos|estudantes|uma\s+turma|a\s+turma)(?:\s+(?:de|com)\s+\d{1,2}\s+anos(?:\s+de\s+idade)?)?/gi,
+      /,?\s*\b(?:e\s+|com\s+|incluindo\s+|inclua\s+)?(?:um\s+|uma\s+|algumas?\s+)?(?:quiz+|perguntas?|quest[õo]es|exerc[ií]cios|desafios?|gincana)(?:\s+(?:no|ao)\s+(?:final|fim)|\s+(?:de|para)\s+(?:revis[ãa]o|fixa[çc][ãa]o)|\s+(?:para|pra)\s+(?:a\s+)?turma)*\b/gi,
+      /,?\s*\b\d{1,2}\s*[ºo°ª]\s*(?:anos?|s[ée]ries?)(?:\s+do\s+(?:ensino\s+)?(?:fundamental|m[ée]dio))?\b/gi,
+      /,?\s*\bsem\s+(?:nenhum\s+|nenhuma\s+)?(?:imagens?|fotos?|figuras?|quiz|perguntas?|quest[õo]es|exerc[ií]cios)\b/gi,
+      /,?\s*\b(?:e\s+|com\s+)(?:muitas\s+|v[aá]rias\s+|bastante\s+)?(?:imagens?|fotos?|figuras?|ilustra[çc](?:[ãa]o|[õo]es))\b/gi,
+      /,?\s*\b(?:em|in|en)\s+(?:ingl[eê]s|english|espanhol|espa[ñn]ol|spanish|castelhano)\b/gi,
+      new RegExp(",?\\s*\\b(?:(?:na|para\\s+a)\\s+)?(?:aula|disciplina|mat[eé]ria)\\s+de\\s+" + SUBJ_RE + "\\b", "gi"),
+      new RegExp("^\\s*(?:de\\s+)?" + SUBJ_RE + "\\s+(?=sobre\\b)", "i")
+    ];
+    cut.forEach((re) => { s = s.replace(re, " "); });
+    s = s.replace(/\s+/g, " ").replace(/\s+([,.;:!?])/g, "$1").trim()
+      .replace(/^(?:sobre|acerca de|de|do|da|dos|das)\s+/i, "").replace(/^(?:o|a|os|as)\s+(?=\S+\s)/i, (m) => m)
+      .replace(/(?:[\s,.;:!?-]+|\s+(?:para|pra|com|e|em|no|na|de))+$/i, "").replace(/^[\s,.;:-]+/, "");
+    out.topic = s ? s.charAt(0).toUpperCase() + s.slice(1) : (pr.topic || raw);
+    return out;
+  };
+
   /* ---------------- IA ---------------- */
   const AI_LAYOUTS = ["cover", "section", "text", "list", "two", "image", "quote", "compare", "timeline", "stats", "cards", "quiz", "closing"];
   function bnccText(codes) { return (codes || []).map((c) => AV.BNCC && AV.BNCC.get(c)).filter(Boolean).map((r) => "- " + r[0] + ": " + r[4]).join("\n"); }
-  function normalizeAI(out, n, quizOk) {
+  function normalizeAI(out, n, quizOk, keep) {
     const list = Array.isArray(out && out.slides) ? out.slides : Array.isArray(out) ? out : [];
     const S = (v, m) => str(typeof v === "string" ? v : v == null ? "" : Array.isArray(v) ? v.join("\n") : String(v), m || 600).trim();
     const arr = (v, m) => (Array.isArray(v) ? v : typeof v === "string" ? v.split("\n") : []).map((x) => S(typeof x === "object" && x ? x.text || x.t || "" : x, 200)).filter(Boolean).slice(0, m || 6);
@@ -1273,18 +1319,18 @@
       if (layout === "quiz" && c.options.length && !c.title) c.title = S(x.question, 160);
       return c;
     });
-    if (out2.length) { out2[0].layout = "cover"; if (out2.length > 2) out2[out2.length - 1].layout = "closing"; }
+    if (out2.length && !keep) { out2[0].layout = "cover"; if (out2.length > 2) out2[out2.length - 1].layout = "closing"; }
     /* slide não é apostila: texto longo vira tópicos; listas longas encurtam; evita o mesmo layout três vezes seguidas */
     out2.forEach((c, i) => {
       if (["text", "image"].includes(c.layout) && c.text.length > 200) { const parts = c.text.split(/(?<=[.!?;])\s+/).map((x) => x.trim()).filter(Boolean); if (parts.length > 1) { c.bullets = parts.slice(0, 5).map((x) => x.replace(/[.;]$/, "")); c.text = ""; if (c.layout === "text") c.layout = "list"; } }
       c.bullets = c.bullets.slice(0, 5);
       if (["stats", "cards", "timeline"].includes(c.layout) && c.items.length < 2) { if (c.bullets.length) c.items = c.bullets.slice(0, 4).map((b) => { const k = b.search(/[:–—]/); return k > 0 ? { t: b.slice(0, k).trim(), d: b.slice(k + 1).trim() } : { t: b, d: "" }; }); else c.layout = "text"; }
       if (["stats", "cards", "timeline"].includes(c.layout) && c.items.length < 2) c.layout = c.bullets.length ? "list" : "text";
-      const p1 = out2[i - 1], p2 = out2[i - 2];
+      const p1 = keep ? null : out2[i - 1], p2 = keep ? null : out2[i - 2];
       if (p1 && p2 && p1.layout === c.layout && p2.layout === c.layout && c.layout === "list" && c.bullets.length >= 2 && c.bullets.length <= 4) { c.layout = "cards"; c.items = c.bullets.map((b) => { const k = b.search(/[:–—]/); return k > 0 ? { t: b.slice(0, k).trim(), d: b.slice(k + 1).trim() } : { t: b, d: "" }; }); }
       else if (p1 && p2 && p1.layout === c.layout && p2.layout === c.layout && c.layout === "text") c.layout = "quote", c.quote = c.text;
     });
-    return out2.slice(0, Math.max(n + 2, 5));
+    return keep ? out2 : out2.slice(0, Math.max(n + 2, 5));
   }
   const AUTO_THEME = (subject, level) => { const s = String(subject || "").toLowerCase(), l = String(level || "").toLowerCase(); if (/infantil/.test(l)) return "giz"; if (/ciên|cien|biolog|quím|fís/.test(s)) return "laboratorio"; if (/hist/.test(s)) return "kraft"; if (/geog/.test(s)) return "retro"; if (/matem/.test(s)) return "caderno"; if (/ingl|espan|língua estrangeira/.test(s)) return "festa"; if (/arte/.test(s)) return "pastel"; if (/portugu/.test(s)) return "caderno"; return "oceano"; };
   /* JSON parcial do streaming: devolve os slides que já chegaram completos */
@@ -1318,43 +1364,165 @@
       }
     };
   }
-  async function aiDeck(req, signal, step, live) {
-    const quizOk = /quiz|pergunt|quest(ã|a)o|quest(õ|o)es|exerc|desafio|teste|jogo|gincana|question|pregunta/i.test(req.extra + " " + req.topic);
+  const LAYOUT_NAMES = { cover: "Capa", section: "Abertura de seção", text: "Texto curto", list: "Tópicos", two: "Duas colunas", image: "Imagem e texto", quote: "Citação", compare: "Comparação", timeline: "Linha do tempo", stats: "Números", cards: "Cartões", quiz: "Quiz", closing: "Encerramento" };
+  const wantsQuiz = (req) => (req.quiz === true || req.quiz === false ? req.quiz : /quiz|pergunt|quest(ã|a)o|quest(õ|o)es|exerc|desafio|teste|jogo|gincana|question|pregunta/i.test((req.extra || "") + " " + (req.request || "") + " " + req.topic));
+  /* o que a IA precisa saber do pedido (igual no roteiro e na escrita) */
+  function reqContext(req, quizOk) {
     const bn = bnccText(req.codes);
-    const spec = '{"title":string,"slides":[{"layout":um de ["cover","section","text","list","two","image","quote","compare","timeline","stats","cards"' + (quizOk ? ',"quiz"' : "") + ',"closing"],"title":título curto (até 8 palavras),"subtitle":string (capa/seção/encerramento),"text":no máximo 2 frases curtas (layouts text/image),"bullets":[3 a 5 itens de até 10 palavras] (layout list ou image),"left":{"title":string,"bullets":[...]},"right":{"title":string,"bullets":[...]} (layouts two/compare),"items":[{"t":rótulo curto,"d":descrição curta (até 10 palavras),"e":um emoji}] (timeline: 3 a 5 etapas em ordem; stats: 2 a 4 números grandes com o que significam, só com dados corretos; cards: 3 ou 4 ideias-chave com emoji),"quote":string,"author":string (layout quote),' + (quizOk ? '"options":[4 alternativas],"answer":índice 0-3 (layout quiz),' : "") + '"notes":notas do apresentador (2 a 4 frases: o que o professor explica, exemplos e perguntas para a turma),"imageQuery":2 a 4 palavras em inglês para buscar uma foto ou ilustração com licença livre, ou ""}]}';
-    const prompt = "Crie uma apresentação de slides para a aula sobre: " + req.topic + ".\nTurma: " + (req.level || "não informada") + ". Componente: " + (req.subject || "não informado") + "." +
+    return "Tema: " + req.topic + ".\nTurma: " + (req.level || "não informada (use linguagem de ensino fundamental, clara)") + ". Componente: " + (req.subject || "não informado") + "." +
+      (req.request && req.request !== req.topic ? "\nPedido do professor, com as palavras dele (respeite TUDO o que ele pediu): \"" + String(req.request).slice(0, 1500) + "\"" : "") +
       (bn ? "\nHABILIDADES DA BNCC (obrigatórias, texto oficial):\n" + bn + "\nTodo o conteúdo deve desenvolver SOMENTE essas habilidades, no nível do ano indicado. Não cite outros códigos da BNCC." : "") +
-      "\nREGRAS: exatamente " + req.count + " slides. O primeiro é a capa (layout \"cover\") e o último é o encerramento (\"closing\"). Escolha o layout pelo conteúdo e VARIE (nunca o mesmo layout três vezes seguidas): seção para abrir partes, lista para tópicos, duas colunas ou comparação para contrastes, linha do tempo para processos e datas, números (stats) para dados, cartões para ideias-chave, citação para frases marcantes, imagem e texto para algo que se vê. Slide não é apostila: pouco texto, frases curtas e palavras-chave; a explicação completa vai nas notas do apresentador. Conteúdo correto, atualizado e adequado à faixa etária. " +
-      (quizOk ? "Inclua slides de quiz (layout \"quiz\") com 4 alternativas e a resposta correta, como o professor pediu. " : "Não inclua perguntas, exercícios nem quiz. ") +
-      "Use \"imageQuery\" nos slides que ficam melhores com uma foto ou ilustração real (prefira o layout \"image\" nesses slides)." +
-      (req.extra ? "\nPedidos do professor: " + req.extra : "") + (AV.Saber ? "\n" + AV.Saber.guide("slides") : "") + "\nFormato JSON: " + spec;
-    step("Escrevendo os slides com a IA…", 0.12); live && live.stage("plan");
+      (quizOk ? "\nInclua slides de quiz (layout \"quiz\") com 4 alternativas e a resposta correta, como o professor pediu (normalmente perto do final, antes do encerramento)." : "\nNão inclua perguntas, exercícios nem quiz.") +
+      (req.extra ? "\nPedidos extras do professor: " + String(req.extra).slice(0, 6000) : "");
+  }
+  /* ----- 1) roteiro: a estrutura da aula antes do texto ----- */
+  function normalizeOutline(out, quizOk) {
+    const list = Array.isArray(out && out.slides) ? out.slides : Array.isArray(out) ? out : [];
+    let o = list.slice(0, 20).map((x) => {
+      x = x || {};
+      let layout = AI_LAYOUTS.includes(x.layout) ? x.layout : "list";
+      if (layout === "quiz" && !quizOk) layout = "list";
+      return { layout, title: str(String(x.title || x.titulo || "").trim(), 90), ideia: str(String(x.ideia || x.idea || x.subtitle || x.text || (Array.isArray(x.bullets) ? x.bullets.slice(0, 3).join("; ") : "") || "").trim(), 220), imageQuery: str(String(x.imageQuery || "").trim(), 80) };
+    }).filter((x) => x.title);
+    if (o.length) { o[0].layout = "cover"; if (o.length > 2) o[o.length - 1].layout = "closing"; }
+    o.slice(1, -1).forEach((x) => { if (x.layout === "cover" || x.layout === "closing") x.layout = "section"; });
+    return { title: str(String((out && (out.title || out.titulo)) || "").trim(), 160), slides: o };
+  }
+  async function aiOutline(req, signal, onText) {
+    const quizOk = wantsQuiz(req);
+    const prompt = "Você vai planejar o ROTEIRO de uma apresentação de slides para uma aula (ainda não escreva o texto dos slides).\n" + reqContext(req, quizOk) +
+      "\nREGRAS DO ROTEIRO: exatamente " + req.count + " slides. O 1º é a capa (\"cover\") e o último é o encerramento (\"closing\"). Siga uma progressão didática: abertura que desperta a curiosidade (pergunta, situação do cotidiano ou curiosidade) → conceitos principais, um por slide, do mais simples ao mais complexo → exemplos e aplicações do dia a dia → " + (quizOk ? "quiz → " : "") + "síntese do que foi aprendido → encerramento. Cada slide tem UMA ideia clara. Títulos curtos e concretos (até 7 palavras; nada de \"Introdução\" ou \"Conclusão\" genéricos). Escolha o layout pelo conteúdo e varie (nunca o mesmo três vezes seguidas): section para abrir partes, list para tópicos, two/compare para contrastes, timeline para processos e datas, stats para números reais, cards para 3 ou 4 ideias-chave, quote para uma frase marcante de um autor real, image para algo que se vê." +
+      (AV.Saber ? "\n" + AV.Saber.guide("slides") : "") +
+      "\nFormato JSON: {\"title\":título da apresentação,\"slides\":[{\"layout\":um de [\"cover\",\"section\",\"text\",\"list\",\"two\",\"image\",\"quote\",\"compare\",\"timeline\",\"stats\",\"cards\"" + (quizOk ? ",\"quiz\"" : "") + ",\"closing\"],\"title\":título do slide,\"ideia\":o que o slide vai mostrar, em uma frase,\"imageQuery\":2 a 4 palavras em inglês para buscar uma foto ou ilustração (ou \"\")}]}";
+    const out = await AV.AI.json(prompt, { tier: "complex", lang: req.lang, signal, onText });
+    const o = normalizeOutline(out, quizOk);
+    if (o.slides.length < 3) throw Object.assign(new Error("A IA não montou o roteiro. Tente de novo."), { code: "empty" });
+    return o;
+  }
+  async function aiReviseOutline(outline, ask, req, signal) {
+    const quizOk = wantsQuiz(req) || /quiz|pergunt|quest/i.test(ask);
+    const out = await AV.AI.json("Este é o roteiro de uma apresentação de slides para uma aula.\n" + reqContext(Object.assign({}, req, { quiz: quizOk }), quizOk) + "\nROTEIRO ATUAL (JSON): " + JSON.stringify(outline.slides) +
+      "\nO professor pediu este ajuste: \"" + String(ask).slice(0, 800) + "\". Faça exatamente o ajuste pedido e mantenha o resto (mesma ordem e títulos, a não ser que o pedido mude isso). Capa no início e encerramento no fim. Devolva o roteiro completo no mesmo formato: {\"title\":\"" + String(outline.title || req.topic).replace(/"/g, "'") + "\",\"slides\":[{\"layout\",\"title\",\"ideia\",\"imageQuery\"}]}", { tier: "complex", lang: req.lang, signal });
+    const o = normalizeOutline(out, quizOk);
+    if (o.slides.length < 3) throw Object.assign(new Error("A IA não conseguiu ajustar o roteiro. Tente de outro jeito."), { code: "empty" });
+    if (!o.title) o.title = outline.title;
+    return o;
+  }
+  /* ----- 2) revisão de qualidade: acha slides fracos e pede à IA para refazer só eles ----- */
+  const words = (s) => String(s || "").split(/\s+/).filter(Boolean).length;
+  function slideIssues(c, quizOk) {
+    const out = [];
+    if (!c.title) out.push("sem título");
+    if (COVERISH.includes(c.layout)) return out;
+    if (["list", "image"].includes(c.layout) && c.bullets.length < 2 && !c.text && !(c.layout === "image" && c.items.length)) out.push("sem conteúdo: precisa de 3 a 5 tópicos curtos");
+    if (c.layout === "text" && !c.text && c.bullets.length < 2) out.push("sem texto");
+    if (["two", "compare"].includes(c.layout) && (!c.left.bullets.length || !c.right.bullets.length)) out.push("as duas colunas precisam de título e 2 a 4 tópicos cada");
+    if (c.layout === "quote" && !c.quote) out.push("citação vazia");
+    if (c.layout === "quiz" && (c.options.length < 3 || c.answer == null || c.answer < 0 || c.answer >= c.options.length)) out.push(quizOk ? "quiz precisa de 4 alternativas e o índice da resposta correta" : "quiz não foi pedido: transforme em tópicos");
+    if (c.bullets.some((b) => words(b) > 16) || c.left.bullets.concat(c.right.bullets).some((b) => words(b) > 14)) out.push("tópicos longos demais: no máximo 12 palavras cada");
+    if (c.text && words(c.text) > 45) out.push("texto longo demais para um slide");
+    if (!c.notes || words(c.notes) < 8) out.push("faltam as notas do apresentador (2 a 4 frases)");
+    return out;
+  }
+  async function repairSlides(specs, req, quizOk, signal) {
+    const bad = specs.map((c, i) => ({ i, c, issues: slideIssues(c, quizOk) })).filter((x) => x.issues.length);
+    /* só notas faltando em poucos slides não vale uma nova chamada */
+    if (!bad.length || bad.every((x) => x.issues.length === 1 && /notas/.test(x.issues[0])) && bad.length <= 2) return 0;
+    const ask = bad.slice(0, 12).map((x) => ({ n: x.i + 1, problemas: x.issues, slide: { layout: x.c.layout, title: x.c.title, subtitle: x.c.subtitle, text: x.c.text, bullets: x.c.bullets, left: x.c.left, right: x.c.right, items: x.c.items, quote: x.c.quote, author: x.c.author, options: x.c.options, answer: x.c.answer, notes: x.c.notes } }));
+    let out;
+    try {
+      out = await AV.AI.json("Revise slides de uma apresentação para uma aula.\n" + reqContext(req, quizOk) + "\nEstes slides têm problemas. Corrija cada um mantendo o layout e o assunto (a não ser que o problema peça outra coisa), com conteúdo correto e adequado à turma. Slides com problema (JSON): " + JSON.stringify(ask) +
+        "\nDevolva SOMENTE os slides corrigidos, na mesma ordem e com o mesmo \"n\": {\"slides\":[{\"n\":número,\"layout\",\"title\",\"subtitle\",\"text\",\"bullets\",\"left\",\"right\",\"items\",\"quote\",\"author\"" + (quizOk ? ",\"options\",\"answer\"" : "") + ",\"notes\"}]}", { tier: "complex", lang: req.lang, signal });
+    } catch (e) { if (signal && signal.aborted) throw e; return 0; }
+    const fixed = Array.isArray(out && out.slides) ? out.slides : [];
+    /* sem "n" e com outra quantidade não dá para saber qual slide foi corrigido: mantém os originais */
+    const hasN = fixed.length && fixed.every((f) => f && Number.isInteger(+f.n));
+    if (!hasN && fixed.length !== ask.length) return 0;
+    let n = 0;
+    fixed.forEach((f, k) => {
+      const idx = Number.isInteger(+(f && f.n)) && +f.n >= 1 && +f.n <= specs.length ? +f.n - 1 : (ask[k] ? ask[k].n - 1 : -1);
+      if (idx < 0 || !specs[idx]) return;
+      const old = specs[idx];
+      const c = normalizeAI({ slides: [Object.assign({ layout: old.layout, imageQuery: old.imageQuery }, f)] }, 1, quizOk, true)[0];
+      if (!c) return;
+      if (slideIssues(c, quizOk).length <= slideIssues(old, quizOk).length) { c.image = old.image; specs[idx] = c; n++; }
+    });
+    return n;
+  }
+  /* ----- 3) imagens: fotos com licença livre; se faltar (ou se o professor preferir), ilustração criada por IA ----- */
+  async function blobToData(b) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(b); }); }
+  async function genIllustration(query, signal) {
+    if (typeof AV.genImageUrl !== "function") return null;
+    const url = AV.genImageUrl(query + ", clean flat educational illustration for a school slide, vibrant colors, no text, no letters, no watermark", { w: 1280, h: 800, seed: Math.floor(Math.random() * 1e6) });
+    const ctrl = new AbortController(), stop = () => ctrl.abort(); signal && signal.addEventListener("abort", stop);
+    const t = setTimeout(stop, 45000);
+    try {
+      const r = await fetch(url, { signal: ctrl.signal, credentials: "omit", referrerPolicy: "no-referrer" });
+      if (!r.ok) return null;
+      const b = await r.blob(); if (!/^image\/(png|jpe?g|webp)$/.test(b.type) || b.size > 6e6) return null;
+      const data = await blobToData(b);
+      return okSrc(data) ? { data, title: query, credit: "Ilustração criada por IA", license: "", source: "", ai: true } : null;
+    } catch (e) { if (signal && signal.aborted) throw e; return null; } finally { clearTimeout(t); signal && signal.removeEventListener("abort", stop); }
+  }
+  async function fillImages(specs, req, signal, step, live) {
+    const mode = req.imgMode || "ambas";
+    const want = specs.filter((c) => !COVERISH.includes(c.layout) && c.layout !== "quiz" && (c.imageQuery || c.layout === "image")).slice(0, 10);
+    want.forEach((c) => { if (!c.imageQuery) c.imageQuery = String(c.title || req.topic).slice(0, 60); });
+    let done = 0;
+    const one = async (c) => {
+      let im = null;
+      if (mode !== "ia" && typeof AV.findImages === "function") {
+        for (const q of [c.imageQuery, c.imageQuery.split(/\s+/).slice(0, 2).join(" ")].filter((q, k, a) => q && a.indexOf(q) === k)) {
+          try { const res = await AV.findImages(q, 1, signal); im = res && res[0] && okSrc(res[0].data) ? res[0] : null; } catch (e) { if (signal.aborted || (e && e.name === "AbortError")) throw e; }
+          if (im) break;
+        }
+      }
+      if (!im && mode !== "fotos") im = await genIllustration(c.imageQuery, signal);
+      done++; step("Imagens " + done + "/" + want.length + "…", 0.62 + (0.3 * done) / want.length);
+      if (!im) return;
+      const sz = await imgSize(im.data);
+      const credit = im.ai ? "Ilustração criada por IA" : ["Imagem: " + str(im.credit || "autor desconhecido", 120), str(im.license, 60), "Wikimedia Commons"].filter(Boolean).join(" · ");
+      c.image = { src: im.data, iw: sz.iw, ih: sz.ih, credit, caption: str(im.title || im.caption, 200) };
+      if (c.layout !== "image") { if (!c.text) c.text = bl(c.bullets) || bl(c.left.bullets.concat(c.right.bullets)) || bl(c.items.map((it) => it.t + (it.d ? ": " + it.d : ""))); c.layout = "image"; }
+      c.notes = (c.notes ? c.notes + "\n\n" : "") + (im.ai ? "Imagem: ilustração criada por IA a partir de \"" + c.imageQuery + "\" (confira os detalhes antes de apresentar)." : "Fonte da imagem: " + [im.title || im.caption, im.credit, im.license].filter(Boolean).map((x) => str(x, 200)).join(" — ") + (im.source && /^https?:/i.test(im.source) ? " (" + AV.safeUrl(im.source) + ")" : ""));
+    };
+    if (want.length && live) live.stage("img");
+    /* até 3 ao mesmo tempo */
+    const queue = want.slice();
+    await Promise.all([0, 1, 2].map(async () => { while (queue.length) { if (signal.aborted) throw Object.assign(new Error("Geração cancelada."), { name: "AbortError" }); await one(queue.shift()); } }));
+  }
+  async function aiDeck(req, signal, step, live, outline) {
+    const quizOk = wantsQuiz(req);
+    const plan = outline && outline.slides && outline.slides.length >= 3 ? outline.slides : null;
+    const count = plan ? plan.length : req.count;
+    const spec = '{"title":string,"slides":[{"layout":um de ["cover","section","text","list","two","image","quote","compare","timeline","stats","cards"' + (quizOk ? ',"quiz"' : "") + ',"closing"],"title":título curto (até 8 palavras),"subtitle":string (capa/seção/encerramento),"text":no máximo 2 frases curtas (layouts text/image),"bullets":[3 a 5 itens de até 10 palavras] (layout list ou image),"left":{"title":string,"bullets":[...]},"right":{"title":string,"bullets":[...]} (layouts two/compare),"items":[{"t":rótulo curto,"d":descrição curta (até 10 palavras),"e":um emoji}] (timeline: 3 a 5 etapas em ordem; stats: 2 a 4 números grandes com o que significam, só com dados corretos; cards: 3 ou 4 ideias-chave com emoji),"quote":string,"author":string (layout quote),' + (quizOk ? '"options":[4 alternativas],"answer":índice 0-3 (layout quiz),' : "") + '"notes":notas do apresentador (2 a 4 frases: o que o professor explica, exemplos e perguntas para a turma),"imageQuery":2 a 4 palavras em inglês para buscar uma foto ou ilustração com licença livre, ou ""}]}';
+    const prompt = "Crie uma apresentação de slides para uma aula.\n" + reqContext(req, quizOk) +
+      (plan ? "\nROTEIRO APROVADO PELO PROFESSOR — siga EXATAMENTE (mesma ordem, mesmos títulos e layouts, um slide por linha):\n" + plan.map((x, i) => (i + 1) + ". [" + x.layout + "] " + x.title + (x.ideia ? " — " + x.ideia : "") + (x.imageQuery ? " (imagem: " + x.imageQuery + ")" : "")).join("\n") : "") +
+      "\nREGRAS: exatamente " + count + " slides. O primeiro é a capa (layout \"cover\") e o último é o encerramento (\"closing\")." + (plan ? "" : " Escolha o layout pelo conteúdo e VARIE (nunca o mesmo layout três vezes seguidas): seção para abrir partes, lista para tópicos, duas colunas ou comparação para contrastes, linha do tempo para processos e datas, números (stats) para dados, cartões para ideias-chave, citação para frases marcantes, imagem e texto para algo que se vê.") +
+      " Slide não é apostila: pouco texto, frases curtas e palavras-chave; a explicação completa vai nas notas do apresentador. Preencha TODOS os campos do layout de cada slide (nenhum slide vazio). Conteúdo correto, atualizado e adequado à faixa etária; não invente dados, datas nem citações." +
+      " Use \"imageQuery\" nos slides que ficam melhores com uma foto ou ilustração real (prefira o layout \"image\" nesses slides)." +
+      (AV.Saber ? "\n" + AV.Saber.guide("slides") : "") + "\nFormato JSON: " + spec;
+    step("Escrevendo os slides com a IA…", 0.12); live && live.stage("write");
     let wrote = false;
     const out = await AV.AI.json(prompt, { tier: "complex", lang: req.lang, signal, onText: live ? (u) => { if (!wrote) { wrote = true; live.stage("write"); } live.text(u && u.text != null ? u.text : u); } : undefined });
-    const specs = normalizeAI(out, req.count, quizOk);
+    const specs = normalizeAI(out, count, quizOk);
     if (specs.length < 2) throw Object.assign(new Error("A IA não montou os slides. Tente de novo."), { code: "empty" });
-    const th = theme(req.theme);
-    if (req.images && typeof AV.findImages === "function") {
-      const want = specs.filter((c) => c.imageQuery && !COVERISH.includes(c.layout)).slice(0, 10);
-      for (let i = 0; i < want.length; i++) {
-        if (signal.aborted) throw Object.assign(new Error("Geração cancelada."), { name: "AbortError" });
-        step("Buscando imagens com fonte " + (i + 1) + "/" + want.length + "…", 0.5 + (0.4 * i) / want.length); if (!i && live) live.stage("img");
-        try {
-          const res = await AV.findImages(want[i].imageQuery, 1, signal), im = res && res[0];
-          if (im && okSrc(im.data)) {
-            const sz = await imgSize(im.data), c = want[i];
-            const credit = ["Imagem: " + str(im.credit || "autor desconhecido", 120), str(im.license, 60), "Wikimedia Commons"].filter(Boolean).join(" · ");
-            c.image = { src: im.data, iw: sz.iw, ih: sz.ih, credit, caption: str(im.title || im.caption, 200) };
-            if (!["image"].includes(c.layout)) { if (!c.text) c.text = bl(c.bullets) || bl(c.left.bullets.concat(c.right.bullets)); c.layout = "image"; }
-            c.notes = (c.notes ? c.notes + "\n\n" : "") + "Fonte da imagem: " + [im.title || im.caption, im.credit, im.license].filter(Boolean).map((x) => str(x, 200)).join(" — ") + (im.source && /^https?:/i.test(im.source) ? " (" + AV.safeUrl(im.source) + ")" : "");
-          }
-        } catch (e) { if (signal.aborted || (e && e.name === "AbortError")) throw e; }
-      }
+    /* slides que faltaram no roteiro aprovado entram para a revisão completar */
+    if (plan && specs.length < plan.length) {
+      const closing = specs[specs.length - 1].layout === "closing" ? specs.pop() : null;
+      for (let i = specs.length; i < plan.length - (closing ? 1 : 0); i++) specs.push(normalizeAI({ slides: [{ layout: plan[i].layout === "closing" ? "list" : plan[i].layout, title: plan[i].title, imageQuery: plan[i].imageQuery }] }, 1, quizOk, true)[0]);
+      if (closing) specs.push(closing);
     }
+    if (plan) specs.forEach((c, i) => { if (!c.imageQuery && plan[i] && plan[i].imageQuery) c.imageQuery = plan[i].imageQuery; });
+    step("Revisando a qualidade dos slides…", 0.5); live && live.stage("review");
+    const fixedN = await repairSlides(specs, req, quizOk, signal);
+    const th = theme(req.theme);
+    if (req.images && req.imgMode !== "nenhuma") await fillImages(specs, req, signal, step, live);
     step("Montando a apresentação…", 0.95); live && live.stage("design");
-    const deck = newDeck(req.theme, str(out && out.title, 160) || req.topic);
+    const deck = newDeck(req.theme, str(out && out.title, 160) || (outline && outline.title) || req.topic);
     deck.lang = req.lang; deck.bncc = req.codes || []; deck.level = req.level || ""; deck.subject = req.subject || "";
     deck.slides = specs.map((c) => { if (c.layout === "image" && !c.image) c.image = null; return build(c.layout, c, th, c.notes); });
+    deck.aiReview = { fixed: fixedN };
     return deck;
   }
 
@@ -1511,57 +1679,143 @@
       }
       function aiCard() {
         const pre = preset || {};
-        const topic = h("input", { class: "in", id: "sl-topic", placeholder: "Ex.: o ciclo da água, frações equivalentes, Revolução Industrial", value: pre.topic || "" });
+        const topic = h("input", { class: "in", id: "sl-topic", placeholder: "Ex.: 10 slides sobre a Revolução Industrial para o 8º ano, com quiz no final", value: pre.request && pre.request.length < 300 ? pre.request : pre.topic || "", maxlength: 600 });
         const picker = AV.bnccPicker ? AV.bnccPicker({ level: pre.level, subject: pre.subject, topic: pre.topic || "", codes: pre.bncc || pre.codes }) : null;
-        topic.addEventListener("input", AV.debounce(() => picker && picker.setTopic(topic.value), 300));
         const cnt = clamp(+pre.count || 8, 5, 15);
-        const count = h("select", { class: "in", id: "sl-count" }, Array.from({ length: 11 }, (_, k) => k + 5).map((n) => h("option", { value: n, selected: n === cnt }, n + " slides")));
+        const touched = new Set();
+        const count = h("select", { class: "in", id: "sl-count", onchange: (e) => e.isTrusted && touched.add("count") }, Array.from({ length: 16 }, (_, k) => k + 5).map((n) => h("option", { value: n, selected: n === cnt }, n + " slides")));
         const style = h("select", { class: "in", id: "sl-style" }, h("option", { value: "auto" }, "Automático (combina com o tema)"), Object.keys(DATA().THEMES).map((k) => h("option", { value: k }, DATA().THEMES[k].name)));
-        const lang = h("select", { class: "in", id: "sl-lang", "data-notr": "" }, Object.keys(AV.LANGS).map((k) => h("option", { value: k, selected: k === (pre.lang || AV.lang()) }, AV.LANGS[k][2] + " " + AV.LANGS[k][0])));
-        const hasImg = typeof AV.findImages === "function";
-        const imgs = h("input", { type: "checkbox", id: "sl-img", checked: hasImg && pre.images !== false, disabled: !hasImg });
-        const extra = h("textarea", { class: "in", id: "sl-extra", rows: 2, placeholder: "Ex.: com um quiz no final; linguagem bem simples; incluir exemplos do dia a dia" }, pre.extra || "");
+        const lang = h("select", { class: "in", id: "sl-lang", "data-notr": "", onchange: (e) => e.isTrusted && touched.add("lang") }, Object.keys(AV.LANGS).map((k) => h("option", { value: k, selected: k === (pre.lang || AV.lang()) }, AV.LANGS[k][2] + " " + AV.LANGS[k][0])));
+        const hasImg = typeof AV.findImages === "function" || typeof AV.genImageUrl === "function";
+        const imgs = h("input", { type: "checkbox", id: "sl-img", checked: hasImg && pre.images !== false, disabled: !hasImg, onchange: (e) => { if (e.isTrusted) touched.add("img"); imgModeBox.hidden = !imgs.checked; } });
+        const imgMode = h("select", { class: "in sm", id: "sl-imgmode", "aria-label": "Tipo de imagem" },
+          h("option", { value: "ambas" }, "Fotos com licença livre; se faltar, ilustração criada por IA"),
+          h("option", { value: "fotos" }, "Só fotos com licença livre (com crédito)"),
+          h("option", { value: "ia" }, "Ilustrações criadas por IA"));
+        const imgModeBox = h("div", { class: "sl-imgmode", hidden: !imgs.checked }, imgMode);
+        const outlineChk = h("input", { type: "checkbox", id: "sl-outline", checked: pre.outline !== false });
+        const extra = h("textarea", { class: "in", id: "sl-extra", rows: 2, placeholder: "Ex.: com um quiz no final; linguagem bem simples; incluir exemplos do dia a dia" }, pre.request ? "" : pre.extra || "");
+        const understood = h("div", { class: "sl-understood", "aria-live": "polite" });
         const status = h("p", { class: "small", "aria-live": "polite" });
         const bar = h("div", { class: "sl-prog" }, h("i"));
         const cancel = h("button", { class: "btn sm", type: "button", onclick: () => ctrl && ctrl.abort() }, AV.icon("x"), "Cancelar");
         const liveBox = h("div", { class: "sl-livebox", hidden: true, "aria-live": "polite" });
         const prog = h("div", { class: "sl-progbox", hidden: true }, status, bar, liveBox, cancel);
+        const outlineBox = h("div", { class: "sl-outline", hidden: true });
         const go = h("button", { class: "btn pri", id: "sl-go", onclick: () => run() }, AV.icon("sparkle"), "Criar apresentação com IA");
         const showcase = ["mapa-seres-vivos", "infografico-agua"].map((id) => (AV.SLIDE_MODELOS || []).find((t) => t.id === id)).filter(Boolean);
+        /* "Entendi": mostra o que foi compreendido do pedido e ajusta o formulário (sem desfazer escolhas feitas à mão) */
+        let parsed = AV.slidesParse(topic.value);
+        const understand = () => {
+          parsed = AV.slidesParse(topic.value);
+          if (picker) picker.setTopic(parsed.topic || topic.value);
+          if (parsed.count && !touched.has("count")) count.value = String(clamp(parsed.count, 5, 20));
+          if (parsed.lang && !touched.has("lang")) lang.value = parsed.lang;
+          if (parsed.images !== undefined && !touched.has("img") && hasImg) { imgs.checked = parsed.images; imgModeBox.hidden = !imgs.checked; }
+          if (picker && parsed.level && picker.setLevel) picker.setLevel(parsed.level, parsed.subject);
+          clearBox(understood);
+          if (!topic.value.trim()) return;
+          const chips = [["Tema", parsed.topic], ["", count.value + " slides"], ["", parsed.level], ["", parsed.subject], ["", parsed.quiz === true ? "com quiz" : parsed.quiz === false ? "sem quiz" : ""], ["", !imgs.checked ? "sem imagens" : "com imagens"], ["", lang.value !== AV.lang() ? AV.LANGS[lang.value][0] : ""]].filter((c) => c[1]);
+          understood.append(h("b", null, AV.t("Entendi:")), ...chips.map((c) => h("span", { class: "chip" }, c[0] ? h("i", null, AV.t(c[0]) + ": ") : null, c[1])));
+        };
+        topic.addEventListener("input", AV.debounce(understand, 250));
         const card = h("section", { class: "sl-ai", id: "sl-ai", "aria-labelledby": "sl-ai-h" },
           h("div", { class: "sl-aiart", "aria-hidden": "true" }, showcase.map((t, i) => h("div", { class: "sl-aist s" + i }, fluid(() => mini(fromTemplate(t).slides[1]), bgBase(theme(t.theme).bg)))),
-            h("ul", { class: "sl-aiul" }, ["Layouts variados e textos enxutos", "Alinhada às habilidades da BNCC", "Notas do apresentador em cada slide", "Imagens com crédito"].map((x) => h("li", null, ico("M5 12l4 4 10-10"), x)))),
+            h("ul", { class: "sl-aiul" }, ["Entende o pedido escrito do seu jeito", "Roteiro para você revisar antes", "Revisão automática de cada slide", "Alinhada às habilidades da BNCC", "Notas do apresentador e imagens com crédito"].map((x) => h("li", null, ico("M5 12l4 4 10-10"), x)))),
           h("div", { class: "sl-aiform" },
             h("span", { class: "sl-kick" }, ico(IC.ia), "Estúdio com IA"),
             h("h2", { id: "sl-ai-h" }, "Criar apresentação com IA"),
-            h("p", { class: "muted" }, "Diga o tema e a turma. A IA escreve slides enxutos alinhados às habilidades da BNCC escolhidas, com notas do apresentador, e monta tudo com o estilo visual que você preferir."),
-            h("label", { class: "f" }, "Tema da apresentação *", topic),
+            h("p", { class: "muted" }, "Escreva o pedido do seu jeito: tema, turma, quantidade de slides, se quer quiz ou imagens. A IA monta o roteiro para você revisar, escreve slides enxutos alinhados à BNCC, revisa cada um e monta tudo com o estilo visual que você preferir."),
+            h("label", { class: "f" }, "O que você quer apresentar? *", topic), understood,
             picker ? picker.el : null,
             h("div", { class: "form" }, h("label", { class: "f" }, "Número de slides", count), h("label", { class: "f" }, "Estilo visual", style), h("label", { class: "f" }, "Idioma", lang)),
-            h("label", { class: "check" }, imgs, hasImg ? "Buscar imagens com crédito automaticamente (licenças livres)" : "Buscar imagens com crédito (indisponível nesta versão: envie suas imagens no editor)"),
+            h("label", { class: "check" }, imgs, hasImg ? "Colocar imagens nos slides" : "Imagens (indisponíveis nesta versão: envie suas imagens no editor)"), imgModeBox,
+            h("label", { class: "check" }, outlineChk, "Mostrar o roteiro para eu revisar antes de escrever os slides"),
             h("label", { class: "f" }, "Pedidos extras (opcional)", extra),
-            h("div", { class: "row" }, go), prog));
+            h("div", { class: "row" }, go), prog, outlineBox));
+        setTimeout(understand, 0);
         if (preset) setTimeout(() => { card.scrollIntoView({ block: "start" }); (topic.value ? go : topic).focus(); }, 60);
         /* preset.autostart: quem chamou já validou tema e BNCC; começa assim que a BNCC carregar */
-        if (preset && preset.autostart && topic.value.trim()) { let tries = 0; const wait = () => { if (!card.isConnected) return; const r = picker ? picker.read() : { ok: true }; if (r.ok) run(); else if (++tries < 40) setTimeout(wait, 150); }; setTimeout(wait, 150); }
+        if (preset && preset.autostart && topic.value.trim()) { let tries = 0; const wait = () => { if (!card.isConnected) return; const r = picker ? picker.read() : { ok: true }; if (r.ok || ++tries >= 40) run(); else setTimeout(wait, 150); }; setTimeout(wait, 150); }
+        function busy(on) { go.disabled = on; prog.hidden = !on; if (!on) { liveBox.hidden = true; clearBox(liveBox); } }
+        const stepper = (msg, f) => { status.textContent = AV.t(msg); bar.firstChild.style.width = Math.round(f * 100) + "%"; };
         async function run() {
           const t = topic.value.trim();
           if (!t) { topic.focus(); AV.toast("Escreva o tema da apresentação."); return; }
+          parsed = AV.slidesParse(t);
           const r = picker ? picker.read() : { ok: true, codes: [], level: "", subject: "" };
-          if (!r.ok) { AV.toast(r.error); return; }
-          const req = { topic: t, level: r.level, subject: r.subject, codes: r.codes, count: +count.value, theme: style.value === "auto" ? AUTO_THEME(r.subject, r.level) : style.value, lang: lang.value, images: imgs.checked, extra: extra.value.trim() };
-          ctrl = new AbortController(); go.disabled = true; prog.hidden = false;
-          const live = liveDeckPanel("Criando sua apresentação", [["plan", "Planejando os slides"], ["write", "Escrevendo o texto"], ["img", "Buscando imagens com fonte"], ["design", "Montando o design"]], req.theme);
-          clearBox(liveBox); liveBox.appendChild(live.el); liveBox.hidden = false;
-          const step = (msg, f) => { status.textContent = AV.t(msg); bar.firstChild.style.width = Math.round(f * 100) + "%"; };
+          /* sem BNCC marcada a apresentação segue o tema e a turma entendidos no pedido */
+          const level = r.level || parsed.level || "", subject = r.ok ? r.subject : (parsed.subject || r.subject || "");
+          let req = { topic: parsed.topic || t, request: t, level, subject, codes: r.ok ? r.codes : [], count: +count.value, theme: style.value === "auto" ? AUTO_THEME(subject, level) : style.value, lang: lang.value, images: imgs.checked, imgMode: imgMode.value, extra: extra.value.trim() || (pre.request ? "" : ""), quiz: parsed.quiz };
+          if (pre.extra && pre.request) req.extra = [req.extra, pre.extra].filter(Boolean).join("\n").slice(0, 8000);
+          /* pedido grande: a IA confirma o essencial antes (o professor pode pular) */
+          if (AV.Saber && !pre.skipAsk && !pre.autostart) { go.disabled = true; const fin = await AV.Saber.refine(Object.assign({ kind: "slides" }, req)); go.disabled = false; if (!fin) return; req = Object.assign(req, { extra: fin.extra }); }
+          if (outlineChk.checked) return planOutline(req);
+          return write(req, null);
+        }
+        async function planOutline(req) {
+          ctrl = new AbortController(); busy(true); outlineBox.hidden = true;
+          const live = liveDeckPanel("Planejando o roteiro", [["plan", "Entendendo o pedido"], ["write", "Montando o roteiro"]], req.theme);
+          liveBox.appendChild(live.el); liveBox.hidden = false; live.stage("plan"); stepper("Planejando o roteiro da aula…", 0.2);
           try {
-            const deck = await aiDeck(req, ctrl.signal, step, live); live.done("Pronto!");
+            const o = await aiOutline(req, ctrl.signal, (u) => { live.stage("write"); });
+            busy(false); ctrl = null; showOutline(req, o);
+          } catch (e) { busy(false); AV.toast(ctrl && ctrl.signal.aborted ? "Geração cancelada." : AV.AI.explain(e), 6000); ctrl = null; }
+        }
+        function showOutline(req, o) {
+          clearBox(outlineBox); outlineBox.hidden = false;
+          const list = h("ol", { class: "sl-olist" });
+          const draw = () => {
+            clearBox(list);
+            o.slides.forEach((x, i) => {
+              const sel = h("select", { class: "in sm", "aria-label": "Tipo do slide " + (i + 1), onchange: () => { x.layout = sel.value; } }, AI_LAYOUTS.filter((k) => k !== "quiz" || wantsQuiz(req) || x.layout === "quiz").map((k) => h("option", { value: k, selected: k === x.layout }, LAYOUT_NAMES[k])));
+              const ti = h("input", { class: "in", value: x.title, "aria-label": "Título do slide " + (i + 1), maxlength: 90, oninput: () => { x.title = ti.value; } });
+              const id = h("input", { class: "in sm sl-oidea", value: x.ideia, placeholder: "O que o slide mostra (opcional)", "aria-label": "Ideia do slide " + (i + 1), maxlength: 220, oninput: () => { x.ideia = id.value; } });
+              const mv = (d) => { const j = i + d; if (j < 0 || j >= o.slides.length) return; [o.slides[i], o.slides[j]] = [o.slides[j], o.slides[i]]; draw(); list.querySelectorAll("li")[j].querySelector("input").focus(); };
+              list.appendChild(h("li", { class: "sl-orow" }, h("div", { class: "sl-omain" }, ti, id), sel,
+                h("div", { class: "sl-obtns" },
+                  h("button", { class: "btn sm icon ghost", type: "button", "aria-label": "Subir o slide " + (i + 1), disabled: i === 0, onclick: () => mv(-1) }, ico("M6 15l6-6 6 6")),
+                  h("button", { class: "btn sm icon ghost", type: "button", "aria-label": "Descer o slide " + (i + 1), disabled: i === o.slides.length - 1, onclick: () => mv(1) }, ico("M6 9l6 6 6-6")),
+                  h("button", { class: "btn sm icon ghost", type: "button", "aria-label": "Remover o slide " + (i + 1), disabled: o.slides.length <= 3, onclick: () => { o.slides.splice(i, 1); draw(); } }, AV.icon("x")))));
+            });
+            cntLbl.textContent = o.slides.length + " slides";
+          };
+          const cntLbl = h("span", { class: "chip" });
+          const ask = h("input", { class: "in", id: "sl-oask", placeholder: "Peça um ajuste: ex. troque o slide 4 por uma linha do tempo; acrescente um quiz", maxlength: 500, onkeydown: (e) => { if (e.key === "Enter") { e.preventDefault(); adjust(); } } });
+          const adjBtn = h("button", { class: "btn", type: "button", onclick: () => adjust() }, AV.icon("sparkle"), "Ajustar com a IA");
+          async function adjust() {
+            const a = ask.value.trim(); if (!a) { ask.focus(); return; }
+            AV.busy(adjBtn, true, "Ajustando...");
+            try { const n2 = await aiReviseOutline(o, a, req, undefined); o.slides = n2.slides; o.title = n2.title || o.title; ask.value = ""; if (/quiz|pergunt|quest/i.test(a)) req.quiz = true; draw(); AV.toast("Roteiro ajustado."); }
+            catch (e) { AV.toast(AV.AI.explain(e)); }
+            AV.busy(adjBtn, false);
+          }
+          const titleIn = h("input", { class: "in sl-otitle", value: o.title || req.topic, "aria-label": "Título da apresentação", maxlength: 160, oninput: () => { o.title = titleIn.value; } });
+          outlineBox.append(
+            h("div", { class: "sl-ohead" }, h("div", null, h("h3", null, AV.t("Roteiro da apresentação")), h("p", { class: "small muted" }, AV.t("Revise antes de escrever: mude títulos, troque o tipo do slide, reordene, remova ou peça um ajuste à IA."))), cntLbl),
+            h("label", { class: "f" }, "Título", titleIn),
+            list,
+            h("button", { class: "btn sm", type: "button", onclick: () => { if (o.slides.length >= 20) return; o.slides.splice(Math.max(1, o.slides.length - 1), 0, { layout: "list", title: "Novo slide", ideia: "", imageQuery: "" }); draw(); const ins = list.querySelectorAll("li"); ins[ins.length - 2].querySelector("input").select(); } }, AV.icon("plus"), "Adicionar slide"),
+            h("div", { class: "sl-oask" }, ask, adjBtn),
+            h("div", { class: "row" }, h("button", { class: "btn pri", id: "sl-write", type: "button", onclick: () => { const ok = o.slides.filter((x) => String(x.title).trim()); if (ok.length < 3) { AV.toast("O roteiro precisa de pelo menos 3 slides."); return; } o.slides = ok; outlineBox.hidden = true; write(req, o); } }, AV.icon("sparkle"), "Escrever os slides"),
+              h("button", { class: "btn", type: "button", onclick: () => planOutline(req) }, AV.icon("refresh"), "Refazer roteiro"),
+              h("button", { class: "btn ghost", type: "button", onclick: () => { outlineBox.hidden = true; clearBox(outlineBox); } }, "Cancelar")));
+          draw();
+          outlineBox.scrollIntoView({ block: "nearest", behavior: reduceMotion() ? "auto" : "smooth" });
+          const first = list.querySelector("input"); if (first) first.focus({ preventScroll: true });
+        }
+        async function write(req, outline) {
+          ctrl = new AbortController(); busy(true);
+          const live = liveDeckPanel("Criando sua apresentação", [["write", "Escrevendo os slides"], ["review", "Revisando a qualidade"], ["img", "Buscando imagens"], ["design", "Montando o design"]], req.theme);
+          liveBox.appendChild(live.el); liveBox.hidden = false;
+          try {
+            const deck = await aiDeck(req, ctrl.signal, stepper, live, outline); live.done("Pronto!");
             DeckStore.save(deck);
             if (!root.isConnected) { AV.toast("Apresentação criada: está em Slides e apresentações."); return; }
-            AV.toast("Apresentação criada. Revise os textos e as notas antes de apresentar.", 5000);
+            AV.toast(deck.aiReview && deck.aiReview.fixed ? AV.t("Apresentação criada. A revisão automática melhorou") + " " + deck.aiReview.fixed + " " + AV.t("slide(s). Confira os textos e as notas antes de apresentar.") : "Apresentação criada. Revise os textos e as notas antes de apresentar.", 6000);
             openEditor(deck);
-          } catch (e) { AV.toast(ctrl && ctrl.signal.aborted ? "Geração cancelada." : AV.AI.explain(e), 6000); }
-          finally { ctrl = null; go.disabled = false; prog.hidden = true; liveBox.hidden = true; }
+          } catch (e) { AV.toast(ctrl && ctrl.signal.aborted ? "Geração cancelada." : AV.AI.explain(e), 6000); if (outline) { outlineBox.hidden = false; } }
+          finally { ctrl = null; busy(false); }
         }
         return card;
       }

@@ -9,6 +9,17 @@
     remove(id) { AV.LS.set("anims", AnimStore.list().filter((x) => x.id !== id)); }
   };
   AV.AnimStore = AnimStore;
+  /* roteiro de vídeo animado pela IA (usado no estúdio e no chat) */
+  AV.animStory = async function (o) {
+    const A = AV.anim, lang = o.lang && AV.LANGS[o.lang] ? o.lang : AV.lang(), n = Math.max(3, Math.min(10, +o.n || 6));
+    const age = o.age || "3º ao 5º ano";
+    const spec = "Formato: {\"title\":string,\"scenes\":[{\"bg\":um de [" + Object.keys(A.BACKGROUNDS).join(",") + "],\"duration\":5-9,\"narration\":frase curta para ler em voz alta,\"actors\":[{\"type\":um de [" + Object.keys(A.ACTORS).join(",") + "],\"x\":0.1-0.9,\"y\":0.6-0.9 (pés no chão; sol/lua/nuvem/estrela/planeta/passaro ficam em 0.2-0.4),\"scale\":0.6-1.4,\"color\":\"#hex\",\"text\":só para letra/numero/forma,\"anim\":um de [" + Object.keys(A.ANIMS).join(",") + "],\"say\":fala curta opcional,\"delay\":0-3,\"flip\":bool}],\"texts\":[{\"text\":palavra-chave curta,\"x\":0.5,\"y\":0.12,\"size\":1,\"anim\":\"aparecer\"}]}]}";
+    const out = await AV.AI.json("Crie o roteiro de um desenho animado educativo curto para crianças (" + age + ") sobre: " + o.topic + ". Use exatamente " + n + " cenas, com começo, meio e fim, um ou dois personagens fixos com nome, linguagem simples e afetiva, conteúdo correto. Até 3 atores por cena; distribua os atores em posições x diferentes; escolha cenários que combinem com cada momento da história." + (o.extra ? " Pedido do professor: " + String(o.extra).slice(0, 1500) : "") + " " + spec, { tier: "complex", lang, signal: o.signal, onText: o.onText });
+    const st = A.validate(Object.assign({ lang: AV.LANGS[lang][1] }, out));
+    if (!st.scenes.length) throw Object.assign(new Error("A IA não montou as cenas. Tente de novo."), { code: "empty" });
+    return Object.assign(st, { id: AV.uid(), title: (out && out.title) || o.topic });
+  };
+  AV.openAnimStory = function (story) { AnimStore.save(story); AV.LS.set("animOpen", story.id); AV.go("animacao"); };
   /* narração: capacidade tts (claude.ai) ou voz do navegador (versão hospedada) */
   const Narrator = {
     async say(text, lang) {
@@ -19,6 +30,7 @@
     },
     async stop() { const t = await AV.cap.tts; if (t) { try { await t.stop(); } catch (e) {} } if (window.speechSynthesis) speechSynthesis.cancel(); }
   };
+  AV.Narrator = Narrator;
 
   const THUMBS = new Map();
   let thumbIO = null, thumbQ = [], thumbBusy = false;
@@ -67,6 +79,9 @@
       const gallery = h("div", { style: { display: "grid", gap: "18px" } });
       main.appendChild(h("div", { class: "wrap", style: { maxWidth: "1300px" } }, AV.pageHead("Vídeos animados", "Crie desenhos animados curtos para as crianças: escolha um modelo ou peça para a IA escrever a história. Personagens, cenários, falas, legendas e narração.", "film", "rose"), gallery, studio));
       drawGallery();
+      /* vídeo criado no chat: abre direto no estúdio */
+      const openId = AV.LS.get("animOpen", null);
+      if (openId) { AV.LS.del("animOpen"); const st = AnimStore.list().find((x) => x.id === openId); if (st) setTimeout(() => open(st), 0); }
 
       function blankScene() { return { bg: "parque", duration: 6, narration: "", actors: [{ type: "menina", x: 0.35, y: 0.82, scale: 1, anim: "acenar", say: "Oi!" }], texts: [] }; }
       function drawGallery() {
@@ -173,11 +188,7 @@
         if (!topic) { document.getElementById("anim-topic").focus(); return; }
         AV.busy(btn, true, "Escrevendo o roteiro...");
         try {
-          const spec = "Formato: {\"title\":string,\"scenes\":[{\"bg\":um de [" + Object.keys(A.BACKGROUNDS).join(",") + "],\"duration\":5-9,\"narration\":frase curta para ler em voz alta,\"actors\":[{\"type\":um de [" + Object.keys(A.ACTORS).join(",") + "],\"x\":0.1-0.9,\"y\":0.6-0.9 (pés no chão; sol/lua/nuvem/estrela/planeta/passaro ficam em 0.2-0.4),\"scale\":0.6-1.4,\"color\":\"#hex\",\"text\":só para letra/numero/forma,\"anim\":um de [" + Object.keys(A.ANIMS).join(",") + "],\"say\":fala curta opcional,\"delay\":0-3,\"flip\":bool}],\"texts\":[{\"text\":palavra-chave curta,\"x\":0.5,\"y\":0.12,\"size\":1,\"anim\":\"aparecer\"}]}]}";
-          const out = await AV.AI.json("Crie o roteiro de um desenho animado educativo curto para crianças (" + age + ") sobre: " + topic + ". Use exatamente " + n + " cenas, com começo, meio e fim, um ou dois personagens fixos com nome, linguagem simples e afetiva, conteúdo correto. Até 3 atores por cena; distribua os atores em posições x diferentes. " + spec, { tier: "complex", lang });
-          const st = A.validate(Object.assign({ lang: AV.LANGS[lang][1] }, out));
-          if (!st.scenes.length) throw { code: "empty", message: "A IA não montou as cenas. Tente de novo." };
-          const made = Object.assign(st, { id: AV.uid(), title: out.title || topic });
+          const made = await AV.animStory({ topic, age, n, lang });
           if (!main.isConnected) { AnimStore.save(made); AV.toast("Vídeo criado: está em Vídeos animados."); return; }
           open(made, true);
           AV.toast("Vídeo criado. Clique em Assistir.");

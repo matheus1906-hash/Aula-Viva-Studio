@@ -120,15 +120,86 @@
     });
     return frag;
   };
-  /* Texto rico simples para respostas da IA: # títulos, - listas, **negrito** */
+  /* Texto rico para respostas da IA (Markdown comum, montado só com nós DOM, nunca innerHTML):
+     títulos, listas com marcadores e numeradas (aninhadas), tabelas, citações, código, linhas, links https,
+     **negrito**, *itálico*, ~~riscado~~ e `código`. */
+  function inline(text) {
+    const frag = document.createDocumentFragment();
+    const s = String(text || "");
+    const re = /`([^`]+)`|\*\*([^*]+?)\*\*|__([^_]+?)__|~~([^~]+?)~~|\*([^*\s][^*]*?)\*|(?<![\p{L}\p{N}])_([^_\s][^_]*?)_(?![\p{L}\p{N}])|\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)|(https:\/\/[^\s<>()]+[^\s<>().,;:!?"'])/gu;
+    let last = 0, m;
+    while ((m = re.exec(s))) {
+      if (m.index > last) frag.appendChild(document.createTextNode(s.slice(last, m.index)));
+      if (m[1] != null) frag.appendChild(h("code", null, m[1]));
+      else if (m[2] != null || m[3] != null) { const e = h("strong"); e.appendChild(inline(m[2] != null ? m[2] : m[3])); frag.appendChild(e); }
+      else if (m[4] != null) { const e = h("s"); e.appendChild(inline(m[4])); frag.appendChild(e); }
+      else if (m[5] != null || m[6] != null) { const e = h("em"); e.appendChild(inline(m[5] != null ? m[5] : m[6])); frag.appendChild(e); }
+      else if (m[7] != null) { const u = AV.safeUrl(m[8]); frag.appendChild(u && /^https?:/i.test(u) ? h("a", { href: u, target: "_blank", rel: "noopener noreferrer" }, m[7]) : document.createTextNode(m[7])); }
+      else if (m[9] != null) { const u = AV.safeUrl(m[9]); frag.appendChild(u ? h("a", { href: u, target: "_blank", rel: "noopener noreferrer" }, m[9]) : document.createTextNode(m[9])); }
+      last = re.lastIndex;
+    }
+    if (last < s.length) frag.appendChild(document.createTextNode(s.slice(last)));
+    return frag;
+  }
+  AV.mdInline = inline;
+  const LIST_RE = /^(\s*)([-*+•●▪◦–]|\d{1,3}[.)]|[a-zA-Z][.)](?=\s))\s+(.*)$/;
+  const cells = (ln) => ln.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
   AV.richText = function (text) {
-    const box = h("div", { class: "out" });
-    String(text || "").split("\n").forEach((ln) => {
-      const m = ln.match(/^\s*#{1,4}\s+(.*)$/);
-      if (m) { box.appendChild(h("h4", null, AV.md(m[1].replace(/\*\*/g, "")))); return; }
-      const div = h("div", null); div.appendChild(AV.md(ln.replace(/^\s*[-*]\s+/, "• "))); box.appendChild(div);
-    });
+    const box = h("div", { class: "out md" });
+    const lines = String(text || "").replace(/\r\n?/g, "\n").replace(/\t/g, "    ").split("\n");
+    let i = 0, para = [];
+    const flush = () => { if (!para.length) return; const p = h("p"); para.forEach((l, k) => { if (k) p.appendChild(h("br")); p.appendChild(inline(l.trim())); }); box.appendChild(p); para = []; };
+    while (i < lines.length) {
+      const ln = lines[i];
+      if (!ln.trim()) { flush(); i++; continue; }
+      let m;
+      if ((m = /^\s*(```|~~~)\s*([\w+-]*)\s*$/.exec(ln))) { /* bloco de código */
+        flush(); const fence = m[1], buf = []; i++;
+        while (i < lines.length && !lines[i].trim().startsWith(fence)) buf.push(lines[i++]);
+        i++; box.appendChild(h("pre", null, h("code", null, buf.join("\n")))); continue;
+      }
+      if ((m = /^\s*(#{1,6})\s+(.*?)\s*#*\s*$/.exec(ln))) { flush(); const lv = Math.min(6, m[1].length + 2); box.appendChild(h("h" + Math.max(3, lv), { class: "md-h" + m[1].length }, inline(m[2].replace(/^\*\*(.*)\*\*$/, "$1")))); i++; continue; }
+      if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(ln)) { flush(); box.appendChild(h("hr")); i++; continue; }
+      if (/^\s*\|.*\|/.test(ln) && i + 1 < lines.length && /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(lines[i + 1])) { /* tabela */
+        flush(); const head = cells(ln); i += 2; const rows = [];
+        while (i < lines.length && /^\s*\|.*\|?\s*$/.test(lines[i]) && lines[i].includes("|")) rows.push(cells(lines[i++]));
+        box.appendChild(h("div", { class: "md-table" }, h("table", null, h("thead", null, h("tr", null, head.map((c) => h("th", { scope: "col" }, inline(c))))),
+          h("tbody", null, rows.map((r) => h("tr", null, head.map((_, k) => h("td", null, inline(r[k] || "")))))))));
+        continue;
+      }
+      if (/^\s*>/.test(ln)) { flush(); const buf = []; while (i < lines.length && /^\s*>/.test(lines[i])) buf.push(lines[i++].replace(/^\s*>\s?/, "")); const q = AV.richText(buf.join("\n")); box.appendChild(h("blockquote", null, [...q.childNodes])); continue; }
+      if (LIST_RE.test(ln)) { /* listas aninhadas pela indentação */
+        flush();
+        const stack = []; let lastItem = null;
+        while (i < lines.length) {
+          const l = lines[i];
+          if (!l.trim()) { if (i + 1 < lines.length && (LIST_RE.test(lines[i + 1]) || /^\s{2,}\S/.test(lines[i + 1]))) { i++; continue; } break; }
+          const lm = LIST_RE.exec(l);
+          if (!lm) { if (lastItem && /^\s{2,}\S/.test(l)) { lastItem.appendChild(h("br")); lastItem.appendChild(inline(l.trim())); i++; continue; } break; }
+          const ind = lm[1].length, ordered = /^\d/.test(lm[2]) || /^[a-zA-Z][.)]$/.test(lm[2]);
+          while (stack.length && stack[stack.length - 1].ind > ind) stack.pop();
+          let top = stack[stack.length - 1];
+          if (top && top.ind === ind && top.ordered !== ordered) { stack.pop(); top = stack[stack.length - 1]; }
+          if (!top || top.ind < ind) {
+            const list = h(ordered ? "ol" : "ul");
+            if (ordered && /^\d/.test(lm[2]) && parseInt(lm[2], 10) !== 1) list.setAttribute("start", parseInt(lm[2], 10));
+            if (/^[a-z][.)]$/.test(lm[2])) list.setAttribute("type", "a"); else if (/^[A-Z][.)]$/.test(lm[2])) list.setAttribute("type", "A");
+            ((top && top.last) || box).appendChild(list);
+            top = { ind, ordered, list, last: null }; stack.push(top);
+          }
+          lastItem = h("li", null, inline(lm[3]));
+          top.list.appendChild(lastItem); top.last = lastItem; i++;
+        }
+        continue;
+      }
+      para.push(ln); i++;
+    }
+    flush();
     return box;
+  };
+  /* texto simples de uma resposta em Markdown (copiar, WhatsApp) */
+  AV.mdPlain = function (text) {
+    return String(text || "").replace(/^\s*#{1,6}\s+/gm, "").replace(/\*\*(.+?)\*\*/g, "$1").replace(/__(.+?)__/g, "$1").replace(/`([^`]+)`/g, "$1").replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, "$1 ($2)").replace(/^\s*([-*_])(\s*\1){2,}\s*$/gm, "").replace(/\n{3,}/g, "\n\n").trim();
   };
 
   /* ---------- toasts e diálogos ---------- */

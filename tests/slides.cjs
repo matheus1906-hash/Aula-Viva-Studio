@@ -259,7 +259,9 @@ const axeRun = (p, exclude) => p.evaluate(async (ex) => (await axe.run({ exclude
   await p.waitForSelector("#sl-topic");
   ok(await until(async () => (await p.inputValue("#sl-topic")) === "ciclo da água" && (await p.inputValue("#sl-count")) === "6" && (await p.inputValue("#sl-extra")) === "linguagem simples"), "AV.openSlidesAI preenche o formulário");
   await p.waitForFunction(() => document.querySelectorAll("#sl-ai .bncc-item input:checked").length > 0, null, { timeout: 30000 }).catch(() => {});
-  await p.click("#sl-go"); await p.waitForSelector(".sl-ed .sl-live", { timeout: 30000 });
+  await p.click("#sl-go"); await p.waitForSelector("#sl-write", { timeout: 30000 });
+  ok(await p.locator(".sl-olist li").count() === 6, "roteiro editável aparece antes de escrever (" + await p.locator(".sl-olist li").count() + ")");
+  await p.click("#sl-write"); await p.waitForSelector(".sl-ed .sl-live", { timeout: 30000 });
   const ai = await until(() => deck());
   ok(ai.title === "O ciclo da água" && ai.slides.length === 6 && ai.bncc.length > 0, "apresentação criada pela IA com BNCC (" + ai.slides.length + " slides)");
   ok(/HABILIDADES DA BNCC/.test(await p.evaluate(() => window.__prompt)) && !/layout \\"quiz\\"/.test(await p.evaluate(() => window.__prompt)), "prompt leva as habilidades e não pede quiz sem pedido");

@@ -80,8 +80,9 @@
       counter.textContent = chosen.size + " / " + MAX + " " + AV.t("escolhidas");
       list.querySelectorAll(".bncc-item").forEach((l) => l.classList.toggle("on", l.querySelector("input").checked));
     }
-    levelSel.addEventListener("change", () => { fillComponents(); chosen.clear(); draw(true); });
-    compSel.addEventListener("change", () => { chosen.clear(); draw(true); });
+    let touched = false;
+    levelSel.addEventListener("change", (e) => { if (e.isTrusted) touched = true; fillComponents(); chosen.clear(); draw(true); });
+    compSel.addEventListener("change", (e) => { if (e.isTrusted) touched = true; chosen.clear(); draw(true); });
     search.addEventListener("input", AV.debounce ? AV.debounce(() => draw(false), 150) : () => draw(false));
 
     AV.BNCC.load().then(() => { fillComponents(); draw(!chosen.size); }).catch(() => { list.textContent = AV.t("Não foi possível carregar a BNCC. Verifique a internet."); });
@@ -89,6 +90,16 @@
     return {
       el,
       setTopic(t) { topic = t || ""; if (AV.BNCC.ready()) draw(!chosen.size); },
+      /* entendeu a turma/componente no texto do pedido: ajusta (se o professor ainda não escolheu à mão) */
+      setLevel(level, subject) {
+        const k = levelKey(level); if (!k || touched) return false;
+        const changed = levelSel.value !== k || (subject && preset.subject !== subject);
+        if (!changed) return false;
+        levelSel.value = k; if (subject) preset.subject = subject;
+        if (AV.BNCC.ready()) { compSel.value = ""; fillComponents(); chosen.clear(); draw(true); }
+        return true;
+      },
+      touched: () => touched,
       read() {
         const { etapa, ano } = parts();
         const label = (LEVELS.find(([v]) => v === levelSel.value) || [, ""])[1];
