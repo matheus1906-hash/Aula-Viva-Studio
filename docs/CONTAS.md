@@ -181,3 +181,23 @@ python3 -I tools/escolas-gerar.py microdados_ed_basica_<ano>.csv microdados_cens
 
 Instituições do ensino superior usam o código `90000000 + código e-MEC`; instituições digitadas à mão
 ("Minha instituição não está na lista") ficam com o código 0.
+
+## Administração do site (/admin)
+
+A proprietária edita os textos da tela de entrada, as fotos da vitrine, um aviso no topo, "Quem somos",
+uma galeria de fotos, os contatos e o destaque da tela inicial em **https://aulavivastudio.vercel.app/admin/**.
+A entrada é só com usuário e senha (sem código por e-mail). Toda permissão é conferida no banco:
+RLS forçado em `site_conteudo`, `site_conteudo_historico` e `administradores`, e a função `eh_admin()`.
+
+1. Rode o `supabase/schema.sql` atualizado no SQL Editor (cria as tabelas, as regras e a pasta pública de fotos `site-fotos`).
+2. Em **Authentication → Users → Add user**, crie a conta com o e-mail `<usuario>@aulavivastudio.vercel.app`,
+   a senha escolhida e **Auto Confirm User** marcado. No painel, basta digitar `<usuario>` (sem o domínio).
+3. Dê a permissão de administração no SQL Editor:
+   ```sql
+   insert into public.administradores (email) values ('<usuario>@aulavivastudio.vercel.app') on conflict do nothing;
+   ```
+4. Para tirar a permissão: `delete from public.administradores where email = '<usuario>@aulavivastudio.vercel.app';`
+
+A senha nunca fica no código nem no GitHub: só no Supabase. Para mais segurança, a conta pode ligar a
+verificação em duas etapas (aplicativo autenticador); com ela ligada, o painel pede o código do aplicativo.
+As 30 últimas versões de cada parte ficam no Histórico do painel.

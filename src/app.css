@@ -824,3 +824,13 @@ html.sl-lock,html.sl-lock body{overflow:hidden}
 .saber-qs{display:grid;gap:16px}
 .saber-q{display:grid;gap:8px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
 .saber-q .chip[aria-pressed="true"]{background:var(--pri);color:#fff;border-color:var(--pri)}
+/* conteúdo editável pela administração (/admin) */
+.site-aviso{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:12px;margin:0 0 12px;font-weight:600;color:#fff;background:#0B6E5F;grid-column:1/-1}
+.site-aviso.cor-azul{background:#2B5CD9}.site-aviso.cor-laranja{background:#B45309}.site-aviso.cor-vermelho{background:#B91C1C}.site-aviso.cor-roxo{background:#6E56CF}
+.site-aviso span{flex:1;min-width:12ch}.site-aviso a{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.site-aviso-x{background:transparent;border:0;color:#fff;font-size:1.4rem;line-height:1;cursor:pointer;padding:2px 8px;border-radius:8px}.site-aviso-x:hover{background:rgba(255,255,255,.15)}
+.site-sobre{display:flex;gap:16px;align-items:flex-start;margin-top:18px;flex-wrap:wrap}.site-sobre img{width:140px;height:140px;object-fit:cover;border-radius:16px;flex:none}.site-sobre>div{flex:1;min-width:220px}
+.site-sobre h2,.site-galeria h2{font-size:1.2rem;margin:0 0 6px}.site-sobre p{margin:0 0 8px;line-height:1.55}
+.site-galeria{margin-top:18px}.site-galeria-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.site-galeria figure{margin:0}.site-galeria img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;display:block}.site-galeria figcaption{font-size:.82rem;opacity:.85;margin-top:3px}
+.site-contato{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:14px;font-size:.9rem}.site-contato a{display:inline-flex;align-items:center;gap:5px;color:inherit;text-decoration:underline;text-underline-offset:3px}.site-contato svg{width:16px;height:16px}

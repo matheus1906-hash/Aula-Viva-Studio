@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { readingText } from "./reading-text.mjs";
 import { buildSeo, homeHead, HOME_TITLE, NOSCRIPT } from "./seo.mjs";
 import { gunzipSync, gzipSync } from "node:zlib";
-const order = ["core.js", "shield.js", "home-icons.js", "vault.js", "i18n.js", "i18n-dict.js", "i18n-extra.js", "importers.js", "exporters.js", "atividades.js", "biblioteca-data.js", "providers.js", "bncc.js", "bncc-ui.js", "intent.js", "kinds.js", "research.js", "saber.js", "ai.js", "ai-live.js", "ai-settings.js", "preview.js", "editor.js", "home-planner.js", "views.js", "chat-studio.js", "animacao.js", "animacao-modelos.js", "slides-modelos.js", "slides.js", "reader.js", "views2.js", "conta.js", "share.js", "nuvem.js", "auth.js", "motion.js", "voz.js", "main.js"];
+const order = ["core.js", "shield.js", "home-icons.js", "vault.js", "i18n.js", "i18n-dict.js", "i18n-extra.js", "importers.js", "exporters.js", "atividades.js", "biblioteca-data.js", "providers.js", "bncc.js", "bncc-ui.js", "intent.js", "kinds.js", "research.js", "saber.js", "ai.js", "ai-live.js", "ai-settings.js", "preview.js", "editor.js", "home-planner.js", "views.js", "chat-studio.js", "animacao.js", "animacao-modelos.js", "slides-modelos.js", "slides.js", "reader.js", "views2.js", "conta.js", "share.js", "nuvem.js", "site.js", "auth.js", "motion.js", "voz.js", "main.js"];
 /* SRI: o navegador só roda as bibliotecas do CDN se forem idênticas às versões verificadas */
 const SRI_FILES = { jspdf: "jspdf/dist/jspdf.umd.min.js", docx: "docx/build/index.umd.js", pptx: "pptxgenjs/dist/pptxgen.bundle.js", jszip: "jszip/dist/jszip.min.js", mammoth: "mammoth/mammoth.browser.min.js", pdfjs: "pdfjs-dist/build/pdf.min.js" };
 const SRI = {};
@@ -195,6 +195,9 @@ for (const dir of ["dist", "dist/site"]) {
   for (const path of ["standard_fonts","cmaps","wasm","LICENSE"]) fs.cpSync("node_modules/reader-pdf/" + path, dir + "/reader-pdf/" + path, {recursive:true});
 }
 fs.copyFileSync("src/planos.html", "dist/site/planos.html");
+/* painel da administração (fora do sitemap, noindex): edita textos, fotos e avisos guardados no Supabase */
+fs.mkdirSync("dist/site/admin", { recursive: true });
+fs.writeFileSync("dist/site/admin/index.html", fs.readFileSync("src/admin.html", "utf8").replace("/*SHOTS*/[]", () => shots));
 fs.copyFileSync("src/planos.html", "dist/planos.html");
 fs.writeFileSync("dist/site/.nojekyll", "");
 console.log("modelos", modelos.length, "obras", obras.length, "livros", livros.length);

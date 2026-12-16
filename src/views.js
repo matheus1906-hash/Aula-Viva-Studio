@@ -117,9 +117,9 @@
         h("div", null, h("b", null, AV.t("Deixe o início do seu jeito")), h("span", null, AV.t("Mostre, esconda e reordene as seções e escolha os atalhos que você mais usa. Também dá para deixar a rolagem mais lenta e ligar ou desligar as animações."))),
         h("button", { class: "btn sm pri", type: "button", onclick: () => { AV.LS.set("homeTipSeen", 1); AV.customizeHome(); } }, AV.t("Personalizar agora")),
         h("button", { class: "btn sm ghost", type: "button", onclick: (e) => { AV.LS.set("homeTipSeen", 1); e.target.closest(".home-tip").remove(); } }, AV.t("Agora não"))) : null;
-      const bento = h("div", { class: "bento" },         h("section", { class: "hero" },
-          h("div", null, h("a", { class: "eyebrow", href: "planos.html" }, AV.t("14 dias gratuitos · Planos mensal e anual")), h("h1", null, AV.t(hello()) + (p.name ? ", " + p.name.split(" ")[0] : "") + "!"),
-            h("p", null, "Crie aulas, atividades, provas, projetos e vídeos animados em minutos, com IA, e exporte para PDF interativo, Word e PowerPoint."),
+      const bento = h("div", { class: "bento" },         AV.Site ? AV.Site.banner() : null, h("section", { class: "hero" },
+          h("div", null, h("a", { class: "eyebrow", href: "planos.html" }, AV.Site ? AV.Site.txt("inicio", "selo") : AV.t("14 dias gratuitos · Planos mensal e anual")), h("h1", null, AV.t(hello()) + (p.name ? ", " + p.name.split(" ")[0] : "") + "!"),
+            h("p", null, AV.Site ? AV.Site.txt("inicio", "texto") : "Crie aulas, atividades, provas, projetos e vídeos animados em minutos, com IA, e exporte para PDF interativo, Word e PowerPoint."),
             h("div", { class: "hero-search" }, q, h("button", { class: "btn pri", onclick: go }, AV.icon("sparkle"), "Criar")),
             h("div", { class: "hero-chips" },
               h("button", { onclick: () => AV.aiCreateDialog({ kind: "plano" }) }, "Plano de aula"),
