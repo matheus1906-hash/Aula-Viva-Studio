@@ -77,7 +77,7 @@ function png() {
   await p.fill('label:has-text("Título") >> nth=0 >> input', "Bem-vindos à AulaViva da Anza");
   await p.locator(".item.text input").first().fill("Tudo pronto para a sua aula");
   await p.click("text=+ Adicionar foto");
-  await p.waitForSelector("dialog[open]");
+  await p.waitForSelector("dialog[open]"); await p.waitForFunction(() => document.querySelectorAll("dialog .lib img").length >= 6, null, { timeout: 8000 }).catch(() => {});
   ok((await p.locator("dialog .lib img").count()) >= 6, "seletor mostra as fotos originais do site");
   await p.setInputFiles("dialog input[type=file]", { name: "festa.png", mimeType: "image/png", buffer: png() });
   await p.waitForFunction(() => !document.querySelector("dialog[open]"), null, { timeout: 8000 }).catch(() => {});
