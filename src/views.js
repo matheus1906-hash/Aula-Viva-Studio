@@ -73,6 +73,7 @@
           ["ia", () => tile("wand", "pink", "Criar com IA", "Escolha o tipo e o tema: a IA escreve tudo e você ajusta depois.", () => AV.aiCreateDialog())],
           ["chat", () => tile("chat", "sky", "Chat livre", "Converse e construa um projeto do zero, do seu jeito.", null, "#chat")],
           ["estudio", () => tile("studio", "teal", "Estúdio de fontes", "Envie textos e arquivos: resumo, quiz, mapa mental, áudio e projetos.", null, "#estudio")],
+          ["questoes", () => tile("exam", "indigo", "Banco de questões", "Milhares de questões originais com BNCC: filtre, marque e monte a prova.", null, "#questoes")],
           ["atividades", () => tile("puzzle", "rose", "Atividades prontas", "Caça-palavras, cruzadinha, ligar, contas, sílabas e mais.", null, "#atividades")],
           ["apostila", () => tile("book", "blue", "Nova apostila", "Capa, sumário, seções, destaques e atividades.", () => AV.createAndOpen("apostila"))],
           ["lista", () => tile("list", "orange", "Lista de exercícios", "Questões interativas com gabarito automático.", () => AV.createAndOpen("lista"))],
