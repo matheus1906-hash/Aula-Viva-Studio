@@ -4,6 +4,8 @@ import { createHash } from "node:crypto";
 import { readingText } from "./reading-text.mjs";
 import { buildSeo, homeHead, HOME_TITLE, NOSCRIPT } from "./seo.mjs";
 import { gunzipSync, gzipSync } from "node:zlib";
+import { loadBrand, rebrand, leftovers, isOriginal } from "./brand.mjs";
+const BRAND = loadBrand();
 const order = ["core.js", "shield.js", "home-icons.js", "vault.js", "i18n.js", "i18n-dict.js", "i18n-extra.js", "importers.js", "exporters.js", "atividades.js", "biblioteca-data.js", "providers.js", "bncc.js", "bncc-ui.js", "intent.js", "kinds.js", "research.js", "saber.js", "ai.js", "ai-live.js", "ai-settings.js", "preview.js", "editor.js", "home-planner.js", "views.js", "chat-studio.js", "animacao.js", "animacao-modelos.js", "slides-modelos.js", "slides.js", "reader.js", "views2.js", "conta.js", "share.js", "nuvem.js", "auth.js", "motion.js", "voz.js", "main.js"];
 /* SRI: o navegador só roda as bibliotecas do CDN se forem idênticas às versões verificadas */
 const SRI_FILES = { jspdf: "jspdf/dist/jspdf.umd.min.js", docx: "docx/build/index.umd.js", pptx: "pptxgenjs/dist/pptxgen.bundle.js", jszip: "jszip/dist/jszip.min.js", mammoth: "mammoth/mammoth.browser.min.js", pdfjs: "pdfjs-dist/build/pdf.min.js" };
@@ -197,5 +199,20 @@ for (const dir of ["dist", "dist/site"]) {
 fs.copyFileSync("src/planos.html", "dist/site/planos.html");
 fs.copyFileSync("src/planos.html", "dist/planos.html");
 fs.writeFileSync("dist/site/.nojekyll", "");
+/* marca: troca o nome visível em tudo o que é publicado (brand.json); identificadores internos ficam iguais */
+if (!isOriginal(BRAND)) {
+  const VERIFY = /^(google[0-9a-f]+\.html|BingSiteAuth\.xml|yandex_[0-9a-f]+\.html|[0-9a-f]{32}\.txt)$/;
+  const walk = (dir, skip) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? (skip.includes(e.name) ? [] : walk(dir + "/" + e.name, skip)) : [dir + "/" + e.name]);
+  const files = [...walk("dist/site", ["data", "reader-pdf", "login"]), ...fs.readdirSync("dist").filter((f) => /\.html$/.test(f)).map((f) => "dist/" + f)]
+    .filter((f) => /\.(html|xml|webmanifest|txt|svg)$/.test(f) && !VERIFY.test(f.split("/").pop()));
+  const bad = [];
+  for (const f of files) {
+    const t = rebrand(fs.readFileSync(f, "utf8"), BRAND);
+    fs.writeFileSync(f, t);
+    if (!/\/sitemap\.xml$/.test(f)) for (const l of leftovers(t, BRAND)) bad.push(f + ": …" + l + "…");
+  }
+  if (bad.length) throw new Error("Nome antigo ainda aparece:\n" + bad.slice(0, 10).join("\n"));
+  console.log("Marca:", BRAND.name, "em", files.length, "arquivos");
+}
 console.log("modelos", modelos.length, "obras", obras.length, "livros", livros.length);
 console.log("dist/aulaviva-studio.html", (html.length / 1024).toFixed(0) + " KB", "missing:", order.filter((f) => !fs.existsSync("src/" + f)));

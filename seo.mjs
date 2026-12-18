@@ -8,7 +8,10 @@ import path from "node:path";
 import { TEMAS } from "./seo-temas.mjs";
 
 const SITE = "https://aulavivastudio.vercel.app";
-const BRAND = "AulaViva Studio";
+import { loadBrand } from "./brand.mjs";
+const B = loadBrand();
+const BRAND = "AulaViva Studio"; /* o build troca pelo nome de brand.json */
+const ALT = B.formerly ? { alternateName: B.formerly } : {};
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const strip = (s) => String(s || "").replace(/\*\*?([^*]+)\*\*?/g, "$1").replace(/\[([^\]]*)\]/g, "____").replace(/\s+/g, " ").trim();
 const slug = (s) => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80);
@@ -288,9 +291,9 @@ export function homeHead(n = {}) {
   const title = "AulaViva Studio | Atividades, provas e planos de aula com IA alinhados à BNCC";
   const desc = "Crie atividades, provas, apostilas, listas, planos de aula, slides e vídeos com IA, sempre alinhados à BNCC. " + (n.modelos || 590) + " modelos prontos, " + (n.livros || 550) + " livros grátis, PDF, Word e PowerPoint. 14 dias grátis.";
   const ld = [
-    { "@context": "https://schema.org", "@type": "WebApplication", name: BRAND, url: SITE + "/", applicationCategory: "EducationalApplication", operatingSystem: "Web", inLanguage: ["pt-BR", "en", "es"], description: desc,
+    { "@context": "https://schema.org", "@type": "WebApplication", name: BRAND, ...ALT, url: SITE + "/", applicationCategory: "EducationalApplication", operatingSystem: "Web", inLanguage: ["pt-BR", "en", "es"], description: desc,
       offers: [{ "@type": "Offer", name: "Teste gratuito", price: "0", priceCurrency: "BRL", description: "14 dias grátis" }, { "@type": "Offer", name: "Plano mensal", price: "49.90", priceCurrency: "BRL" }, { "@type": "Offer", name: "Plano anual", price: "479.04", priceCurrency: "BRL", description: "20% de desconto sobre 12 meses" }] },
-    { "@context": "https://schema.org", "@type": "Organization", name: BRAND, url: SITE + "/", logo: SITE + "/favicon.svg" },
+    { "@context": "https://schema.org", "@type": "Organization", name: BRAND, ...ALT, url: SITE + "/", logo: SITE + "/favicon.svg" },
     { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: [
       ["O AulaViva Studio segue a BNCC?", "Sim. Para criar com IA, o professor escolhe o ano, o componente e as habilidades da BNCC, e o material é feito somente dentro delas, com o texto oficial da habilidade no início."],
       ["Quanto custa?", "14 dias grátis. Depois, plano mensal de R$ 49,90 ou anual de R$ 479,04 (20% de desconto sobre 12 meses)."],
