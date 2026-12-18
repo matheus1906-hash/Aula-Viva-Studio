@@ -191,6 +191,7 @@
           h("button", { onclick: () => { d.close(); quickList(); } }, AV.icon("list"), h("b", null, "Lista rápida"), h("span", null, "Cole questões em texto e elas viram questões interativas")),
           h("button", { onclick: () => { d.close(); fromFile(); } }, AV.icon("upload"), h("b", null, "Trazer conteúdo de um arquivo"), h("span", null, "Word, PowerPoint, PDF, ODT, TXT, RTF, legendas")),
           h("button", { onclick: () => { d.close(); AV.go("atividades"); AV.LS.set("insertInto", doc.id); } }, AV.icon("puzzle"), h("b", null, "Inserir atividade pronta"), h("span", null, "Caça-palavras, cruzadinha, ligar, contas...")),
+          h("button", { onclick: () => { d.close(); AV.turmaPublicar({ titulo: doc.meta.title, questoes: AV.docQuestoes(doc) }); } }, AV.icon("send"), h("b", null, "Enviar para a turma"), h("span", null, "Alunos respondem on-line, sem conta, e a correção sai na hora")),
           h("button", { onclick: () => { d.close(); AV.go("ferramentas"); } }, AV.icon("qr"), h("b", null, "Gerador de QR code e links"), h("span", null, "WhatsApp, YouTube no minuto, Drive, Docs...")),
           h("button", { onclick: () => { const c = AV.clone(doc); c.id = AV.uid(); c.meta.title += " (cópia)"; d.close(); AV.openDoc(c); } }, AV.icon("copy"), h("b", null, "Duplicar material"), h("span", null, "Cria uma cópia para outra turma"))));
       }

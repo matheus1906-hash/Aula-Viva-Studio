@@ -394,6 +394,377 @@ revoke all on public.dados_usuario from anon;
 grant select, insert, update, delete on public.dados_usuario to authenticated;
 grant select, insert, update, delete on public.dados_usuario to service_role;
 
+-- ---------------------------------------------------------------- tarefas para a turma (área do aluno)
+-- O professor publica uma tarefa (questões + gabarito) e recebe um código de 6 letras.
+-- O aluno abre #aluno/<código>, sem conta, e responde. A correção é feita AQUI no banco:
+-- o gabarito nunca vai para o navegador do aluno (tarefa_aluno devolve as questões sem as respostas).
+-- RLS ligado e forçado: cada professor só vê as próprias tarefas e as respostas delas.
+create table if not exists public.tarefas (
+  id               uuid primary key default gen_random_uuid(),
+  codigo           text not null unique,
+  dono             uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  titulo           text not null check (char_length(titulo) between 1 and 200),
+  instrucoes       text check (char_length(instrucoes) <= 2000),
+  questoes         jsonb not null check (jsonb_typeof(questoes) = 'array' and jsonb_array_length(questoes) between 1 and 100 and octet_length(questoes::text) <= 400000),
+  mostrar_gabarito boolean not null default true,
+  aceita_ate       timestamptz,
+  ativo            boolean not null default true,
+  criado_em        timestamptz not null default now(),
+  atualizado_em    timestamptz not null default now()
+);
+create index if not exists tarefas_dono on public.tarefas (dono, criado_em desc);
+alter table public.tarefas enable row level security;
+alter table public.tarefas force row level security;
+
+-- código curto, sem letras que se confundem (I, L, O, 0, 1)
+create or replace function public.novo_codigo_tarefa() returns text
+language plpgsql volatile set search_path = public as $$
+declare abc constant text := 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; b bytea; c text; i int;
+begin
+  loop
+    b := uuid_send(gen_random_uuid()); c := '';
+    for i in 0..5 loop c := c || substr(abc, 1 + get_byte(b, i) % 31, 1); end loop;
+    exit when not exists (select 1 from public.tarefas t where t.codigo = c);
+  end loop;
+  return c;
+end $$;
+
+-- cada questão precisa estar bem formada para a correção automática funcionar
+create or replace function public.tarefa_questoes_validas(q jsonb) returns boolean
+language plpgsql immutable set search_path = public as $$
+declare e jsonb; n int;
+begin
+  if jsonb_typeof(q) <> 'array' then return false; end if;
+  for e in select * from jsonb_array_elements(q) loop
+    if jsonb_typeof(e) <> 'object' or jsonb_typeof(e->'enun') <> 'string' then return false; end if;
+    if e->>'t' = 'mc' then
+      if jsonb_typeof(e->'ops') <> 'array' then return false; end if;
+      n := jsonb_array_length(e->'ops');
+      if n < 2 or n > 8 or jsonb_typeof(e->'cor') <> 'number' or (e->>'cor')::numeric not in (select generate_series(0, n - 1)) then return false; end if;
+    elsif e->>'t' = 'vf' then
+      if jsonb_typeof(e->'itens') <> 'array' or jsonb_typeof(e->'resp') <> 'array' then return false; end if;
+      n := jsonb_array_length(e->'itens');
+      if n < 1 or n > 12 or jsonb_array_length(e->'resp') <> n then return false; end if;
+      if exists (select 1 from jsonb_array_elements(e->'resp') r where jsonb_typeof(r) <> 'boolean') then return false; end if;
+    elsif e->>'t' <> 'ab' or e->>'t' is null then return false;
+    end if;
+  end loop;
+  return true;
+end $$;
+
+create or replace function public.tarefas_antes_salvar() returns trigger
+language plpgsql set search_path = public as $$
+begin
+  if not public.tarefa_questoes_validas(new.questoes) then
+    raise exception 'Questões inválidas para a correção automática.' using errcode = 'check_violation';
+  end if;
+  if tg_op = 'INSERT' then
+    new.dono := auth.uid(); new.codigo := public.novo_codigo_tarefa(); new.criado_em := now();
+    if (select count(*) from public.tarefas t where t.dono = new.dono) >= 500 then
+      raise exception 'Limite de 500 tarefas atingido. Apague tarefas antigas.' using errcode = 'check_violation';
+    end if;
+  else
+    new.id := old.id; new.dono := old.dono; new.codigo := old.codigo; new.criado_em := old.criado_em;
+  end if;
+  new.atualizado_em := now();
+  return new;
+end $$;
+drop trigger if exists tarefas_antes_salvar on public.tarefas;
+create trigger tarefas_antes_salvar before insert or update on public.tarefas
+  for each row execute function public.tarefas_antes_salvar();
+
+drop policy if exists tarefas_dono_ler on public.tarefas;
+drop policy if exists tarefas_dono_criar on public.tarefas;
+drop policy if exists tarefas_dono_alterar on public.tarefas;
+drop policy if exists tarefas_dono_apagar on public.tarefas;
+create policy tarefas_dono_ler on public.tarefas for select to authenticated using (dono = auth.uid() and public.sessao_verificada());
+create policy tarefas_dono_criar on public.tarefas for insert to authenticated with check (dono = auth.uid() and public.sessao_verificada());
+create policy tarefas_dono_alterar on public.tarefas for update to authenticated using (dono = auth.uid() and public.sessao_verificada()) with check (dono = auth.uid());
+create policy tarefas_dono_apagar on public.tarefas for delete to authenticated using (dono = auth.uid() and public.sessao_verificada());
+grant select, insert, update, delete on public.tarefas to authenticated;
+grant select, insert, update, delete on public.tarefas to service_role;
+revoke all on public.tarefas from anon;
+
+-- respostas dos alunos: só entram pela função enviar_resposta (que corrige); o professor lê, comenta e apaga
+create table if not exists public.respostas (
+  id             uuid primary key default gen_random_uuid(),
+  tarefa         uuid not null references public.tarefas (id) on delete cascade,
+  nome           text not null check (char_length(nome) between 1 and 80),
+  turma          text check (char_length(turma) <= 40),
+  respostas      jsonb not null check (jsonb_typeof(respostas) = 'array' and octet_length(respostas::text) <= 200000),
+  pontos         numeric(7,2) not null default 0,
+  total          integer not null default 0,
+  nota           numeric(4,1),
+  abertas        integer not null default 0,
+  detalhe        jsonb not null default '[]'::jsonb,
+  nota_professor numeric(4,1) check (nota_professor between 0 and 10),
+  comentario     text check (char_length(comentario) <= 1000),
+  enviado_em     timestamptz not null default now()
+);
+create index if not exists respostas_tarefa on public.respostas (tarefa, enviado_em);
+alter table public.respostas enable row level security;
+alter table public.respostas force row level security;
+
+-- o professor só muda a nota dele e o comentário; a correção automática e o que o aluno respondeu ficam como estão
+create or replace function public.respostas_antes_alterar() returns trigger
+language plpgsql set search_path = public as $$
+declare np numeric := new.nota_professor; cm text := new.comentario;
+begin
+  new := old; new.nota_professor := np; new.comentario := cm;
+  return new;
+end $$;
+drop trigger if exists respostas_antes_alterar on public.respostas;
+create trigger respostas_antes_alterar before update on public.respostas
+  for each row execute function public.respostas_antes_alterar();
+
+create or replace function public.tarefa_e_minha(p_tarefa uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.tarefas t where t.id = p_tarefa and t.dono = auth.uid());
+$$;
+revoke all on function public.tarefa_e_minha(uuid) from public;
+grant execute on function public.tarefa_e_minha(uuid) to authenticated, service_role;
+
+drop policy if exists respostas_professor_ler on public.respostas;
+drop policy if exists respostas_professor_alterar on public.respostas;
+drop policy if exists respostas_professor_apagar on public.respostas;
+create policy respostas_professor_ler on public.respostas for select to authenticated using (public.tarefa_e_minha(tarefa) and public.sessao_verificada());
+create policy respostas_professor_alterar on public.respostas for update to authenticated using (public.tarefa_e_minha(tarefa) and public.sessao_verificada()) with check (public.tarefa_e_minha(tarefa));
+create policy respostas_professor_apagar on public.respostas for delete to authenticated using (public.tarefa_e_minha(tarefa) and public.sessao_verificada());
+grant select, update, delete on public.respostas to authenticated;
+grant select, insert, update, delete on public.respostas to service_role;
+revoke all on public.respostas from anon;
+revoke insert on public.respostas from authenticated;
+
+do $$ declare dono text := current_user; begin
+  execute 'drop policy if exists tarefas_funcoes_internas on public.tarefas';
+  execute format('create policy tarefas_funcoes_internas on public.tarefas for all to %I using (true) with check (true)', dono);
+  execute 'drop policy if exists respostas_funcoes_internas on public.respostas';
+  execute format('create policy respostas_funcoes_internas on public.respostas for all to %I using (true) with check (true)', dono);
+end $$;
+
+-- o aluno abre a tarefa pelo código: recebe as questões SEM o gabarito
+create or replace function public.tarefa_aluno(p_codigo text)
+returns table (titulo text, instrucoes text, questoes jsonb, aceita_ate timestamptz, professor text)
+language sql stable security definer set search_path = public as $$
+  select t.titulo, t.instrucoes,
+    (select jsonb_agg(case e.q->>'t'
+        when 'mc' then jsonb_build_object('t', 'mc', 'enun', e.q->'enun', 'ops', e.q->'ops', 'texto', e.q->'texto')
+        when 'vf' then jsonb_build_object('t', 'vf', 'enun', e.q->'enun', 'itens', e.q->'itens', 'texto', e.q->'texto')
+        else jsonb_build_object('t', 'ab', 'enun', e.q->'enun', 'texto', e.q->'texto') end order by e.n)
+     from jsonb_array_elements(t.questoes) with ordinality as e(q, n)),
+    t.aceita_ate,
+    (select split_part(p.nome, ' ', 1) from public.perfis p where p.id = t.dono)
+  from public.tarefas t
+  where p_codigo is not null and t.codigo = upper(btrim(p_codigo)) and t.ativo and (t.aceita_ate is null or t.aceita_ate > now());
+$$;
+
+-- o aluno envia: o banco corrige as objetivas, guarda e devolve a nota (e o gabarito, se o professor permitiu)
+create or replace function public.enviar_resposta(p_codigo text, p_nome text, p_turma text, p_respostas jsonb)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  t public.tarefas; e record; a jsonb; k int; c int; i int; v numeric;
+  v_pontos numeric := 0; v_total int := 0; v_abertas int := 0; det jsonb := '[]'::jsonb; gab jsonb := '[]'::jsonb;
+  v_nome text := left(regexp_replace(btrim(coalesce(p_nome, '')), '\s+', ' ', 'g'), 80);
+  v_turma text := nullif(left(btrim(coalesce(p_turma, '')), 40), '');
+  guard jsonb := '[]'::jsonb; v_nota numeric;
+begin
+  select * into t from public.tarefas x where p_codigo is not null and x.codigo = upper(btrim(p_codigo)) and x.ativo and (x.aceita_ate is null or x.aceita_ate > now());
+  if not found then raise exception 'Tarefa não encontrada ou encerrada pelo professor.' using errcode = 'P0002'; end if;
+  if char_length(v_nome) < 2 then raise exception 'Escreva seu nome.' using errcode = 'check_violation'; end if;
+  if p_respostas is null or jsonb_typeof(p_respostas) <> 'array' or octet_length(p_respostas::text) > 200000 then raise exception 'Respostas inválidas.' using errcode = 'check_violation'; end if;
+  if (select count(*) from public.respostas r where r.tarefa = t.id) >= 2000 then raise exception 'Esta tarefa já recebeu o máximo de respostas.' using errcode = 'check_violation'; end if;
+  if (select count(*) from public.respostas r where r.tarefa = t.id and lower(r.nome) = lower(v_nome)) >= 3 then raise exception 'Você já enviou esta tarefa 3 vezes.' using errcode = 'check_violation'; end if;
+  for e in select q, n from jsonb_array_elements(t.questoes) with ordinality as x(q, n) loop
+    a := p_respostas -> (e.n::int - 1);
+    if e.q->>'t' = 'mc' then
+      v_total := v_total + 1;
+      v := case when a is not null and jsonb_typeof(a) = 'number' and a::text::numeric = (e.q->>'cor')::numeric then 1 else 0 end;
+      v_pontos := v_pontos + v; det := det || to_jsonb(v);
+      guard := guard || jsonb_build_array(case when a is not null and jsonb_typeof(a) = 'number' then a else 'null'::jsonb end);
+      gab := gab || jsonb_build_array(jsonb_build_object('cor', e.q->'cor', 'res', e.q->'res'));
+    elsif e.q->>'t' = 'vf' then
+      v_total := v_total + 1; k := jsonb_array_length(e.q->'itens'); c := 0;
+      for i in 0..k - 1 loop
+        if a is not null and jsonb_typeof(a) = 'array' and jsonb_typeof(a->i) = 'boolean' and (a->i)::text = (e.q->'resp'->i)::text then c := c + 1; end if;
+      end loop;
+      v := round(c::numeric / k, 2); v_pontos := v_pontos + v; det := det || to_jsonb(v);
+      guard := guard || jsonb_build_array(case when a is not null and jsonb_typeof(a) = 'array' then a else 'null'::jsonb end);
+      gab := gab || jsonb_build_array(jsonb_build_object('resp', e.q->'resp', 'res', e.q->'res'));
+    else
+      v_abertas := v_abertas + 1; det := det || 'null'::jsonb;
+      guard := guard || jsonb_build_array(case when a is not null and jsonb_typeof(a) = 'string' then to_jsonb(left(a #>> '{}', 3000)) else 'null'::jsonb end);
+      gab := gab || jsonb_build_array(jsonb_build_object('resp', e.q->'resp', 'res', e.q->'res'));
+    end if;
+  end loop;
+  v_nota := case when v_total > 0 then round(10 * v_pontos / v_total, 1) end;
+  insert into public.respostas (tarefa, nome, turma, respostas, pontos, total, nota, abertas, detalhe)
+  values (t.id, v_nome, v_turma, guard, v_pontos, v_total, v_nota, v_abertas, det);
+  return jsonb_build_object('pontos', v_pontos, 'total', v_total, 'nota', v_nota, 'abertas', v_abertas, 'detalhe', det,
+    'gabarito', case when t.mostrar_gabarito then gab end);
+end $$;
+revoke all on function public.tarefa_aluno(text) from public;
+revoke all on function public.enviar_resposta(text, text, text, jsonb) from public;
+grant execute on function public.tarefa_aluno(text), public.enviar_resposta(text, text, text, jsonb) to anon, authenticated, service_role;
+
+-- ---------------------------------------------------------------- escolas e redes (painel do gestor)
+-- O gestor cria a escola ou a rede e recebe um código de convite; os professores entram com o código.
+-- O painel mostra só números agregados (materiais, tarefas, respostas e médias por professor),
+-- nunca o conteúdo dos materiais nem dados pessoais além do nome. RLS ligado e forçado.
+create table if not exists public.organizacoes (
+  id        uuid primary key default gen_random_uuid(),
+  nome      text not null check (char_length(nome) between 2 and 160),
+  tipo      text not null default 'escola' check (tipo in ('escola', 'rede')),
+  dono      uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  convite   text not null unique,
+  criado_em timestamptz not null default now()
+);
+create table if not exists public.membros (
+  org      uuid not null references public.organizacoes (id) on delete cascade,
+  usuario  uuid not null references auth.users (id) on delete cascade,
+  papel    text not null default 'professor' check (papel in ('gestor', 'professor')),
+  entrou_em timestamptz not null default now(),
+  primary key (org, usuario)
+);
+create index if not exists membros_usuario on public.membros (usuario);
+alter table public.organizacoes enable row level security;
+alter table public.organizacoes force row level security;
+alter table public.membros enable row level security;
+alter table public.membros force row level security;
+
+create or replace function public.org_papel(p_org uuid) returns text
+language sql stable security definer set search_path = public as $$
+  select m.papel from public.membros m where m.org = p_org and m.usuario = auth.uid();
+$$;
+revoke all on function public.org_papel(uuid) from public;
+grant execute on function public.org_papel(uuid) to authenticated, service_role;
+
+create or replace function public.novo_convite() returns text
+language plpgsql volatile set search_path = public as $$
+declare abc constant text := 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; b bytea; c text; i int;
+begin
+  b := uuid_send(gen_random_uuid()); c := '';
+  for i in 0..7 loop c := c || substr(abc, 1 + get_byte(b, i) % 31, 1); end loop;
+  return c;
+end $$;
+
+-- nome e tipo podem mudar; dono, convite e data só pelas funções abaixo
+create or replace function public.organizacoes_antes_salvar() returns trigger
+language plpgsql set search_path = public as $$
+begin
+  if tg_op = 'INSERT' then new.dono := auth.uid(); new.convite := public.novo_convite(); new.criado_em := now();
+  elsif coalesce(current_setting('aulaviva.novo_convite', true), '') = '1' then new.id := old.id; new.dono := old.dono; new.criado_em := old.criado_em; new.convite := public.novo_convite();
+  else new.id := old.id; new.dono := old.dono; new.convite := old.convite; new.criado_em := old.criado_em;
+  end if;
+  return new;
+end $$;
+drop trigger if exists organizacoes_antes_salvar on public.organizacoes;
+create trigger organizacoes_antes_salvar before insert or update on public.organizacoes
+  for each row execute function public.organizacoes_antes_salvar();
+
+drop policy if exists organizacoes_membros_ler on public.organizacoes;
+drop policy if exists organizacoes_gestor_alterar on public.organizacoes;
+drop policy if exists organizacoes_dono_apagar on public.organizacoes;
+create policy organizacoes_membros_ler on public.organizacoes for select to authenticated using (public.org_papel(id) is not null and public.sessao_verificada());
+create policy organizacoes_gestor_alterar on public.organizacoes for update to authenticated using (public.org_papel(id) = 'gestor' and public.sessao_verificada()) with check (public.org_papel(id) = 'gestor');
+create policy organizacoes_dono_apagar on public.organizacoes for delete to authenticated using (dono = auth.uid() and public.sessao_verificada());
+grant select, update, delete on public.organizacoes to authenticated;
+grant select, insert, update, delete on public.organizacoes to service_role;
+revoke all on public.organizacoes from anon;
+revoke insert on public.organizacoes from authenticated;
+
+-- o membro vê a própria linha; o gestor vê, muda o papel e remove membros; qualquer um pode sair
+drop policy if exists membros_ler on public.membros;
+drop policy if exists membros_gestor_alterar on public.membros;
+drop policy if exists membros_sair_ou_remover on public.membros;
+create policy membros_ler on public.membros for select to authenticated using ((usuario = auth.uid() or public.org_papel(org) = 'gestor') and public.sessao_verificada());
+create policy membros_gestor_alterar on public.membros for update to authenticated using (public.org_papel(org) = 'gestor' and usuario <> auth.uid() and public.sessao_verificada()) with check (public.org_papel(org) = 'gestor');
+create policy membros_sair_ou_remover on public.membros for delete to authenticated
+  using (public.sessao_verificada() and (usuario = auth.uid() or public.org_papel(org) = 'gestor')
+    and usuario <> (select o.dono from public.organizacoes o where o.id = org));
+grant select, update (papel), delete on public.membros to authenticated;
+grant select, insert, update, delete on public.membros to service_role;
+revoke all on public.membros from anon;
+
+do $$ declare dono text := current_user; begin
+  execute 'drop policy if exists organizacoes_funcoes_internas on public.organizacoes';
+  execute format('create policy organizacoes_funcoes_internas on public.organizacoes for all to %I using (true) with check (true)', dono);
+  execute 'drop policy if exists membros_funcoes_internas on public.membros';
+  execute format('create policy membros_funcoes_internas on public.membros for all to %I using (true) with check (true)', dono);
+end $$;
+
+create or replace function public.criar_organizacao(p_nome text, p_tipo text default 'escola') returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare o public.organizacoes;
+begin
+  if auth.uid() is null or not public.sessao_verificada() then raise exception 'Entre na sua conta.' using errcode = 'insufficient_privilege'; end if;
+  if (select count(*) from public.organizacoes x where x.dono = auth.uid()) >= 20 then raise exception 'Limite de 20 escolas ou redes por conta.' using errcode = 'check_violation'; end if;
+  insert into public.organizacoes (nome, tipo) values (btrim(p_nome), coalesce(nullif(p_tipo, ''), 'escola')) returning * into o;
+  insert into public.membros (org, usuario, papel) values (o.id, auth.uid(), 'gestor');
+  return jsonb_build_object('id', o.id, 'nome', o.nome, 'tipo', o.tipo, 'convite', o.convite);
+end $$;
+
+create or replace function public.entrar_organizacao(p_convite text) returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare o public.organizacoes;
+begin
+  if auth.uid() is null or not public.sessao_verificada() then raise exception 'Entre na sua conta.' using errcode = 'insufficient_privilege'; end if;
+  select * into o from public.organizacoes x where p_convite is not null and x.convite = upper(btrim(p_convite));
+  if not found then raise exception 'Código de convite não encontrado.' using errcode = 'P0002'; end if;
+  if (select count(*) from public.membros m where m.org = o.id) >= 5000 then raise exception 'Esta escola ou rede atingiu o limite de membros.' using errcode = 'check_violation'; end if;
+  insert into public.membros (org, usuario, papel) values (o.id, auth.uid(), 'professor') on conflict do nothing;
+  return jsonb_build_object('id', o.id, 'nome', o.nome, 'tipo', o.tipo);
+end $$;
+
+create or replace function public.trocar_convite(p_org uuid) returns text
+language plpgsql volatile security definer set search_path = public as $$
+declare c text;
+begin
+  if public.org_papel(p_org) is distinct from 'gestor' or not public.sessao_verificada() then raise exception 'Só o gestor troca o convite.' using errcode = 'insufficient_privilege'; end if;
+  perform set_config('aulaviva.novo_convite', '1', true);
+  update public.organizacoes set nome = nome where id = p_org returning convite into c;
+  perform set_config('aulaviva.novo_convite', '', true);
+  return c;
+end $$;
+
+-- minhas escolas/redes (com o convite só para quem é gestor)
+create or replace function public.minhas_organizacoes() returns table (id uuid, nome text, tipo text, papel text, convite text, membros bigint)
+language sql stable security definer set search_path = public as $$
+  select o.id, o.nome, o.tipo, m.papel, case when m.papel = 'gestor' then o.convite end,
+    (select count(*) from public.membros x where x.org = o.id)
+  from public.membros m join public.organizacoes o on o.id = m.org
+  where m.usuario = auth.uid() and public.sessao_verificada()
+  order by o.nome;
+$$;
+
+-- painel do gestor: números por professor e tarefas recentes (sem conteúdo dos materiais)
+create or replace function public.painel_organizacao(p_org uuid) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare r jsonb;
+begin
+  if public.org_papel(p_org) is distinct from 'gestor' or not public.sessao_verificada() then raise exception 'Só o gestor vê o painel.' using errcode = 'insufficient_privilege'; end if;
+  select jsonb_build_object(
+    'org', (select jsonb_build_object('id', o.id, 'nome', o.nome, 'tipo', o.tipo, 'convite', o.convite) from public.organizacoes o where o.id = p_org),
+    'membros', coalesce((select jsonb_agg(x order by x->>'nome') from (
+      select jsonb_build_object('usuario', m.usuario, 'nome', coalesce(p.nome, 'Professor(a)'), 'escola', p.escola_nome, 'papel', m.papel, 'entrou_em', m.entrou_em,
+        'tarefas', (select count(*) from public.tarefas t where t.dono = m.usuario),
+        'respostas', (select count(*) from public.respostas r join public.tarefas t on t.id = r.tarefa where t.dono = m.usuario),
+        'media', (select round(avg(coalesce(r.nota_professor, r.nota)), 1) from public.respostas r join public.tarefas t on t.id = r.tarefa where t.dono = m.usuario),
+        'compartilhados', (select count(*) from public.compartilhamentos c where c.dono = m.usuario),
+        'ultimo_acesso', (select max(s.criado_em) from public.sessoes_verificadas s where s.user_id = m.usuario)) as x
+      from public.membros m left join public.perfis p on p.id = m.usuario where m.org = p_org) y), '[]'::jsonb),
+    'tarefas', coalesce((select jsonb_agg(z order by z->>'criado_em' desc) from (
+      select jsonb_build_object('titulo', t.titulo, 'professor', coalesce(p.nome, ''), 'criado_em', t.criado_em, 'questoes', jsonb_array_length(t.questoes),
+        'respostas', (select count(*) from public.respostas r where r.tarefa = t.id),
+        'media', (select round(avg(coalesce(r.nota_professor, r.nota)), 1) from public.respostas r where r.tarefa = t.id)) as z
+      from public.tarefas t join public.membros m on m.usuario = t.dono and m.org = p_org left join public.perfis p on p.id = t.dono
+      order by t.criado_em desc limit 50) w), '[]'::jsonb)
+  ) into r;
+  return r;
+end $$;
+revoke all on function public.criar_organizacao(text, text), public.entrar_organizacao(text), public.trocar_convite(uuid), public.minhas_organizacoes(), public.painel_organizacao(uuid) from public;
+grant execute on function public.criar_organizacao(text, text), public.entrar_organizacao(text), public.trocar_convite(uuid), public.minhas_organizacoes(), public.painel_organizacao(uuid) to authenticated, service_role;
+
 -- ---------------------------------------------------------------- trava do RLS
 -- Toda tabela do esquema public precisa de RLS ligado e forçado:
 --   * tabela nova já nasce com RLS ligado e forçado;

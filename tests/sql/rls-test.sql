@@ -212,4 +212,93 @@ insert into public.acessos_liberados (email) values ('cai@escola.br') on conflic
 reset role;
 select assert_true((select count(*) from public.perfis where plano = 'vitalicio') >= 1, 'acessos vitalícios gravados');
 
+-- 15) tarefas para a turma: correção no banco, gabarito protegido
+insert into public.sessoes_verificadas (session_id, user_id) values ('abababab-0000-0000-0000-000000000015', '11111111-1111-1111-1111-111111111111') on conflict do nothing;
+set role authenticated;
+select pg_temp.como('22222222-2222-2222-2222-222222222222', 'ffffffff-0000-0000-0000-00000000000c', 'aal1');
+do $$ begin
+  insert into public.tarefas (titulo, questoes) values ('Ruim', '[{"t":"mc","enun":"x","ops":["a","b"],"cor":5}]');
+  raise exception 'FALHA: aceitou gabarito fora das alternativas';
+exception when check_violation then raise notice 'PASS questões malformadas são recusadas';
+end $$;
+insert into public.tarefas (titulo, instrucoes, questoes, dono, codigo) values ('Frações', 'Responda com calma.',
+  '[{"t":"mc","enun":"1/2 de 10?","ops":["2","5","10","20"],"cor":1,"res":"10 ÷ 2 = 5"},
+    {"t":"vf","enun":"Marque V ou F","itens":["2 é par","3 é par"],"resp":[true,false]},
+    {"t":"ab","enun":"Explique o que é uma fração.","resp":"Parte de um todo"}]', '11111111-1111-1111-1111-111111111111', 'AAAAAA');
+select assert_true((select dono from public.tarefas where titulo = 'Frações') = '22222222-2222-2222-2222-222222222222' and (select codigo ~ '^[A-HJKMNP-Z2-9]{6}$' and codigo <> 'AAAAAA' from public.tarefas where titulo = 'Frações'), 'tarefa fica em nome de quem criou, com código gerado pelo banco');
+update public.tarefas set codigo = 'BBBBBB', dono = '11111111-1111-1111-1111-111111111111' where titulo = 'Frações';
+select assert_true((select codigo <> 'BBBBBB' and dono = '22222222-2222-2222-2222-222222222222' from public.tarefas where titulo = 'Frações'), 'código e dono não podem ser trocados');
+reset role;
+create temp table cod as select codigo from public.tarefas where titulo = 'Frações';
+grant select on cod to anon, authenticated;
+-- aluno sem conta
+set role anon;
+select set_config('request.jwt.claims', '{"role":"anon"}', false);
+do $$ begin perform 1 from public.tarefas; raise exception 'FALHA: visitante leu as tarefas'; exception when insufficient_privilege then raise notice 'PASS aluno não lê a tabela de tarefas (nem o gabarito)'; end $$;
+do $$ begin perform 1 from public.respostas; raise exception 'FALHA: visitante leu respostas'; exception when insufficient_privilege then raise notice 'PASS aluno não lê as respostas dos colegas'; end $$;
+do $$ begin insert into public.respostas (tarefa, nome, respostas) values (gen_random_uuid(), 'x', '[]'); raise exception 'FALHA: inseriu resposta direto'; exception when insufficient_privilege then raise notice 'PASS resposta só entra pela função que corrige'; end $$;
+select assert_true((select titulo from public.tarefa_aluno((select lower(codigo) from cod))) = 'Frações', 'aluno abre a tarefa pelo código (maiúsculas ou minúsculas)');
+select assert_true((select questoes::text !~ '"cor"|"resp"|"res"' from public.tarefa_aluno((select codigo from cod))), 'questões chegam ao aluno SEM gabarito');
+select assert_true((select jsonb_array_length(questoes) = 3 and questoes->0->'ops'->>1 = '5' from public.tarefa_aluno((select codigo from cod))), 'alternativas e ordem preservadas');
+select assert_true((select count(*) from public.tarefa_aluno('ZZZZZZ')) = 0, 'código inventado não abre nada');
+select assert_true((select public.enviar_resposta((select codigo from cod), 'Lucas Lima', '5º A', '[1,[true,true],"Um pedaço do inteiro"]')->>'nota') = '7.5', 'correção automática: 1 + 0,5 de 2 objetivas = nota 7,5');
+select assert_true((select (public.enviar_resposta((select codigo from cod), 'Maria', null, '[1,[true,false],""]')->'gabarito'->0->>'cor') = '1'), 'gabarito devolvido só depois de enviar (quando o professor permite)');
+select assert_true((select public.enviar_resposta((select codigo from cod), 'Joana', null, '["1",[1,0],5]')->>'nota') = '0.0', 'respostas de tipo errado não pontuam');
+do $$ begin perform public.enviar_resposta((select codigo from cod), ' ', null, '[]'); raise exception 'FALHA: aceitou sem nome'; exception when check_violation then raise notice 'PASS nome do aluno obrigatório'; end $$;
+select public.enviar_resposta((select codigo from cod), 'Rafa', null, '[0]');
+select public.enviar_resposta((select codigo from cod), 'rafa', null, '[0]');
+select public.enviar_resposta((select codigo from cod), 'RAFA', null, '[1]');
+do $$ begin perform public.enviar_resposta((select codigo from cod), 'Rafa', null, '[1]'); raise exception 'FALHA: 4º envio aceito'; exception when check_violation then raise notice 'PASS no máximo 3 envios por aluno'; end $$;
+reset role;
+-- professor
+set role authenticated;
+select pg_temp.como('22222222-2222-2222-2222-222222222222', 'ffffffff-0000-0000-0000-00000000000c', 'aal1');
+select assert_true((select count(*) from public.respostas) = 6, 'professor vê as respostas da própria tarefa');
+update public.respostas set nota = 10, pontos = 99, nota_professor = 9, comentario = 'Muito bem!' where nome = 'Lucas Lima';
+select assert_true((select nota = 7.5 and pontos = 1.5 and nota_professor = 9 and comentario = 'Muito bem!' from public.respostas where nome = 'Lucas Lima'), 'professor dá nota e comentário, mas não muda a correção automática');
+select assert_true((select respostas->>2 from public.respostas where nome = 'Lucas Lima') = 'Um pedaço do inteiro', 'resposta aberta guardada para o professor corrigir');
+select pg_temp.como('11111111-1111-1111-1111-111111111111', 'abababab-0000-0000-0000-000000000015', 'aal2');
+select assert_true((select count(*) from public.tarefas) = 0 and (select count(*) from public.respostas) = 0, 'outra conta não vê tarefas nem respostas alheias');
+update public.respostas set comentario = 'invadido'; delete from public.respostas; delete from public.tarefas;
+select pg_temp.como('22222222-2222-2222-2222-222222222222', 'ffffffff-0000-0000-0000-00000000000c', 'aal1');
+select assert_true((select count(*) from public.respostas where comentario is distinct from 'invadido') = 6, 'outra conta não altera nem apaga respostas alheias');
+update public.tarefas set ativo = false where titulo = 'Frações';
+reset role;
+set role anon;
+select set_config('request.jwt.claims', '{"role":"anon"}', false);
+select assert_true((select count(*) from public.tarefa_aluno((select codigo from cod))) = 0, 'tarefa encerrada pelo professor deixa de abrir');
+do $$ begin perform public.enviar_resposta((select codigo from cod), 'Atrasado', null, '[1]'); raise exception 'FALHA: aceitou em tarefa encerrada'; exception when sqlstate 'P0002' then raise notice 'PASS tarefa encerrada não recebe respostas'; end $$;
+reset role;
+select assert_true((select bool_and(relrowsecurity and relforcerowsecurity) from pg_class where oid in ('public.tarefas'::regclass, 'public.respostas'::regclass, 'public.organizacoes'::regclass, 'public.membros'::regclass)), 'RLS ligado e forçado nas tarefas, respostas, escolas e membros');
+
+-- 16) escolas e redes: gestor, convite e painel
+set role authenticated;
+select pg_temp.como('22222222-2222-2222-2222-222222222222', 'ffffffff-0000-0000-0000-00000000000c', 'aal1');
+do $$ begin insert into public.organizacoes (nome) values ('Direto'); raise exception 'FALHA: criou escola direto'; exception when insufficient_privilege then raise notice 'PASS escola só nasce pela função (com gestor)'; end $$;
+create temp table org as select public.criar_organizacao('Escola Municipal Ipê', 'escola') as o;
+select assert_true((select o->>'convite' ~ '^[A-HJKMNP-Z2-9]{8}$' from org), 'escola criada com convite de 8 caracteres');
+select assert_true((select papel from public.minhas_organizacoes()) = 'gestor', 'quem cria a escola é gestor');
+select pg_temp.como('11111111-1111-1111-1111-111111111111', 'abababab-0000-0000-0000-000000000015', 'aal2');
+select assert_true((select count(*) from public.organizacoes) = 0, 'quem não é membro não vê a escola');
+do $$ begin perform public.painel_organizacao((select (o->>'id')::uuid from org)); raise exception 'FALHA: estranho viu o painel'; exception when insufficient_privilege then raise notice 'PASS quem não é gestor não vê o painel'; end $$;
+select assert_true((select public.entrar_organizacao(lower((select o->>'convite' from org)))->>'nome') = 'Escola Municipal Ipê', 'professor entra com o código de convite');
+select assert_true((select papel = 'professor' and convite is null from public.minhas_organizacoes()), 'professor entra como professor e não vê o convite');
+do $$ begin perform public.painel_organizacao((select (o->>'id')::uuid from org)); raise exception 'FALHA: professor viu o painel'; exception when insufficient_privilege then raise notice 'PASS professor não vê o painel do gestor'; end $$;
+update public.membros set papel = 'gestor' where usuario = '11111111-1111-1111-1111-111111111111';
+select assert_true((select papel from public.minhas_organizacoes()) = 'professor', 'professor não se promove a gestor');
+select assert_true((select count(*) from public.membros) = 1, 'professor vê só a própria participação');
+update public.organizacoes set nome = 'Invadida';
+select pg_temp.como('22222222-2222-2222-2222-222222222222', 'ffffffff-0000-0000-0000-00000000000c', 'aal1');
+select assert_true((select nome from public.organizacoes) = 'Escola Municipal Ipê', 'professor não renomeia a escola');
+create temp table painel as select public.painel_organizacao((select (o->>'id')::uuid from org)) as p;
+select assert_true((select jsonb_array_length(p->'membros') = 2 from painel), 'painel lista os professores da escola');
+select assert_true((select (x->>'tarefas')::int = 1 and (x->>'respostas')::int = 6 from painel, jsonb_array_elements(p->'membros') x where x->>'usuario' = '22222222-2222-2222-2222-222222222222'), 'painel conta tarefas e respostas por professor');
+select assert_true((select p::text !~ 'cpf|telefone|@escola' from painel), 'painel não expõe CPF, telefone nem e-mail');
+select assert_true((select public.trocar_convite((select (o->>'id')::uuid from org)) <> (select o->>'convite' from org)), 'gestor troca o código de convite');
+delete from public.membros where usuario = '22222222-2222-2222-2222-222222222222';
+select assert_true((select count(*) from public.membros) = 2, 'o criador da escola não pode ser removido');
+delete from public.membros where usuario = '11111111-1111-1111-1111-111111111111';
+select assert_true((select count(*) from public.membros) = 1, 'gestor remove professor');
+reset role;
+
 select 'TODOS OS TESTES DO BANCO PASSARAM' as resultado;

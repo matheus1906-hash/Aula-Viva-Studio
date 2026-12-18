@@ -6,7 +6,7 @@ import { buildSeo, homeHead, HOME_TITLE, NOSCRIPT } from "./seo.mjs";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { loadBrand, rebrand, leftovers, isOriginal } from "./brand.mjs";
 const BRAND = loadBrand();
-const order = ["core.js", "shield.js", "home-icons.js", "vault.js", "i18n.js", "i18n-dict.js", "i18n-extra.js", "importers.js", "exporters.js", "atividades.js", "biblioteca-data.js", "providers.js", "bncc.js", "bncc-ui.js", "intent.js", "kinds.js", "research.js", "saber.js", "ai.js", "ai-live.js", "ai-settings.js", "preview.js", "editor.js", "home-planner.js", "views.js", "chat-studio.js", "animacao.js", "animacao-modelos.js", "slides-modelos.js", "slides.js", "reader.js", "views2.js", "questoes.js", "conta.js", "share.js", "nuvem.js", "auth.js", "motion.js", "voz.js", "main.js"];
+const order = ["core.js", "shield.js", "home-icons.js", "vault.js", "i18n.js", "i18n-dict.js", "i18n-extra.js", "importers.js", "exporters.js", "atividades.js", "biblioteca-data.js", "providers.js", "bncc.js", "bncc-ui.js", "intent.js", "kinds.js", "research.js", "saber.js", "ai.js", "ai-live.js", "ai-settings.js", "preview.js", "editor.js", "home-planner.js", "views.js", "chat-studio.js", "animacao.js", "animacao-modelos.js", "slides-modelos.js", "slides.js", "reader.js", "views2.js", "questoes.js", "turma.js", "conta.js", "share.js", "nuvem.js", "auth.js", "motion.js", "voz.js", "main.js"];
 /* SRI: o navegador só roda as bibliotecas do CDN se forem idênticas às versões verificadas */
 const SRI_FILES = { jspdf: "jspdf/dist/jspdf.umd.min.js", docx: "docx/build/index.umd.js", pptx: "pptxgenjs/dist/pptxgen.bundle.js", jszip: "jszip/dist/jszip.min.js", mammoth: "mammoth/mammoth.browser.min.js", pdfjs: "pdfjs-dist/build/pdf.min.js" };
 const SRI = {};
