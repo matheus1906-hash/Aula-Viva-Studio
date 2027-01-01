@@ -29,13 +29,13 @@ jobs:
       - name: gera o sitemap desta versão
         if: github.event_name == 'push'
         run: npm ci --ignore-scripts && node build.mjs > /dev/null
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v6
         with:
           path: .indexnow-urls.txt
           key: indexnow-${{ github.run_id }}
           restore-keys: indexnow-
       - run: node tools/indexnow.mjs ${{ (github.event_name == 'schedule' || inputs.tudo) && '--all' || '' }} .indexnow-urls.txt
-      - uses: actions/cache/save@v4
+      - uses: actions/cache/save@v6
         with:
           path: .indexnow-urls.txt
           key: indexnow-${{ github.run_id }}
